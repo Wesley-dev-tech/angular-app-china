@@ -292,6 +292,16 @@ describe('ZodiacPage', () => {
     );
   });
 
+  it('names the animal in the heading and puts its character before the pinyin', async () => {
+    const { root } = await open('/dierenriem?dier=dog');
+
+    expect(root.querySelector('app-zodiac-detail h2')?.textContent?.trim()).toBe('Hond');
+    const say = root.querySelector<HTMLElement>('app-zodiac-detail .head .pinyin')!;
+    expect(say.textContent?.trim()).toBe('狗 pinyin-dog');
+    expect(say.getAttribute('aria-hidden')).toBe('true');
+    expect(say.querySelector('.char')?.getAttribute('lang')).toBe('zh-Hans');
+  });
+
   it('"Ander dier kiezen" goes straight to the twelve animals on the start page', async () => {
     const { root } = await open('/dierenriem?dier=dog');
     const router = TestBed.inject(Router);

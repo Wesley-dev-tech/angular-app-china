@@ -5,12 +5,13 @@
     <!-- The seal turns over under the mouse or a finger, as on the tiles: the animal itself. -->
     <app-flip-seal class="portrait" appFlipTrigger [animal]="a" [size]="72" />
     <div class="titles">
-      <h2 id="detail-title" #heading tabindex="-1">
-        <span class="title-name">{{ a.name }}</span>
-        <span class="brush big" lang="zh-Hans" aria-hidden="true">{{ a.hanzi }}</span>
-      </h2>
+      <h2 id="detail-title" #heading tabindex="-1">{{ a.name }}</h2>
+      <!-- The character before its pinyin, as on Mijn geluk; both only to look at, the name is in
+           the heading. -->
       <p class="sub">
-        <span class="pinyin" aria-hidden="true">{{ a.pinyin }}</span>
+        <span class="pinyin" lang="zh-Latn-pinyin" aria-hidden="true"
+          ><span class="char" lang="zh-Hans">{{ a.hanzi }}</span> {{ a.pinyin }}</span
+        >
         <span class="order">Dier {{ a.order }} van 12</span>
       </p>
     </div>
