@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ChinaApi } from '../api/china-api';
+import { ChinaApi, type SayingKind } from '../api/china-api';
 import type { Saying } from '../api/china.models';
 import { SayingBubble } from './saying-bubble';
 
@@ -11,79 +11,109 @@ const tiger: Saying[] = [
   { animal: 'tiger', kind: 'feature', text: 'Een Tijger komt op voor wie zwakker staat.' },
   { animal: 'tiger', kind: 'feature', text: 'Tijgers zoeken altijd een nieuwe uitdaging.' },
 ];
+const ofKind = (kind: SayingKind) => tiger.filter((s) => s.kind === kind).map((s) => s.text);
 
 describe('SayingBubble', () => {
   let sayings: ReturnType<typeof vi.fn<ChinaApi['sayings']>>;
 
   beforeEach(() => {
-    // The real client with its shuffled stack; only the request for the list is faked.
-    sayings = vi.fn<ChinaApi['sayings']>().mockResolvedValue(tiger.map((s) => ({ ...s })));
+    // The real client with its shuffled stacks; only the request for a list is faked.
+    sayings = vi
+      .fn<ChinaApi['sayings']>()
+      .mockImplementation(async (_animal, kind) =>
+        tiger.filter((s) => s.kind === kind).map((s) => ({ ...s })),
+      );
     vi.spyOn(TestBed.inject(ChinaApi), 'sayings').mockImplementation(sayings);
   });
 
-  async function render(initial = tiger[4]!) {
+  async function render(initial = tiger[1]!) {
     const fixture = TestBed.createComponent(SayingBubble);
     fixture.componentRef.setInput('animal', 'tiger');
     fixture.componentRef.setInput('initial', { ...initial });
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    const text = () => root.querySelector('[aria-live="polite"]')?.textContent?.trim() ?? '';
-    const button = Array.from(root.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Nieuwe wijsheid'),
-    )!;
-    const more = async () => {
-      button.click();
-      await fixture.whenStable();
-      return text();
+    const box = (title: string) => {
+      const section = Array.from(root.querySelectorAll('app-saying-box section')).find(
+        (s) => s.querySelector('h3')?.textContent?.trim() === title,
+      )!;
+      const live = section.querySelector('[aria-live="polite"]')!;
+      const text = () => live.textContent?.trim() ?? '';
+      const button = section.querySelector('button')!;
+      const more = async () => {
+        button.click();
+        await fixture.whenStable();
+        return text();
+      };
+      return { section, live, text, button, more };
     };
-    return { fixture, root, text, more };
+    return { fixture, root, quote: box('Spreuk'), feature: box('Eigenschap') };
   }
 
-  it('starts with the wisdom of the horoscope, in a live region', async () => {
-    const { text } = await render();
+  it('shows a quote box and a feature box, each with its own live region and button', async () => {
+    const { root, quote, feature } = await render();
 
-    expect(text()).toBe(tiger[4]!.text);
-    expect(sayings).not.toHaveBeenCalled();
+    expect(root.querySelector('h2')?.textContent).toContain('Wijsheid voor jou');
+    for (const box of [quote, feature]) {
+      expect(box.live.getAttribute('aria-atomic')).toBe('true');
+    }
+    expect(quote.button.textContent).toContain('Nieuwe spreuk');
+    expect(feature.button.textContent).toContain('Nieuwe eigenschap');
   });
 
-  it('shows every wisdom of the animal before any comes back', async () => {
-    const { text, more } = await render();
-    const shown = [text()];
-    for (let i = 0; i < 7; i++) {
-      shown.push(await more());
-    }
+  it('starts the box of its kind with the saying of the horoscope', async () => {
+    const { quote, feature } = await render();
 
-    expect(new Set(shown.slice(0, 6)).size).toBe(6);
-    expect(new Set(shown.slice(0, 6))).toEqual(new Set(tiger.map((s) => s.text)));
-    for (let i = 1; i < shown.length; i++) {
-      expect(shown[i]).not.toBe(shown[i - 1]);
-    }
-    // The list is loaded once; every next wisdom comes from the stack.
+    expect(quote.text()).toBe(tiger[1]!.text);
+    expect(ofKind('feature')).toContain(feature.text());
+    // Only the feature box had to load its list.
     expect(sayings).toHaveBeenCalledTimes(1);
-    expect(sayings).toHaveBeenCalledWith('tiger', expect.any(AbortSignal));
+    expect(sayings).toHaveBeenCalledWith('tiger', 'feature', expect.any(AbortSignal));
   });
 
-  it('names a characteristic as such', async () => {
-    const { root } = await render(tiger[3]);
+  it('shows every quote before any comes back, never a feature', async () => {
+    const { quote } = await render();
+    const shown = [quote.text()];
+    for (let i = 0; i < 4; i++) shown.push(await quote.more());
 
-    expect(root.querySelector('h2')?.textContent).toContain('Eigenschap van je dier');
+    expect(new Set(shown.slice(0, 3))).toEqual(new Set(ofKind('quote')));
+    for (let i = 1; i < shown.length; i++) expect(shown[i]).not.toBe(shown[i - 1]);
+  });
+
+  it('shows every feature before any comes back, never a quote', async () => {
+    const { feature } = await render();
+    const shown = [feature.text()];
+    for (let i = 0; i < 4; i++) shown.push(await feature.more());
+
+    expect(new Set(shown.slice(0, 3))).toEqual(new Set(ofKind('feature')));
+    for (let i = 1; i < shown.length; i++) expect(shown[i]).not.toBe(shown[i - 1]);
+  });
+
+  it('a new quote leaves the feature alone', async () => {
+    const { quote, feature } = await render();
+    const before = feature.text();
+    await quote.more();
+
+    expect(feature.text()).toBe(before);
   });
 
   it('starts again from the saying of a new horoscope', async () => {
-    const { fixture, text, more } = await render();
-    await more();
-    fixture.componentRef.setInput('initial', { ...tiger[0]! });
+    const { fixture, quote, feature } = await render();
+    await quote.more();
+    fixture.componentRef.setInput('initial', { ...tiger[4]! });
     await fixture.whenStable();
 
-    expect(text()).toBe(tiger[0]!.text);
+    expect(feature.text()).toBe(tiger[4]!.text);
+    expect(ofKind('quote')).toContain(quote.text());
   });
 
-  it('keeps the wisdom on screen and shows an alert when the list cannot be loaded', async () => {
+  it('keeps the saying on screen and shows an alert when the list cannot be loaded', async () => {
+    const { quote } = await render();
     sayings.mockRejectedValueOnce(new Error('weg'));
-    const { root, text, more } = await render();
-    await more();
+    await quote.more();
 
-    expect(text()).toBe(tiger[4]!.text);
-    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Er ging iets mis');
+    expect(quote.text()).toBe(tiger[1]!.text);
+    expect(quote.section.querySelector('[role="alert"]')?.textContent).toContain(
+      'Er ging iets mis',
+    );
   });
 });

@@ -68,7 +68,7 @@ describe('index', () => {
           '/api/zodiac',
           '/api/zodiac/:animal',
           '/api/zodiac/:animal/saying',
-          '/api/zodiac/:animal/sayings',
+          '/api/zodiac/:animal/sayings?kind=',
           '/api/horoscope?birthDate=',
         ],
       );
@@ -160,6 +160,27 @@ describe('zodiac', () => {
       assert.ok(saying.text.length > 10);
     }
     assert.equal(new Set(res.body.map((s: { text: string }) => s.text)).size, 6);
+  });
+
+  test('gives only the quotes or only the features with ?kind=', async () => {
+    const all = (await call('/zodiac/tiger/sayings')).body as { kind: string; text: string }[];
+    for (const kind of ['quote', 'feature']) {
+      const res = await call(`/zodiac/tiger/sayings?kind=${kind}`);
+      assert.equal(res.status, 200);
+      assert.equal(res.body.length, 3);
+      assert.deepEqual(
+        res.body,
+        all.filter((s) => s.kind === kind),
+      );
+    }
+  });
+
+  test('rejects an unknown kind of saying', async () => {
+    for (const query of ['kind=joke', 'kind=quote&kind=feature']) {
+      const res = await call(`/zodiac/tiger/sayings?${query}`);
+      assert.equal(res.status, 400, query);
+      assert.equal(res.body.error.code, 'VALIDATION_ERROR');
+    }
   });
 
   test('gives a saying that is never cached', async () => {

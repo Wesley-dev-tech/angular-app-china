@@ -109,8 +109,8 @@ h2:focus-visible {
 }
 
 /*
- * Body: every fact in a box of its own, then the wisdom box, all with the same space between
- * them (--stack-sm), like the tiles on the start page.
+ * Body: every fact in a box of its own, then the two wisdom boxes and the back button, all with
+ * the same space between them (--stack-sm), like the tiles on the start page.
  */
 .body {
   display: grid;
@@ -294,66 +294,17 @@ dd {
   font-weight: 800;
 }
 
-/* Wisdom: as tall as its saying and buttons, the same padding as the fact boxes */
+/*
+ * Wisdom: the quote box and the feature box (SayingBox), side by side once both get 16rem and
+ * then equally tall, like the fact boxes in pairs; one below the other on a narrow card.
+ */
 .wisdom {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--stack-sm);
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-2);
 }
 
-h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.125rem;
-}
-
-.wisdom-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 0.875rem;
-}
-
-.saying.filled {
-  display: grid;
-  gap: 8px;
-  padding: 16px;
-  border-left: 3px solid var(--primary);
-  border-radius: 4px var(--radius-sm) var(--radius-sm) 4px;
-  background: var(--surface);
-  overflow-wrap: anywhere;
-}
-
-.kind {
-  color: var(--primary-ink);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.text {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  line-height: 1.5;
-}
-
-.note {
-  color: var(--text-2);
-  font-size: 0.875rem;
-}
-
-/* The two buttons (their look is the global .btn): the same space between them as between the
-   boxes, side by side or one below the other. */
+/* "Ander dier kiezen" below the boxes, at its own width (its look is the global .btn). */
 .actions {
   display: flex;
   flex-wrap: wrap;

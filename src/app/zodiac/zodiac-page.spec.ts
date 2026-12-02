@@ -68,11 +68,11 @@ describe('ZodiacPage', () => {
   beforeEach(() => {
     api = {
       animals: vi.fn().mockResolvedValue([...animals()].reverse()), // order comes from `order`
-      saying: vi.fn().mockResolvedValue({
-        animal: 'rat',
-        kind: 'quote',
-        text: 'Wie vroeg opstaat, vindt het graan.',
-      } satisfies Saying),
+      saying: vi.fn(async (animal: AnimalKey, kind: Saying['kind']) =>
+        kind === 'quote'
+          ? ({ animal, kind, text: 'Wie vroeg opstaat, vindt het graan.' } satisfies Saying)
+          : ({ animal, kind, text: 'Een Rat ziet kansen die anderen missen.' } satisfies Saying),
+      ),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -340,18 +340,32 @@ describe('ZodiacPage', () => {
     }
   });
 
-  it('shows a wisdom of the animal right away, in a live region', async () => {
+  /** The wisdom box with this title ("Spreuk" or "Eigenschap"): its live region and button. */
+  function wisdomBox(root: HTMLElement, title: string) {
+    const section = Array.from(root.querySelectorAll('app-saying-box section')).find(
+      (s) => s.querySelector('h3')?.textContent?.trim() === title,
+    )!;
+    return {
+      live: section.querySelector('[aria-live="polite"]')!,
+      button: section.querySelector('button')!,
+    };
+  }
+
+  it('shows a quote and a feature right away, each in its own live region', async () => {
     const { root } = await open('/dierenriem?dier=rat');
 
-    const live = root.querySelector('[aria-live="polite"]')!;
-    expect(live.getAttribute('aria-atomic')).toBe('true');
-    expect(api.saying).toHaveBeenCalledTimes(1);
-    expect(api.saying).toHaveBeenCalledWith('rat', expect.any(AbortSignal));
-    expect(live.textContent).toContain('Spreuk');
-    expect(live.textContent).toContain('Wie vroeg opstaat, vindt het graan.');
+    const quote = wisdomBox(root, 'Spreuk');
+    const feature = wisdomBox(root, 'Eigenschap');
+    expect(quote.live.getAttribute('aria-atomic')).toBe('true');
+    expect(feature.live.getAttribute('aria-atomic')).toBe('true');
+    expect(api.saying).toHaveBeenCalledTimes(2);
+    expect(api.saying).toHaveBeenCalledWith('rat', 'quote', expect.any(AbortSignal), undefined);
+    expect(api.saying).toHaveBeenCalledWith('rat', 'feature', expect.any(AbortSignal), undefined);
+    expect(quote.live.textContent).toContain('Wie vroeg opstaat, vindt het graan.');
+    expect(feature.live.textContent).toContain('Een Rat ziet kansen die anderen missen.');
   });
 
-  it('"Nieuwe wijsheid" loads another wisdom into the live region', async () => {
+  it('"Nieuwe eigenschap" loads another feature, the quote stays', async () => {
     const { harness, root } = await open('/dierenriem?dier=rat');
     api.saying.mockResolvedValueOnce({
       animal: 'rat',
@@ -359,16 +373,22 @@ describe('ZodiacPage', () => {
       text: 'Een Rat vergeet zelden een gezicht.',
     } satisfies Saying);
 
-    const next = Array.from(root.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Nieuwe wijsheid'),
-    )!;
-    next.click();
+    const feature = wisdomBox(root, 'Eigenschap');
+    expect(feature.button.textContent).toContain('Nieuwe eigenschap');
+    feature.button.click();
     await harness.fixture.whenStable();
 
-    const live = root.querySelector('[aria-live="polite"]')!;
-    expect(api.saying).toHaveBeenCalledTimes(2);
-    expect(live.textContent).toContain('Eigenschap');
-    expect(live.textContent).toContain('Een Rat vergeet zelden een gezicht.');
+    expect(api.saying).toHaveBeenCalledTimes(3);
+    expect(api.saying).toHaveBeenLastCalledWith(
+      'rat',
+      'feature',
+      expect.any(AbortSignal),
+      expect.objectContaining({ text: 'Een Rat ziet kansen die anderen missen.' }),
+    );
+    expect(feature.live.textContent).toContain('Een Rat vergeet zelden een gezicht.');
+    expect(wisdomBox(root, 'Spreuk').live.textContent).toContain(
+      'Wie vroeg opstaat, vindt het graan.',
+    );
   });
 
   it('shows an alert with a retry button when the animals cannot be loaded', async () => {

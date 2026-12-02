@@ -1,8 +1,8 @@
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { HttpError } from './errors.ts';
-import type { ApiErrorBody, ApiIndex } from './types.ts';
+import { badRequest, HttpError } from './errors.ts';
+import type { ApiErrorBody, ApiIndex, Saying } from './types.ts';
 import * as v from './validate.ts';
 import type { WeatherSource } from './weather.ts';
 import { ANIMALS } from './zodiac-data.ts';
@@ -50,8 +50,9 @@ const API_INDEX: ApiIndex = {
     },
     {
       method: 'GET',
-      path: '/api/zodiac/:animal/sayings',
-      description: 'Alle gezegden en kenmerken van een dier: eerst de gezegden, dan de kenmerken.',
+      path: '/api/zodiac/:animal/sayings?kind=',
+      description:
+        'Alle gezegden en kenmerken van een dier, of één soort met kind=quote of kind=feature.',
     },
     {
       method: 'GET',
@@ -111,10 +112,15 @@ export function createApp({
     res.set('Cache-Control', 'no-store').json(randomSaying(findAnimal(key), random));
   });
 
-  /** Every quote and feature in a fixed order: the app shuffles them itself. */
+  /**
+   * Every quote and feature in a fixed order, or only one kind with ?kind=quote or
+   * ?kind=feature: the app shuffles them itself.
+   */
   api.get('/zodiac/:animal/sayings', (req, res) => {
     const key = v.animalKey(req.params['animal']);
-    res.json(sayingsOf(findAnimal(key)));
+    const kind = sayingKind(req.query['kind']);
+    const all = sayingsOf(findAnimal(key));
+    res.json(kind ? all.filter((s) => s.kind === kind) : all);
   });
 
   // Horoscope (animal, element and force of one birth date)
@@ -141,6 +147,13 @@ export function createApp({
 
   app.use(errorHandler);
   return app;
+}
+
+/** The optional ?kind= of the sayings: "quote" or "feature". */
+function sayingKind(value: unknown): Saying['kind'] | undefined {
+  const kind = v.queryString(value, 'kind');
+  if (kind === undefined || kind === 'quote' || kind === 'feature') return kind;
+  throw badRequest('"kind" is "quote" (spreuken) of "feature" (eigenschappen).');
 }
 
 /** Aborts the request to the weather service when the browser cancels its own request. */

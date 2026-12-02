@@ -82,9 +82,8 @@ h1 {
  *
  * Mobile (below 768px): one column in DOM order: weather, animal, wisdom, element, force, share.
  * Tablet (768 to 1023px): animal 12 / weather 12 / wisdom 12 / element 6 + force 6 / share 12.
- * Small desktop (1024 to 1199px): animal 8 + weather 4 / wisdom 12 / element 6 + force 6 /
- * share 12.
- * Desktop (from 1200px): animal 8 + weather 4 / wisdom 4 + element 4 + force 4 / share 12.
+ * Desktop (from 1024px): animal 8 + weather 4 / wisdom 12 / element 6 + force 6 / share 12.
+ * The wisdom card holds two boxes (quote and feature) side by side, so it needs the full row.
  * The cards in a row have about the same natural height, so little has to stretch: what does
  * stretch is a filled part with content in it, never an empty band.
  */
@@ -134,22 +133,6 @@ h1 {
   .tile-weather {
     grid-column: 9 / span 4;
     grid-row: 1;
-  }
-}
-
-/* Three narrow cards in one row only from 1200px: below that their text wraps into tall
-   cards, and the wisdom card would stretch into an empty panel next to them. */
-@media (min-width: 1200px) {
-  .tile-wisdom {
-    grid-column: 1 / span 4;
-  }
-
-  .tile-element {
-    grid-column: 5 / span 4;
-  }
-
-  .tile-force {
-    grid-column: 9 / span 4;
   }
 }
 

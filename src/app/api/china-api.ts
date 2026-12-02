@@ -19,12 +19,13 @@ export class ApiError extends Error {
 
 /**
  * Promise-based client for our REST API on native fetch. Components call it from resource()
- * loaders, which pass their abort signal along. Its only state is the shuffled stack of wisdoms
- * of every animal asked for, kept for the whole visit.
+ * loaders, which pass their abort signal along. Its only state is the shuffled stacks of quotes
+ * and features of every animal asked for, kept for the whole visit.
  */
 @Service()
 export class ChinaApi {
-  private readonly decks = new Map<AnimalKey, SayingDeck>();
+  /** One stack per animal and kind, keyed "tiger/quote". */
+  private readonly decks = new Map<string, SayingDeck>();
 
   weather(city: string, signal?: AbortSignal): Promise<Weather> {
     return request<Weather>(`${BASE}/weather?${new URLSearchParams({ city })}`, signal);
@@ -38,30 +39,45 @@ export class ChinaApi {
     return request<Animal[]>(`${BASE}/zodiac`, signal);
   }
 
-  /** Every quote and feature of one animal, in a fixed order: the quotes, then the features. */
-  sayings(animal: AnimalKey, signal?: AbortSignal): Promise<Saying[]> {
-    return request<Saying[]>(`${BASE}/zodiac/${animal}/sayings`, signal);
+  /**
+   * The quotes and features of one animal in a fixed order (the quotes first), or only one
+   * kind of them.
+   */
+  sayings(animal: AnimalKey, kind?: SayingKind, signal?: AbortSignal): Promise<Saying[]> {
+    const query = kind ? `?${new URLSearchParams({ kind })}` : '';
+    return request<Saying[]>(`${BASE}/zodiac/${animal}/sayings${query}`, signal);
   }
 
   /**
-   * The next wisdom of one animal, from a shuffled stack (see saying-deck.ts): every wisdom
-   * comes once, in a random order, before any comes back. `onScreen` is the wisdom shown now
-   * when it did not come from this stack (the one of the horoscope): it is never the next one.
-   * The wisdoms are loaded once per animal.
+   * The next quote or feature of one animal, from its own shuffled stack (see saying-deck.ts):
+   * every one comes once, in a random order, before any comes back. Quotes and features have a
+   * stack each. `onScreen` is the one shown now, for example the one of the horoscope: it
+   * counts as seen and is never the next one. The list is loaded once per animal and kind.
    */
-  async saying(animal: AnimalKey, signal?: AbortSignal, onScreen?: Saying): Promise<Saying> {
-    let deck = this.decks.get(animal);
+  async saying(
+    animal: AnimalKey,
+    kind: SayingKind,
+    signal?: AbortSignal,
+    onScreen?: Saying,
+  ): Promise<Saying> {
+    const key = `${animal}/${kind}`;
+    let deck = this.decks.get(key);
     if (!deck) {
-      const all = await this.sayings(animal, signal);
+      const all = await this.sayings(animal, kind, signal);
       signal?.throwIfAborted();
       // Another request may have been first while this one loaded.
-      deck = this.decks.get(animal) ?? newDeck(all);
+      deck = this.decks.get(key) ?? newDeck(all);
     }
-    const next = deal(deck, Math.random, onScreen);
-    this.decks.set(animal, next.deck);
+    // A saying of another animal or kind is not on screen in this stack.
+    const ours = onScreen?.animal === animal && onScreen.kind === kind ? onScreen : undefined;
+    const next = deal(deck, Math.random, ours);
+    this.decks.set(key, next.deck);
     return next.saying;
   }
 }
+
+/** A quote or a feature. */
+export type SayingKind = Saying['kind'];
 
 async function request<T>(url: string, signal?: AbortSignal): Promise<T> {
   let res: Response;

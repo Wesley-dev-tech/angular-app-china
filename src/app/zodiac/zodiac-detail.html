@@ -113,39 +113,17 @@
       </div>
     </dl>
 
+    <!-- A quote and a feature, each in its own box with its own stack and live region. -->
     <div class="wisdom">
-      <h3>
-        <span class="wisdom-icon"><fa-icon [icon]="faQuoteLeft" /></span>
-        Wijsheid
-      </h3>
+      <app-saying-box [animal]="a.key" kind="quote" [primary]="true" />
+      <app-saying-box [animal]="a.key" kind="feature" [primary]="true" />
+    </div>
 
-      <!-- Only the result (or the error) is announced, once and as a whole. -->
-      @let done = !saying.isLoading() && (saying.hasValue() || !!saying.error());
-      <div class="saying" [class.filled]="done" aria-live="polite" aria-atomic="true">
-        @if (saying.isLoading()) {
-          <!-- The loading note is below, outside the live region. -->
-        } @else if (saying.hasValue()) {
-          @let s = saying.value();
-          <p class="kind">{{ s.kind === 'quote' ? 'Spreuk' : 'Eigenschap' }}</p>
-          <p class="text">{{ s.text }}</p>
-        } @else if (saying.error(); as err) {
-          <p class="error">{{ errorMessage(err) }}</p>
-        }
-      </div>
-      @if (saying.isLoading()) {
-        <p class="note">Een wijsheid wordt geladen...</p>
-      }
-
-      <div class="actions">
-        <button type="button" class="btn btn-primary" (click)="nextSaying()">
-          <fa-icon [icon]="faRotateRight" [animation]="saying.isLoading() ? 'spin' : undefined" />
-          Nieuwe wijsheid
-        </button>
-        <button type="button" class="btn btn-ghost back" (click)="back.emit()">
-          <fa-icon [icon]="faArrowLeft" />
-          Ander dier kiezen
-        </button>
-      </div>
+    <div class="actions">
+      <button type="button" class="btn btn-secondary back" (click)="back.emit()">
+        <fa-icon [icon]="faArrowLeft" />
+        Ander dier kiezen
+      </button>
     </div>
   </div>
 </section>

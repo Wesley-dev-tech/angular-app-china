@@ -157,7 +157,7 @@ Alle routes staan onder `/api` en zijn `GET`. Fouten hebben altijd dezelfde vorm
 | `/api/zodiac`                |                                                                                                                 | De twaalf dieren                                  |
 | `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | Eén dier                                          |
 | `/api/zodiac/:animal/saying` | zoals hierboven                                                                                                 | Willekeurige spreuk of eigenschap (niet gecachet) |
-| `/api/zodiac/:animal/sayings` | zoals hierboven                                                                                                | Alle spreuken, dan alle eigenschappen; de app schudt ze, zodat geen enkele terugkomt voor ze allemaal getoond zijn |
+| `/api/zodiac/:animal/sayings` | zoals hierboven, plus optioneel `kind`: `quote` of `feature`                                                   | Alle spreuken, dan alle eigenschappen (of één soort); de app schudt elke soort apart, zodat geen enkele terugkomt voor ze allemaal getoond zijn |
 | `/api/horoscope`             | `birthDate`: `JJJJ-MM-DD`, bestaande datum, vanaf 1900, niet in de toekomst                                     | Dier, element, yin/yang en een spreuk             |
 
 Voorbeelden:
@@ -168,7 +168,7 @@ curl "http://localhost:3000/api/weather?city=Antwerpen"
 curl "http://localhost:3000/api/zodiac"
 curl "http://localhost:3000/api/zodiac/snake"
 curl "http://localhost:3000/api/zodiac/snake/saying"
-curl "http://localhost:3000/api/zodiac/snake/sayings"
+curl "http://localhost:3000/api/zodiac/snake/sayings?kind=quote"
 curl "http://localhost:3000/api/horoscope?birthDate=1990-05-12"
 ```
 
