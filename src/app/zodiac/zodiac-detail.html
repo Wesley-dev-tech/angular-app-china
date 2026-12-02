@@ -19,7 +19,7 @@
     <dl class="facts">
       <div class="fact">
         <dt>
-          <span class="fact-icon"><fa-icon [icon]="faShapes" /></span> Element
+          <span class="fact-icon"><fa-icon [icon]="faShapes" /></span> Vast element
         </dt>
         <dd>
           <p class="fact-name">
@@ -34,6 +34,10 @@
             <span class="pinyin" aria-hidden="true">{{ a.element.pinyin }}</span>
           </p>
           <p class="fact-text">{{ a.element.description }}</p>
+          <p class="fact-text">
+            Daarnaast heeft elk jaar een eigen element: {{ cycle().year }} is een
+            {{ cycle().element }}-{{ a.name }}.
+          </p>
         </dd>
       </div>
 
@@ -123,8 +127,6 @@
       </div>
       @if (saying.isLoading()) {
         <p class="note">Een wijsheid wordt geladen…</p>
-      } @else if (saying.status() === 'idle') {
-        <p class="note">Vraag een spreuk of eigenschap van dit dier.</p>
       }
 
       <div class="actions">

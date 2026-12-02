@@ -44,7 +44,7 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
       <p class="card-label">Je Chinese dier</p>
 
       <div class="head">
-        <app-animal-picture [animal]="h.animal" size="clamp(112px, 12vw, 144px)" />
+        <app-animal-picture [animal]="h.animal" size="clamp(88px, 8vw, 112px)" />
         <div class="names">
           <h2 id="animal-title" class="name">{{ h.animal.name }}</h2>
           <p class="pinyin">{{ h.animal.pinyin }}</p>
@@ -62,6 +62,11 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
       @if (h.beforeChineseNewYear) {
         <p class="note">
           Je bent geboren vóór Chinees Nieuwjaar, dus je hoort nog bij het Chinese jaar
+          {{ h.chineseYear }}.
+        </p>
+      } @else {
+        <p class="note">
+          Je bent geboren op of na Chinees Nieuwjaar, dus je Chinese jaar is gewoon
           {{ h.chineseYear }}.
         </p>
       }
@@ -185,7 +190,7 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
       min-width: 0;
     }
     .name {
-      font-size: clamp(2.25rem, 1.9rem + 1.6vw, 3.25rem);
+      font-size: clamp(1.75rem, 1.5rem + 0.8vw, 2.25rem);
       line-height: 1;
       letter-spacing: -0.03em;
       overflow-wrap: anywhere;

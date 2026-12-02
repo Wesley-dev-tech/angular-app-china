@@ -23,7 +23,7 @@ import {
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { Animal } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
-import { yearsUpTo } from './zodiac';
+import { cycleYearOf, yearElement, yearsUpTo } from './zodiac';
 
 /** The details of one animal: element, force, traits, lucky numbers, years and a wisdom. */
 @Component({
@@ -60,15 +60,27 @@ export class ZodiacDetail {
   /** The years up to now, oldest first (the API gives them newest first). */
   protected readonly years = computed(() => yearsUpTo(this.animal(), this.year()));
 
+  /**
+   * The year of this animal in the current cycle (as on its card) and the element of that year.
+   * Every animal has a fixed element, and every year has its own: both are shown, named apart.
+   */
+  protected readonly cycle = computed(() => {
+    const year = cycleYearOf(this.animal().order, this.year());
+    return { year, element: yearElement(year).name };
+  });
+
   /** How many wisdoms were asked for this animal: back to 0 when another animal is chosen. */
   private readonly asked = linkedSignal({
     source: () => this.animal().key,
     computation: () => 0,
   });
 
-  /** Idle until "Nieuwe wijsheid"; every click loads a new one. */
+  /**
+   * A wisdom of the animal right away (so the wisdom box is never an empty frame); every click
+   * on "Nieuwe wijsheid" loads a new one.
+   */
   protected readonly saying = resource({
-    params: () => (this.asked() > 0 ? { key: this.animal().key, n: this.asked() } : undefined),
+    params: () => ({ key: this.animal().key, n: this.asked() }),
     loader: ({ params, abortSignal }) => this.api.saying(params.key, abortSignal),
   });
 

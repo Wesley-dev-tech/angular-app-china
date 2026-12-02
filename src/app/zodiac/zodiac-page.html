@@ -48,19 +48,33 @@
                   <span class="check" aria-hidden="true"><fa-icon [icon]="faCheck" /></span>
                 }
                 <span class="picture" aria-hidden="true">
-                  <app-animal-picture [animal]="a" [size]="64" />
+                  <app-animal-picture [animal]="a" size="clamp(44px, 12vw, 64px)" />
                 </span>
                 <span class="name">{{ a.name }}</span>
                 <span class="chinese" aria-hidden="true">
                   <span class="hanzi" lang="zh-Hans">{{ a.hanzi }}</span>
                   <span class="pinyin">{{ a.pinyin }}</span>
                 </span>
-                <span class="year">
-                  <span class="sr-only">, jaar in deze cyclus </span>{{ cycleYear(a, list()) }}
-                </span>
-                @if (isCurrent) {
-                  <span class="tag tag-accent now"><span class="sr-only">, </span>dit jaar</span>
+                <!-- The element and force of the year shown below (this cycle), so card and
+                     year always agree, e.g. Rat 2020: Metaal, Yang. -->
+                @let cy = cycleYear(a, list());
+                @if (cy !== undefined) {
+                  <span class="nature">
+                    <span class="swatch" [attr.data-element]="yearElement(cy).key"></span>
+                    <span class="sr-only">, </span>{{ yearElement(cy).name }}
+                    <span aria-hidden="true">·</span>
+                    <span class="sr-only">, </span>{{ yearForce(cy) }}
+                  </span>
                 }
+                <!-- Year and "dit jaar" share one line, so the current card is not taller. -->
+                <span class="year-row">
+                  <span class="year">
+                    <span class="sr-only">, jaar in deze cyclus </span>{{ cycleYear(a, list()) }}
+                  </span>
+                  @if (isCurrent) {
+                    <span class="tag tag-accent now"><span class="sr-only">, </span>dit jaar</span>
+                  }
+                </span>
               </button>
             </li>
           }

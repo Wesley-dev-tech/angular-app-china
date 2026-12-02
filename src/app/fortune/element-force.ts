@@ -1,7 +1,28 @@
 import { Component, computed, input } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCalculator, faYinYang } from '@fortawesome/free-solid-svg-icons';
-import type { Horoscope } from '../api/china.models';
+import {
+  faArrowsSpin,
+  faCalculator,
+  faScaleBalanced,
+  faYinYang,
+} from '@fortawesome/free-solid-svg-icons';
+import type { ElementKey, Horoscope } from '../api/china.models';
+
+/** The five elements in the order of the generating cycle: each one feeds the next. */
+const CYCLE: readonly { key: ElementKey; name: string }[] = [
+  { key: 'wood', name: 'Hout' },
+  { key: 'fire', name: 'Vuur' },
+  { key: 'earth', name: 'Aarde' },
+  { key: 'metal', name: 'Metaal' },
+  { key: 'water', name: 'Water' },
+];
+
+/** The element that feeds `key` and the element that `key` feeds (wood feeds fire, ...). */
+export function elementCycle(key: ElementKey): { from: string; to: string } {
+  const i = CYCLE.findIndex((e) => e.key === key);
+  const at = (n: number) => CYCLE[(n + CYCLE.length) % CYCLE.length]!.name;
+  return { from: at(i - 1), to: at(i + 1) };
+}
 
 /**
  * One dashboard tile: the element or the force (yin/yang) of the birth year, with the rule that
@@ -32,6 +53,10 @@ import type { Horoscope } from '../api/china.models';
               >
             </p>
             <p class="description">{{ h.element.description }}</p>
+            <p class="link">
+              <fa-icon class="link-icon" [icon]="faArrowsSpin" />
+              <span>Gevoed door {{ cycle().from }}, voedt {{ cycle().to }}.</span>
+            </p>
           </div>
         </div>
         <p class="rule">
@@ -58,6 +83,15 @@ import type { Horoscope } from '../api/china.models';
               >
             </p>
             <p class="description">{{ h.force.description }}</p>
+            <p class="link">
+              <fa-icon class="link-icon" [icon]="faScaleBalanced" />
+              <!-- True for every year: the twelve animals alternate yang and yin like even and
+                   odd years, so an animal always comes with the same force. -->
+              <span
+                >Elk {{ h.animal.name }}-jaar is {{ h.force.name }}: dier en kracht horen altijd
+                samen.</span
+              >
+            </p>
           </div>
         </div>
         <p class="rule">
@@ -107,7 +141,7 @@ import type { Horoscope } from '../api/china.models';
       align-items: baseline;
       gap: 2px 10px;
       font-family: var(--font-display);
-      font-size: 1.625rem;
+      font-size: 1.5rem;
       font-weight: 700;
       line-height: 1.15;
     }
@@ -119,6 +153,20 @@ import type { Horoscope } from '../api/china.models';
     .description {
       color: var(--text-2);
       font-size: 0.9375rem;
+    }
+    /* One more fact in the panel: the cycle of the elements, or the force of the animal. */
+    .link {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 2px;
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .link-icon {
+      flex: none;
+      color: var(--primary-ink);
     }
     .rule {
       display: flex;
@@ -136,11 +184,11 @@ import type { Horoscope } from '../api/china.models';
       flex: none;
       display: grid;
       place-items: center;
-      width: 56px;
-      height: 56px;
+      width: 48px;
+      height: 48px;
       border-radius: var(--radius);
       font-family: var(--font-brush);
-      font-size: 2rem;
+      font-size: 1.75rem;
       line-height: 1;
     }
     /* The five elements: fixed fills that carry --on-element (white) at 4.5:1 or more. */
@@ -197,6 +245,11 @@ export class ElementForce {
 
   protected readonly faYinYang = faYinYang;
   protected readonly faCalculator = faCalculator;
+  protected readonly faArrowsSpin = faArrowsSpin;
+  protected readonly faScaleBalanced = faScaleBalanced;
+
+  /** Where the element of the year sits in the cycle of the five elements (wu xing). */
+  protected readonly cycle = computed(() => elementCycle(this.horoscope().element.key));
 
   protected readonly lastDigit = computed(() => this.horoscope().chineseYear % 10);
   protected readonly even = computed(() => this.horoscope().chineseYear % 2 === 0);

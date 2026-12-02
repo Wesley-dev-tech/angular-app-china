@@ -95,6 +95,19 @@ describe('AnimalCard', () => {
     expect(root.querySelector('.year-pill.now')?.textContent).toContain('nu');
   });
 
+  it('always explains the Chinese year, before or after Chinese New Year', async () => {
+    const after = await render(2026);
+    expect(after.querySelector('.note')?.textContent).toContain('op of na Chinees Nieuwjaar');
+
+    const before = await render(2026, {
+      ...horse,
+      birthDate: '1991-01-20',
+      birthYear: 1991,
+      beforeChineseNewYear: true,
+    });
+    expect(before.querySelector('.note')?.textContent).toContain('vóór Chinees Nieuwjaar');
+  });
+
   it('has no decorative watermark', async () => {
     const root = await render(2026);
 

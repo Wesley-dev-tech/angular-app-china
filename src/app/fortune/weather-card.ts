@@ -2,15 +2,53 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faDroplet,
+  faGauge,
   faLocationDot,
   faRotateRight,
   faSatelliteDish,
   faTemperatureHalf,
+  faTemperatureLow,
   faWind,
 } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import { WeatherIcon } from '../brand/weather-icon';
 import { LiveClock } from './live-clock';
+
+/**
+ * The dew point in degrees Celsius (Magnus formula): the temperature at which the air would be
+ * saturated. Close to the temperature means damp air: fog or dew.
+ */
+export function dewPoint(temperature: number, humidity: number): number {
+  const a = 17.62;
+  const b = 243.12;
+  const rh = Math.min(Math.max(humidity, 1), 100) / 100;
+  const gamma = Math.log(rh) + (a * temperature) / (b + temperature);
+  return (b * gamma) / (a - gamma);
+}
+
+/** The lowest wind speed in km/h of Beaufort force 1 to 12. */
+const BEAUFORT_FROM = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118];
+const BEAUFORT_NAMES = [
+  'windstil',
+  'zwak',
+  'zwak',
+  'matig',
+  'matig',
+  'vrij krachtig',
+  'krachtig',
+  'hard',
+  'stormachtig',
+  'storm',
+  'zware storm',
+  'zeer zware storm',
+  'orkaan',
+];
+
+/** The wind force on the Beaufort scale (0 to 12) for a speed in km/h, with its Dutch name. */
+export function beaufort(windSpeed: number): { force: number; name: string } {
+  const force = BEAUFORT_FROM.filter((from) => windSpeed >= from).length;
+  return { force, name: BEAUFORT_NAMES[force] ?? '' };
+}
 
 /** Dashboard card: the time and the weather in the city, right now. */
 @Component({
@@ -38,7 +76,7 @@ import { LiveClock } from './live-clock';
                 {{ w.label }} <span class="hanzi" lang="zh-Hans">{{ w.hanzi }}</span>
               </p>
             </div>
-            <app-weather-icon [kind]="w.kind" [size]="88" />
+            <app-weather-icon [kind]="w.kind" [size]="64" />
           </div>
           <ul class="stats">
             <li>
@@ -52,9 +90,19 @@ import { LiveClock } from './live-clock';
               <span class="stat-value">{{ round(w.humidity) }}%</span>
             </li>
             <li>
+              <fa-icon class="stat-icon" [icon]="faTemperatureLow" />
+              <span class="stat-label">Dauwpunt</span>
+              <span class="stat-value">{{ round(dew()) }}°</span>
+            </li>
+            <li>
               <fa-icon class="stat-icon" [icon]="faWind" />
               <span class="stat-label">Wind</span>
               <span class="stat-value">{{ round(w.windSpeed) }} km/u</span>
+            </li>
+            <li>
+              <fa-icon class="stat-icon" [icon]="faGauge" />
+              <span class="stat-label">Windkracht</span>
+              <span class="stat-value">{{ wind().force }} Bft, {{ wind().name }}</span>
             </li>
             <li>
               <fa-icon class="stat-icon" [icon]="faSatelliteDish" />
@@ -72,10 +120,9 @@ import { LiveClock } from './live-clock';
           </div>
           <p class="loading-text">Het weer in {{ city() }} ophalen…</p>
           <div class="stats" aria-hidden="true">
-            <span class="skeleton sk-stat"></span>
-            <span class="skeleton sk-stat"></span>
-            <span class="skeleton sk-stat"></span>
-            <span class="skeleton sk-stat"></span>
+            @for (stat of [1, 2, 3, 4, 5, 6]; track stat) {
+              <span class="skeleton sk-stat"></span>
+            }
           </div>
         } @else if (weather.error()) {
           <p class="error" role="alert">{{ problem() }}</p>
@@ -147,7 +194,7 @@ import { LiveClock } from './live-clock';
     }
     .temp {
       font-family: var(--font-display);
-      font-size: clamp(3rem, 2.5rem + 2vw, 3.75rem);
+      font-size: clamp(2.5rem, 2.2rem + 1vw, 3rem);
       font-weight: 700;
       line-height: 0.95;
       letter-spacing: -0.04em;
@@ -171,10 +218,13 @@ import { LiveClock } from './live-clock';
       padding: 0;
       list-style: none;
     }
+    /* A reading: the icon (as big as its label) and the label on one line, the value below. */
     .stats li {
       display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
       align-content: center;
-      gap: 2px;
+      align-items: center;
+      gap: 2px 6px;
       min-width: 0;
       padding: 10px 12px;
       border-radius: var(--radius);
@@ -182,7 +232,10 @@ import { LiveClock } from './live-clock';
     }
     .stat-icon {
       color: var(--accent-ink);
-      margin-bottom: 2px;
+      font-size: 0.8125rem;
+    }
+    .stat-value {
+      grid-column: 1 / -1;
     }
     .stat-label {
       color: var(--text-2);
@@ -194,9 +247,19 @@ import { LiveClock } from './live-clock';
       font-size: 1.0625rem;
       font-variant-numeric: tabular-nums;
     }
-    @container (max-width: 15rem) {
+    /* A narrow card (a third of a small desktop, or a small phone): one reading per row, icon,
+       label and value on one line, so the two-column tiles do not wrap into tall boxes. */
+    @container (max-width: 22rem) {
       .stats {
         grid-template-columns: minmax(0, 1fr);
+      }
+      .stats li {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        column-gap: 10px;
+      }
+      .stat-value {
+        grid-column: auto;
+        text-align: right;
       }
     }
     /* Wide (the full row on tablets): place and clock on the left, the readings on the right. */
@@ -239,8 +302,8 @@ import { LiveClock } from './live-clock';
       height: 16px;
     }
     .sk-icon {
-      width: 88px;
-      height: 88px;
+      width: 64px;
+      height: 64px;
       border-radius: 25px;
     }
     .sk-stat {
@@ -265,6 +328,8 @@ export class WeatherCard {
   protected readonly faDroplet = faDroplet;
   protected readonly faWind = faWind;
   protected readonly faSatelliteDish = faSatelliteDish;
+  protected readonly faTemperatureLow = faTemperatureLow;
+  protected readonly faGauge = faGauge;
   protected readonly faRotateRight = faRotateRight;
 
   protected readonly weather = resource({
@@ -279,6 +344,13 @@ export class WeatherCard {
   protected readonly timeZone = computed(() => this.current()?.timezone);
   protected readonly problem = computed(() => errorMessage(this.weather.error()));
   protected readonly round = Math.round;
+
+  /** Derived from the reading: the dew point and the wind force on the Beaufort scale. */
+  protected readonly dew = computed(() => {
+    const w = this.current();
+    return w ? dewPoint(w.temperature, w.humidity) : 0;
+  });
+  protected readonly wind = computed(() => beaufort(this.current()?.windSpeed ?? 0));
 
   /** When the weather service measured it, as a time in the city ("13:00"). */
   protected readonly measuredAt = computed(() => {

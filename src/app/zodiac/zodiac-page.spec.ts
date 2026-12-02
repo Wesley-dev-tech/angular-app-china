@@ -3,6 +3,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ApiError, ChinaApi } from '../api/china-api';
 import type { Animal, AnimalKey, Saying } from '../api/china.models';
+import { yearElement } from './zodiac';
 import { ZodiacPage } from './zodiac-page';
 
 const KEYS: AnimalKey[] = [
@@ -231,21 +232,54 @@ describe('ZodiacPage', () => {
     expect(animalButtons(root)[10]!.getAttribute('aria-current')).toBe('true');
   });
 
-  it('loads a new wisdom into a live region', async () => {
-    const { harness, root } = await open('/dierenriem?dier=rat');
+  it('shows the element and force of the year on every card, in the order of the cycle', async () => {
+    const { root } = await open();
+    const natures = animalButtons(root).map((b) =>
+      b.querySelector('.nature')?.textContent?.replace(/[^A-Za-z]+/g, ' ').trim(),
+    );
+
+    // The cycle starts at the latest rat year (2020 when this was written): Metal Rat, Yang.
+    const rat = animals()[0]!.years[0]!;
+    natures.forEach((nature, i) => {
+      const year = rat + i;
+      expect(nature).toBe(`${yearElement(year).name} ${year % 2 === 0 ? 'Yang' : 'Yin'}`);
+    });
+    if (rat === 2020) {
+      expect(natures[0]).toBe('Metaal Yang');
+      expect(natures[2]).toBe('Water Yang');
+      expect(natures[11]).toBe('Metaal Yin');
+    }
+  });
+
+  it('shows a wisdom of the animal right away, in a live region', async () => {
+    const { root } = await open('/dierenriem?dier=rat');
 
     const live = root.querySelector('[aria-live="polite"]')!;
     expect(live.getAttribute('aria-atomic')).toBe('true');
-    expect(live.textContent?.trim()).toBe('');
+    expect(api.saying).toHaveBeenCalledTimes(1);
+    expect(api.saying).toHaveBeenCalledWith('rat', expect.any(AbortSignal));
+    expect(live.textContent).toContain('Spreuk');
+    expect(live.textContent).toContain('Wie vroeg opstaat, vindt het graan.');
+  });
+
+  it('"Nieuwe wijsheid" loads another wisdom into the live region', async () => {
+    const { harness, root } = await open('/dierenriem?dier=rat');
+    api.saying.mockResolvedValueOnce({
+      animal: 'rat',
+      kind: 'feature',
+      text: 'Een Rat vergeet zelden een gezicht.',
+    } satisfies Saying);
+
     const next = Array.from(root.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Nieuwe wijsheid'),
     )!;
     next.click();
     await harness.fixture.whenStable();
 
-    expect(api.saying).toHaveBeenCalledWith('rat', expect.any(AbortSignal));
-    expect(live.textContent).toContain('Spreuk');
-    expect(live.textContent).toContain('Wie vroeg opstaat, vindt het graan.');
+    const live = root.querySelector('[aria-live="polite"]')!;
+    expect(api.saying).toHaveBeenCalledTimes(2);
+    expect(live.textContent).toContain('Eigenschap');
+    expect(live.textContent).toContain('Een Rat vergeet zelden een gezicht.');
   });
 
   it('shows an alert with a retry button when the animals cannot be loaded', async () => {

@@ -71,7 +71,7 @@ h2 {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
-  font-size: clamp(1.75rem, 1.4rem + 2cqi, 2.5rem);
+  font-size: clamp(1.5rem, 1.25rem + 1.5cqi, 2rem);
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
@@ -117,18 +117,6 @@ h2:focus-visible {
   padding: 4px var(--card-pad) var(--card-pad);
 }
 
-/* Full width (below the grid): the wisdom box next to the facts, as tall as they are. */
-@container (min-width: 820px) {
-  .body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 22rem);
-    gap: var(--gap);
-  }
-
-  .wisdom {
-    margin-top: 12px;
-  }
-}
 
 /* ── facts as a clean definition list ── */
 .facts {
@@ -151,6 +139,34 @@ h2:focus-visible {
   .fact {
     grid-template-columns: 10.5rem minmax(0, 1fr);
     gap: 16px;
+  }
+}
+
+/* Full width (below the grid): the facts in two columns (label above its value) and the
+   wisdom across the whole width below them. Nothing has to stretch, so no empty box. */
+@container (min-width: 820px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+
+  .fact {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 8px;
+  }
+
+  .fact + .fact {
+    border-top: 0;
+  }
+
+  .fact:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  /* An odd one out at the end (the years) takes the whole row. */
+  .fact:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -332,8 +348,12 @@ h3 {
   font-size: 0.875rem;
 }
 
+/* When the grid next to the card is taller, the saying itself grows (text centred in its
+   panel), so the room goes to content and not to an empty band above the buttons. */
 .saying.filled {
   display: grid;
+  flex: 1 0 auto;
+  align-content: center;
   gap: 6px;
   padding: 16px 18px;
   border-left: 3px solid var(--primary);

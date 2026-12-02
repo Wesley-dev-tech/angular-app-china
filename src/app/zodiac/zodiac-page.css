@@ -26,6 +26,28 @@
   overflow-wrap: anywhere;
 }
 
+/* Desktop: the intro keeps a readable width on the left and the pill moves to the right, at
+   the bottom of the head (like the buttons on "Mijn lot"), so the row has no empty half. */
+@media (min-width: 1024px) {
+  .page-head {
+    max-width: none;
+    grid-template-columns: minmax(0, 68ch) auto;
+    justify-content: space-between;
+    column-gap: 32px;
+  }
+
+  .page-head > * {
+    grid-column: 1;
+  }
+
+  .page-head > .this-year {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+    margin-top: 0;
+  }
+}
+
 .this-year strong {
   font-weight: 800;
 }
@@ -189,6 +211,7 @@
 /* --text-2 is not 4.5:1 on --primary-soft: the full text colour is. */
 .animal[aria-current='true'] .chinese,
 .animal[aria-current='true'] .chinese .pinyin,
+.animal[aria-current='true'] .nature,
 .animal[aria-current='true'] .year {
   color: var(--text);
 }
@@ -241,6 +264,58 @@
   font-size: 0.75rem;
 }
 
+/* The fixed element and force of the animal: a colour dot of the element plus the names. */
+.nature {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 4px;
+  max-width: 100%;
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 2px;
+  border-radius: 50%;
+}
+
+.swatch[data-element='wood'] {
+  background: var(--el-wood);
+}
+
+.swatch[data-element='fire'] {
+  background: var(--el-fire);
+}
+
+.swatch[data-element='earth'] {
+  background: var(--el-earth);
+}
+
+.swatch[data-element='metal'] {
+  background: var(--el-metal);
+}
+
+.swatch[data-element='water'] {
+  background: var(--el-water);
+}
+
+/* The year, with "dit jaar" beside it on the current card (one line, so no card is taller). */
+.year-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 6px;
+  max-width: 100%;
+  min-height: 20px;
+}
+
 .year {
   color: var(--text-2);
   font-size: 0.8125rem;
@@ -249,9 +324,9 @@
 }
 
 .now {
-  margin-top: 4px;
-  padding: 1px 10px;
-  font-size: 0.75rem;
+  padding: 0 8px;
+  font-size: 0.6875rem;
+  line-height: 18px;
 }
 
 @media (max-width: 359.98px) {
