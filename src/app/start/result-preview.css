@@ -202,3 +202,11 @@
     gap: 8px;
   }
 }
+
+/* Wide desktops: the hero shares its row with the form, so the preview stays as compact as on
+   phones and the long description of element and force is left for Mijn geluk. */
+@media (min-width: 1280px) {
+  .desc {
+    display: none;
+  }
+}

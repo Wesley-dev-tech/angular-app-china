@@ -37,14 +37,10 @@
 }
 
 
-/* Form card */
-/* Taller fields and button (the date picker reads --input-h too), so the content fills the
-   height of the hero instead of wide gaps between the parts. */
+/* Form card: compact fields and button of the app size (48px), 8px from label to field and
+   16px between the groups. */
 .form {
-  --input-h: 56px;
   gap: var(--stack);
-  /* When the hero is taller, the spare height goes evenly between the parts, never one band. */
-  justify-content: space-between;
 }
 
 .form .card-label {
@@ -83,18 +79,13 @@
   margin-top: 6px;
 }
 
-/* The button at the bottom, level with the bottom of the hero. No auto margin (as on other
-   cards): the form spreads any spare height evenly instead of one band above the button. */
+/* The button right under the last field, as far from it as the fields are from each other. */
 .form-actions {
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
   margin-top: 0;
   padding-top: 0;
-}
-
-.go {
-  min-height: var(--input-h);
 }
 
 .go-icon {
@@ -254,13 +245,45 @@
 }
 
 
-/* Desktop: one 12-column grid, hero 8 + form 4 above tiles 4 + 4 + 4 (on tablets the tiles
-   would be too narrow for their titles, so they stay full width like the cards above) */
+/* Desktop: the three feature tiles side by side, the twelve animals in one row. */
 @media (min-width: 1024px) {
   .features-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .cycle-list {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* Small desktops (1024 to 1279px): next to the hero the form would be too narrow and much
+   shorter than the hero. Both cards stay full width; the three fields stand side by side and the
+   button follows at its own width. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--stack);
+    align-items: start;
+  }
+
+  .form > :not(.field) {
+    grid-column: 1 / -1;
+  }
+
+  .form-actions {
+    align-items: flex-start;
+  }
+
+  .go {
+    width: auto;
+  }
+}
+
+/* Wide desktops: one 12-column grid, hero 8 + form 4, the same height. The hero is compact (the
+   preview leaves the long descriptions to Mijn geluk), so the form needs only a few pixels more
+   between its groups; they are shared evenly, never one band. */
+@media (min-width: 1280px) {
   .start {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     align-items: stretch;
@@ -270,63 +293,14 @@
     grid-column: span 8;
   }
 
-  /* The form is as tall as the hero: larger fields, labels and title fill that height, so the
-     gaps between the parts stay close to 16px. */
   .form {
-    --input-h: 62px;
     grid-column: span 4;
+    justify-content: space-between;
   }
 
-  .form-head {
-    gap: 6px;
-  }
-
-  #form-title {
-    font-size: 1.75rem;
-  }
-
-  .form-help {
-    font-size: 1rem;
-  }
-
-  .form .field-label {
-    margin-bottom: 10px;
-    font-size: 1rem;
-  }
-
-  .features {
-    grid-column: 1 / -1;
-  }
-
+  .features,
   .cycle {
     grid-column: 1 / -1;
-  }
-
-  .cycle-list {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-}
-
-/* Small desktops: the 4-column form card is narrow, keep "Toon mijn geluksbericht" on one line. */
-@media (min-width: 1024px) and (max-width: 1279.98px) {
-  /* Here the hero is taller (its preview wraps) and the narrower the screen, the taller: the
-     fields grow along, from 68px at 1024px wide to 62px at 1200px. */
-  .form {
-    --input-h: clamp(62px, 103px - 3.41vw, 68px);
-  }
-
-  #form-title {
-    font-size: 1.875rem;
-  }
-
-  .form .field-label {
-    margin-bottom: 12px;
-  }
-
-  .go {
-    gap: 8px;
-    padding: 0 14px;
-    font-size: 1rem;
   }
 }
 

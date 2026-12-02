@@ -470,9 +470,11 @@ a {
 
 .input {
   width: 100%;
-  /* A page may make its fields taller (the date picker uses .input too, so a variable). */
-  min-height: var(--input-h, 52px);
-  padding: 0 16px;
+  /* As tall as a button (48px), 16px text: compact, the same on every screen. The date picker
+     trigger uses .input too. */
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 1rem;
   border: 1px solid var(--field-border);
   border-radius: var(--radius-sm);
   background: var(--surface);

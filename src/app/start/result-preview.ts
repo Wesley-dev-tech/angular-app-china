@@ -2,7 +2,7 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import { AnimalPicture } from '../brand/animal-picture';
 import { WeatherIcon } from '../brand/weather-icon';
-import { article } from '../zodiac/zodiac-page';
+import { article } from '../zodiac/zodiac';
 
 /**
  * Next to the form: a preview of your result, filled in while you type. The weather of the city
