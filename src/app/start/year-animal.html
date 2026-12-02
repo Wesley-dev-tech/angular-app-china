@@ -5,43 +5,58 @@
     <app-animal-picture class="year-picture" [animal]="y.animal" [size]="72" />
     <div class="year-body">
       <p class="year-name">
-        <strong>{{ y.animal.name }}</strong>
-        <span class="brush year-hanzi" lang="zh-Hans" aria-hidden="true">{{ y.animal.hanzi }}</span>
-        <span class="tag tag-accent">{{ y.year }}</span>
+        <!-- &ngsp; keeps a real space between the parts for screen readers (flex hides it). -->
+        <strong>{{ y.element.name }}-{{ y.animal.name }}</strong>&ngsp;<span
+          class="tag tag-accent"
+          >{{ y.year }}</span
+        >&ngsp;<span class="year-chinese"
+          ><span class="hanzi" lang="zh-Hans">{{ y.name.hanzi }}年</span>&ngsp;<span
+            class="pinyin"
+            >{{ y.name.pinyin }} nián</span
+          ></span
+        >
       </p>
       <dl class="year-facts">
         <div class="year-fact">
-          <dt>Element</dt>
-          <dd>{{ y.animal.element.name }}</dd>
-        </div>
-        <div class="year-fact">
           <dt>Kracht</dt>
-          <dd>{{ y.animal.force.name }}</dd>
+          <dd>{{ y.force }}</dd>
         </div>
         <div class="year-fact">
           <dt>Geluksgetallen</dt>
           <dd>{{ y.animal.luckyNumbers.join(', ') }}</dd>
         </div>
       </dl>
-      <p class="year-element">{{ y.animal.element.description }}</p>
+      @if (y.from && y.to) {
+        <p class="year-period">
+          <fa-icon class="period-icon" [icon]="faCalendarDays" />
+          Van {{ y.from }} t/m {{ y.to }}
+        </p>
+      }
     </div>
 
     @if (y.next; as next) {
       <div class="year-next">
-        <span aria-hidden="true"><app-animal-picture [animal]="next" [size]="44" /></span>
+        <span aria-hidden="true"><app-animal-picture [animal]="next.animal" [size]="44" /></span>
         <p class="year-next-body">
-          <span class="year-next-label">Volgend jaar · {{ y.year + 1 }}</span>
+          <span class="year-next-label">Volgend jaar · {{ next.year }}</span>
           <span class="year-next-name">
-            {{ next.name }}
-            <span class="brush" lang="zh-Hans">{{ next.hanzi }}</span>
+            {{ next.element.name }}-{{ next.animal.name }}
+            <span class="year-next-hanzi" lang="zh-Hans">{{ next.name.hanzi }}年</span>
           </span>
-          <span class="year-next-facts">{{ next.element.name }} · {{ next.force.name }}</span>
+          <span class="year-next-facts">
+            {{ next.force }}
+            @if (next.from) {
+              · vanaf {{ next.from }}
+            }
+          </span>
         </p>
       </div>
     }
 
     <div class="year-years">
-      <h3 id="years-title" class="year-years-title">Jaren van dit dier, met hun element</h3>
+      <h3 id="years-title" class="year-years-title">
+        Jaren van het {{ y.animal.name }}: elk jaar met een eigen element
+      </h3>
       <ul class="year-tiles" aria-labelledby="years-title">
         @for (t of y.years; track t.year) {
           <li class="year-tile" [class.is-now]="t.year === y.year">
@@ -56,16 +71,22 @@
           </li>
         }
       </ul>
+      @if (y.sameBefore) {
+        <p class="year-years-note">
+          Hetzelfde element en dier komen pas na zestig jaar terug: het vorige
+          {{ y.element.name }}-{{ y.animal.name }} was in {{ y.sameBefore }}.
+        </p>
+      }
     </div>
 
     <div class="year-foot">
-      <ul class="year-traits" aria-label="Eigenschappen">
+      <ul class="year-traits" [attr.aria-label]="'Eigenschappen van het ' + y.animal.name">
         @for (trait of y.animal.traits; track trait) {
           <li class="tag">{{ trait }}</li>
         }
       </ul>
       <a class="year-link" routerLink="/dierenriem" [queryParams]="{ dier: y.animal.key }">
-        Alles over dit dier
+        Alles over het {{ y.animal.name }}
         <fa-icon class="go-icon" [icon]="faArrowRight" />
       </a>
     </div>

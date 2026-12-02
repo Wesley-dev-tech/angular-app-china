@@ -96,12 +96,10 @@
         </span>
         <p class="me-body">
           <span class="me-label">Jouw dier</span>
-          <span class="me-name">
-            {{ m.animal.name }}
-            <span class="brush me-hanzi" lang="zh-Hans">{{ m.animal.hanzi }}</span>
-          </span>
+          <span class="me-name">{{ m.element.name }}-{{ m.animal.name }}</span>
           <span class="me-facts">
-            {{ m.animal.element.name }} · {{ m.animal.force.name }} · {{ m.year }}
+            Chinees jaar {{ m.year }} · <span lang="zh-Hans">{{ m.name.hanzi }}年</span> ·
+            {{ m.force }}
           </span>
         </p>
       } @else {

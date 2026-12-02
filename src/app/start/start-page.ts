@@ -28,7 +28,7 @@ import {
 import { ProfileStore } from '../profile/profile.store';
 import { chineseYearOf } from '../fortune/animal-card';
 import { DatePicker } from '../ui/date-picker/date-picker';
-import { chineseYear, cycleYear } from '../zodiac/zodiac';
+import { chineseYear, cycleYear, yearElement, yearForce, yearName } from '../zodiac/zodiac';
 import { YearAnimal } from './year-animal';
 
 /** A validator result from a "problem" function: null when the value is fine. */
@@ -113,7 +113,10 @@ export class StartPage {
     const animal = this.animals
       .value()
       .find((a) => a.years[0] !== undefined && (((a.years[0] - year) % 12) + 12) % 12 === 0);
-    return animal ? { year, animal } : undefined;
+    // The element and force of the birth year (as on Mijn lot), not the animal's fixed ones.
+    return animal
+      ? { year, animal, element: yearElement(year), force: yearForce(year), name: yearName(year) }
+      : undefined;
   });
 
   protected readonly today = isoDay(new Date());

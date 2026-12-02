@@ -139,7 +139,8 @@
   align-items: center;
   gap: 14px;
   min-height: 84px;
-  margin-top: auto;
+  /* Takes the spare height of the card (content centred), so the gaps stay 20px. */
+  flex: 1 0 auto;
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);

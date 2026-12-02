@@ -22,7 +22,8 @@ const ANIMALS = Array.from({ length: 12 }, (_, i) => {
     name: `Dier ${i + 1}`,
     hanzi: '马',
     pinyin: 'mǎ',
-    element: element('Vuur'),
+    // The fixed element of the animal: deliberately not the element of any year shown below.
+    element: element('Aardig'),
     force,
     traits: ['vrij'],
     luckyNumbers: [2, 3, 7],
@@ -40,12 +41,29 @@ describe('YearAnimal', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it("shows this year's animal and next year's animal", async () => {
+  const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it("names this year and next year by the element of the year, not the animal's", async () => {
     const root = await render(ANIMALS);
 
-    expect(root.querySelector('.year-name')?.textContent).toContain('Dier 7');
-    expect(root.querySelector('.year-next')?.textContent).toContain('Dier 8');
-    expect(root.querySelector('.year-next')?.textContent).toContain('2027');
+    // 2026 is 丙午: a Fire Horse year, yang, from 17 Feb 2026 up to 5 Feb 2027.
+    expect(text(root.querySelector('.year-name'))).toContain('Vuur-Dier 7 2026 丙午年 bǐngwǔ nián');
+    expect(text(root.querySelector('.year-facts'))).toContain('Yang');
+    expect(text(root.querySelector('.year-period'))).toBe('Van 17 feb 2026 t/m 5 feb 2027');
+
+    // 2027 is 丁未: a Fire Goat year, yin, from 6 Feb 2027.
+    const next = text(root.querySelector('.year-next'));
+    expect(next).toContain('2027');
+    expect(next).toContain('Vuur-Dier 8 丁未年');
+    expect(next).toContain('Yin · vanaf 6 feb 2027');
+
+    expect(root.textContent).not.toContain('Aardig');
+  });
+
+  it('says when the same element and animal come back', async () => {
+    const note = text((await render(ANIMALS)).querySelector('.year-years-note'));
+
+    expect(note).toContain('het vorige Vuur-Dier 7 was in 1966');
   });
 
   it('lists the years oldest first, each with the element of that year', async () => {

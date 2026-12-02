@@ -73,10 +73,25 @@
   line-height: 1.2;
 }
 
-.year-hanzi {
+/* 丙午年 bǐngwǔ nián: the name of the year in the sixty-year cycle. */
+.year-chinese {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font);
+}
+
+.year-chinese .hanzi {
   color: var(--primary-ink);
-  font-size: 1.5rem;
-  line-height: 1;
+  font-family: var(--font-hanzi);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.year-chinese .pinyin {
+  color: var(--text-2);
+  font-size: 0.875rem;
+  font-style: italic;
 }
 
 .year-name .tag {
@@ -107,9 +122,24 @@
   font-weight: 700;
 }
 
-.year-element {
+.year-period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
   color: var(--text-2);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.period-icon {
+  color: var(--primary-ink);
+}
+
+.year-years-note {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.8125rem;
 }
 
 /* Next year's animal: a small tile with its seal. */
@@ -143,11 +173,6 @@
   font-family: var(--font-display);
   font-size: 1.0625rem;
   font-weight: 700;
-}
-
-.year-next-name .brush {
-  margin-left: 4px;
-  color: var(--primary-ink);
 }
 
 .year-next-facts {
@@ -278,10 +303,28 @@
   transform: translateX(3px);
 }
 
-/* Wide panels: next year's animal in a third column, level with the facts. */
-@media (min-width: 768px) {
+/* Wide panels: next year's animal in a third column, level with the facts (seal beside the
+   text, so the tile is no taller than the facts). */
+.year-next-hanzi {
+  margin-left: 4px;
+  color: var(--primary-ink);
+  font-family: var(--font-hanzi);
+  font-size: 0.9375rem;
+}
+
+/* A full-width tile (tablets, small desktops): its three lines side by side, one short row. */
+@media (min-width: 480px) and (max-width: 1279.98px) {
+  .year-next-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+  }
+}
+
+@media (min-width: 1280px) {
   .year {
-    grid-template-columns: auto minmax(0, 1fr) minmax(170px, 0.55fr);
+    grid-template-columns: auto minmax(0, 1fr) minmax(240px, 0.85fr);
     grid-template-areas:
       'title title title'
       'pic   body  next'
@@ -290,9 +333,12 @@
     grid-template-rows: auto auto 1fr auto;
   }
 
+  /* In its column the tile is as tall as the facts: seal above the text, both centred. */
   .year-next {
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
     align-self: stretch;
   }
 }
@@ -322,10 +368,6 @@
 
   .year-name {
     font-size: 1.1875rem;
-  }
-
-  .year-hanzi {
-    font-size: 1.3125rem;
   }
 }
 

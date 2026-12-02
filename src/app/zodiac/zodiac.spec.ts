@@ -1,5 +1,14 @@
 import type { Animal } from '../api/china.models';
-import { chineseYear, cycleYear, yearElement, yearsUpTo } from './zodiac';
+import {
+  chineseYear,
+  cycleYear,
+  cycleYearOf,
+  yearElement,
+  yearForce,
+  yearName,
+  yearPeriod,
+  yearsUpTo,
+} from './zodiac';
 
 /** Twelve animals like the API in 2026: years newest first, up to the current Chinese year. */
 function animals(current = 2026): Animal[] {
@@ -42,5 +51,35 @@ describe('zodiac years', () => {
     expect(yearElement(1984).name).toBe('Hout');
     expect(yearElement(1942).name).toBe('Water');
     expect(yearElement(1978).name).toBe('Aarde');
+  });
+});
+
+describe('the Chinese year itself', () => {
+  it('names a year by its heavenly stem and earthly branch', () => {
+    expect(yearName(1984)).toEqual({ hanzi: '甲子', pinyin: 'jiǎzǐ' });
+    expect(yearName(2026)).toEqual({ hanzi: '丙午', pinyin: 'bǐngwǔ' });
+    expect(yearName(2027)).toEqual({ hanzi: '丁未', pinyin: 'dīngwèi' });
+    expect(yearName(1990)).toEqual({ hanzi: '庚午', pinyin: 'gēngwǔ' });
+    expect(yearName(1966).hanzi).toBe('丙午');
+  });
+
+  it('gives even years yang and odd years yin', () => {
+    expect(yearForce(2026)).toBe('Yang');
+    expect(yearForce(2027)).toBe('Yin');
+    expect(yearForce(1987)).toBe('Yin');
+  });
+
+  it('knows the first and last day of a Chinese year', () => {
+    expect(yearPeriod(2026)).toEqual({ from: '2026-02-17', to: '2027-02-05' });
+    expect(yearPeriod(2024)).toEqual({ from: '2024-02-10', to: '2025-01-28' });
+    expect(yearPeriod(2035)).toBeUndefined();
+    expect(yearPeriod(1990)).toBeUndefined();
+  });
+
+  it('finds the year of an animal in the current cycle', () => {
+    expect(cycleYearOf(1, 2026)).toBe(2020);
+    expect(cycleYearOf(7, 2026)).toBe(2026);
+    expect(cycleYearOf(12, 2026)).toBe(2031);
+    expect(cycleYearOf(1, 2032)).toBe(2032);
   });
 });
