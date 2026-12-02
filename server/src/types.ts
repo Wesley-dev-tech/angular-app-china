@@ -102,8 +102,8 @@ export type WeatherKind =
 /** What GET /api/weather returns: the current weather in one city. */
 export interface Weather {
   /**
-   * Short Dutch name of the city: with its country ("Aken, Duitsland"), only the city in
-   * Belgium ("Balen"). The name as asked when the geocoder did not know it.
+   * Short Dutch name of the city with its country, following the Taalunie ("Aken, Duitsland",
+   * "Balen, België", "Shanghai, China"). The name as asked when the geocoder did not know it.
    */
   city: string;
   /** Degrees Celsius. */
@@ -128,6 +128,25 @@ export interface Weather {
    */
   todayMin: number;
   todayMax: number;
+}
+
+/** One suggestion of GET /api/places: a city with its Dutch name and country. */
+export interface PlaceSuggestion {
+  /** What to show: "Aken, Duitsland". */
+  label: string;
+  /** Dutch name of the city: "Aken". */
+  name: string;
+  /** Dutch name of the country: "Duitsland". */
+  country: string;
+  /** ISO 3166-1 alpha-2: "DE". */
+  countryCode: string;
+  latitude: number;
+  longitude: number;
+}
+
+/** What GET /api/places returns: at most five cities. */
+export interface PlacesResponse {
+  places: PlaceSuggestion[];
 }
 
 /** Every error response has this body. */

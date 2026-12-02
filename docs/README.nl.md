@@ -95,7 +95,8 @@ oude sleutel `fuxin.profile` wordt nog gelezen).
       main.ts                # lokale server (poort 3000)
       app.ts                 # Express-app met alle routes
       validate.ts            # controle van query- en routeparameters
-      geocode.ts             # geocoder van Open-Meteo: stadsnaam naar coördinaten
+      geocode.ts             # geocoder van Open-Meteo: stadsnaam naar coördinaten, suggesties
+      place-names-nl.ts      # Nederlandse namen van landen en steden (Taalunie)
       weather.ts             # Visual Crossing
       zodiac.ts              # berekeningen dierenriem
       zodiac-data.ts         # dieren, elementen, yin/yang, spreuken
@@ -157,7 +158,8 @@ Alle routes staan onder `/api` en zijn `GET`. Fouten hebben altijd dezelfde vorm
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | `/api`                       |                                                                                                                 | Overzicht van alle endpoints                      |
 | `/api/health`                |                                                                                                                 | `{ "status": "ok" }`                              |
-| `/api/weather`               | `city`: 2 tot 80 tekens, alleen letters, spaties en `, . ' -`                                                   | Huidig weer in die stad, met de minimum- en maximumtemperatuur van vandaag in de eigen tijdzone (`todayMin`, `todayMax`, °C). `city` is de korte Nederlandse naam (`Aken, Duitsland`, in België alleen `Balen`) |
+| `/api/weather`               | `city`: 2 tot 80 tekens, alleen letters, spaties en `, . ' -`                                                   | Huidig weer in die stad, met de minimum- en maximumtemperatuur van vandaag in de eigen tijdzone (`todayMin`, `todayMax`, °C). `city` is de stad met haar land, in de Nederlandse namen van de Taalunie (`Aken, Duitsland`, `Balen, België`, `Shanghai, China`, zie `server/src/place-names-nl.ts`) |
+| `/api/places`                | `q`: de getypte tekst, hoogstens 80 tekens; korter dan 2 geeft een lege lijst                                  | Hoogstens 5 steden als suggestie tijdens het typen, Belgische en Nederlandse eerst: `{ places: [{ label, name, country, countryCode, latitude, longitude }] }`, bv. `Aken, Duitsland` voor `q=Ake` |
 | `/api/zodiac`                |                                                                                                                 | De twaalf dieren                                  |
 | `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | Eén dier                                          |
 | `/api/zodiac/:animal/saying` | zoals hierboven                                                                                                 | Willekeurige spreuk of eigenschap (niet gecachet) |
@@ -169,6 +171,7 @@ Voorbeelden:
 ```bash
 curl "http://localhost:3000/api/health"
 curl "http://localhost:3000/api/weather?city=Antwerpen"
+curl "http://localhost:3000/api/places?q=Ake"
 curl "http://localhost:3000/api/zodiac"
 curl "http://localhost:3000/api/zodiac/snake"
 curl "http://localhost:3000/api/zodiac/snake/saying"

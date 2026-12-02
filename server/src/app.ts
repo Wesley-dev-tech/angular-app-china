@@ -2,7 +2,8 @@ import express, { type ErrorRequestHandler, type Request, type Response } from '
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { badRequest, HttpError } from './errors.ts';
-import type { ApiErrorBody, ApiIndex, Saying } from './types.ts';
+import { placeLabel, type PlaceFinder } from './geocode.ts';
+import type { ApiErrorBody, ApiIndex, PlacesResponse, Saying } from './types.ts';
 import * as v from './validate.ts';
 import type { WeatherSource } from './weather.ts';
 import { ANIMALS } from './zodiac-data.ts';
@@ -18,6 +19,8 @@ import {
 
 export interface AppDeps {
   weather: WeatherSource;
+  /** Suggests cities while someone types (GET /api/places). */
+  places: PlaceFinder;
   /** The current moment; the tests set a fixed one. */
   now?: () => Date;
   /** Picks the random saying; the tests set a fixed one. */
@@ -33,6 +36,11 @@ const API_INDEX: ApiIndex = {
   endpoints: [
     { method: 'GET', path: '/api/health', description: 'Controleert of de API draait.' },
     { method: 'GET', path: '/api/weather?city=', description: 'Het huidige weer in een stad.' },
+    {
+      method: 'GET',
+      path: '/api/places?q=',
+      description: 'Hoogstens vijf steden die bij de getypte tekst passen, met hun land.',
+    },
     {
       method: 'GET',
       path: '/api/zodiac',
@@ -68,6 +76,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function createApp({
   weather,
+  places,
   now = () => new Date(),
   random = Math.random,
   staticDir,
@@ -93,6 +102,16 @@ export function createApp({
     const city = v.city(req.query['city']);
     const result = await weather.current(city, abortOnClose(req, res));
     res.set('Cache-Control', 'no-cache').json(result);
+  });
+
+  // Places (suggestions for the city field, from the geocoder)
+  api.get('/places', async (req, res) => {
+    const q = placesQuery(req.query['q']);
+    const found = q ? await places.suggest(q, abortOnClose(req, res)) : [];
+    const body: PlacesResponse = {
+      places: found.map((place) => ({ label: placeLabel(place), ...place })),
+    };
+    res.set('Cache-Control', 'no-cache').json(body);
   });
 
   // Zodiac (the twelve animals)
@@ -154,6 +173,14 @@ function sayingKind(value: unknown): Saying['kind'] | undefined {
   const kind = v.queryString(value, 'kind');
   if (kind === undefined || kind === 'quote' || kind === 'feature') return kind;
   throw badRequest('"kind" is "quote" (spreuken) of "feature" (eigenschappen).');
+}
+
+/** The typed text of /api/places: undefined when shorter than 2 characters, at most 80. */
+function placesQuery(value: unknown): string | undefined {
+  const q = v.queryString(value, 'q');
+  if (q === undefined || q.length < 2) return undefined;
+  if (q.length > 80) throw badRequest('"q" mag maximaal 80 tekens lang zijn.');
+  return q;
 }
 
 /** Aborts the request to the weather service when the browser cancels its own request. */

@@ -3,12 +3,13 @@ import type { AddressInfo } from 'node:net';
 import { after, before, describe, test } from 'node:test';
 import { createApp } from '../src/app.ts';
 import { notFound } from '../src/errors.ts';
+import type { Place, PlaceFinder } from '../src/geocode.ts';
 import type { Weather } from '../src/types.ts';
 import type { WeatherSource } from '../src/weather.ts';
 
 // Fakes: no network, no weather quota
 const sunny: Weather = {
-  city: 'Balen, Vlaanderen, België',
+  city: 'Balen, België',
   temperature: 16,
   feelsLike: 15.2,
   humidity: 60,
@@ -31,10 +32,28 @@ class FakeWeather implements WeatherSource {
   }
 }
 
+const aken: Place = {
+  name: 'Aken',
+  country: 'Duitsland',
+  countryCode: 'DE',
+  latitude: 50.77664,
+  longitude: 6.08342,
+};
+
+class FakePlaces implements PlaceFinder {
+  queries: string[] = [];
+  async suggest(query: string): Promise<Place[]> {
+    this.queries.push(query);
+    return query.toLowerCase().startsWith('ake') ? [aken] : [];
+  }
+}
+
 // Server
 const weather = new FakeWeather();
+const places = new FakePlaces();
 const app = createApp({
   weather,
+  places,
   now: () => new Date('2026-12-02T10:38:00Z'),
   random: () => 0,
 });
@@ -65,6 +84,7 @@ describe('index', () => {
         [
           '/api/health',
           '/api/weather?city=',
+          '/api/places?q=',
           '/api/zodiac',
           '/api/zodiac/:animal',
           '/api/zodiac/:animal/saying',
@@ -119,6 +139,27 @@ describe('weather', () => {
     const res = await call('/weather?city=Nergens');
     assert.equal(res.status, 404);
     assert.equal(res.body.error.code, 'NOT_FOUND');
+  });
+});
+
+describe('places', () => {
+  test('suggests cities with their Dutch label', async () => {
+    const res = await call('/places?q=Ake');
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), 'no-cache');
+    assert.deepEqual(res.body, { places: [{ label: 'Aken, Duitsland', ...aken }] });
+    assert.equal(places.queries.at(-1), 'Ake');
+  });
+
+  test('an empty list for less than 2 characters or nothing found', async () => {
+    assert.deepEqual((await call('/places?q=A')).body, { places: [] });
+    assert.deepEqual((await call('/places?q=xyzq')).body, { places: [] });
+  });
+
+  test('at most 80 characters', async () => {
+    const res = await call(`/places?q=${'a'.repeat(81)}`);
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.code, 'VALIDATION_ERROR');
   });
 });
 

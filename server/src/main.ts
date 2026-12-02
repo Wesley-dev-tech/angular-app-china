@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.ts';
+import { OpenMeteoGeocoder } from './geocode.ts';
 import { VisualCrossingWeather } from './weather.ts';
 
 const port = Number(process.env['PORT'] ?? 3000);
@@ -14,8 +15,11 @@ if (!apiKey) {
 
 const staticDir = fileURLToPath(new URL('../../dist/china-app/browser', import.meta.url));
 
+// One geocoder for the weather and the suggestions, so both share its cache.
+const geocoder = new OpenMeteoGeocoder();
 const app = createApp({
-  weather: new VisualCrossingWeather({ apiKey }),
+  weather: new VisualCrossingWeather({ apiKey, geocoder }),
+  places: geocoder,
   staticDir,
 });
 

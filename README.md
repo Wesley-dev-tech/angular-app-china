@@ -146,7 +146,8 @@ The browser keeps one thing in `localStorage`, on this device only: your last de
       main.ts                # local server (port 3000)
       app.ts                 # Express app with all routes
       validate.ts            # checks of query and route parameters
-      geocode.ts             # Open-Meteo geocoder: city name to coordinates
+      geocode.ts             # Open-Meteo geocoder: city name to coordinates, suggestions
+      place-names-nl.ts      # Dutch names of countries and cities (Taalunie)
       weather.ts             # Visual Crossing
       zodiac.ts              # zodiac calculations
       zodiac-data.ts         # animals, elements, yin/yang, sayings
@@ -219,7 +220,8 @@ All routes are `GET` under `/api` and answer with JSON. Errors always have the s
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `/api`                       |                                                                                                                 | `200` Overview of all endpoints                 |
 | `/api/health`                |                                                                                                                 | `200` `{ "status": "ok" }`                      |
-| `/api/weather`               | `city`: 2 to 80 characters, letters, spaces and `, . ' -` only                                                  | Current weather in that city, with the low and high of today in its own time zone (`todayMin`, `todayMax`, °C). The city is looked up first with the [Open-Meteo geocoder](https://open-meteo.com/en/docs/geocoding-api) (no key needed), so Dutch names such as Aken or Luik work too; `city` is the short Dutch name (`Aken, Duitsland`, only `Balen` in Belgium) |
+| `/api/weather`               | `city`: 2 to 80 characters, letters, spaces and `, . ' -` only                                                  | Current weather in that city, with the low and high of today in its own time zone (`todayMin`, `todayMax`, °C). The city is looked up first with the [Open-Meteo geocoder](https://open-meteo.com/en/docs/geocoding-api) (no key needed), so Dutch names such as Aken or Luik work too; `city` is the city and its country with the Dutch names of the Taalunie (`Aken, Duitsland`, `Balen, België`, `Shanghai, China`, see `server/src/place-names-nl.ts`) |
+| `/api/places`                | `q`: the typed text, at most 80 characters; shorter than 2 gives an empty list                                 | At most 5 cities for suggestions while typing, Belgian and Dutch towns first: `{ places: [{ label, name, country, countryCode, latitude, longitude }] }`, e.g. `Aken, Duitsland` for `q=Ake` |
 | `/api/zodiac`                |                                                                                                                 | The twelve animals                              |
 | `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | One animal                                      |
 | `/api/zodiac/:animal/saying` | as above                                                                                                        | A random quote or characteristic (never cached) |
@@ -230,6 +232,7 @@ Examples:
 
 ```bash
 curl "http://localhost:3000/api/weather?city=Balen"
+curl "http://localhost:3000/api/places?q=Ake"
 curl "http://localhost:3000/api/zodiac/snake"
 curl "http://localhost:3000/api/zodiac/snake/saying"
 curl "http://localhost:3000/api/zodiac/snake/sayings?kind=quote"

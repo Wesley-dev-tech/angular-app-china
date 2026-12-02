@@ -1,5 +1,6 @@
 import { HttpError, notFound, upstream } from './errors.ts';
 import { OpenMeteoGeocoder, placeLabel, type Geocoder } from './geocode.ts';
+import { countryOfAddress } from './place-names-nl.ts';
 import type { Weather, WeatherKind } from './types.ts';
 
 /** Where the current weather comes from. The tests use a fake one. */
@@ -108,6 +109,17 @@ export function toWeather(data: TimelineResponse, city: string): Weather {
   };
 }
 
+/**
+ * The name for a city the geocoder did not know: the name as it was asked, with the Dutch
+ * country when Visual Crossing's address ends in a country we know ("Xanten, Duitsland");
+ * else only the name as it was asked.
+ */
+export function askedLabel(city: string, address = ''): string {
+  const name = city.split(',')[0]!.trim();
+  const country = countryOfAddress(address);
+  return country ? `${name}, ${country}` : city.trim();
+}
+
 export interface VisualCrossingOptions {
   apiKey: string;
   /** How long one city is remembered, so a reload does not use up the quota. */
@@ -177,8 +189,9 @@ export class VisualCrossingWeather implements WeatherSource {
 
     const data = (await res.json()) as TimelineResponse;
     // Never the long address in the local language ("Köln, Nordrhein-Westfalen, Deutschland"):
-    // the Dutch name from the geocoder, else the name as it was asked.
-    const weather = { ...toWeather(data, city), city: place ? placeLabel(place) : city };
+    // the Dutch name from the geocoder, else the name as it was asked with the country.
+    const label = place ? placeLabel(place) : askedLabel(city, data.resolvedAddress);
+    const weather = { ...toWeather(data, city), city: label };
     this.cache.set(key, { at: Date.now(), weather });
     if (this.cache.size > 500) this.cache.delete(this.cache.keys().next().value!);
     return weather;
