@@ -100,15 +100,26 @@
 }
 
 /* ── main menu: pills in the header (768px and wider) ── */
-/* The menu is one capsule of glass at rest (a hairline); the current page and hover are a
-   raised piece of glass inside it. */
+/*
+ * Liquid glass menu (the same build as Filmkompas): one capsule of glass at rest, only a
+ * hairline; hover and the current page are a raised piece of glass inside it (translucent fill,
+ * light 1px edge, brighter top line, soft drop shadow, blur of what lies underneath).
+ * Concentric corners: item radius = capsule radius - border - padding. 1 + 4 + 36 + 4 + 1 = 46px.
+ */
 .main-nav {
+  --nav-pad: 4px;
+  --item-h: 36px;
+  --item-pad: 14px;
+  --item-gap: 8px;
+  --nav-radius: calc(var(--item-h) / 2 + var(--nav-pad) + 1px);
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 2px;
+  gap: var(--nav-pad);
   min-width: 0;
-  padding: 4px;
-  border-radius: var(--radius-pill);
+  padding: var(--nav-pad);
+  border: 1px solid transparent;
+  border-radius: var(--nav-radius);
   background: var(--glass-rest);
   box-shadow: var(--glass-rest-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -116,58 +127,92 @@
 }
 
 .main-nav a {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: var(--radius-pill);
+  justify-content: center;
+  gap: var(--item-gap);
+  height: var(--item-h);
+  padding: 0 var(--item-pad);
+  border-radius: calc(var(--nav-radius) - 1px - var(--nav-pad));
   color: var(--text-2);
   font-size: 0.9375rem;
+  /* The same weight in every state: hover and the current page never change the width. */
   font-weight: 600;
+  line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 0.18s var(--ease),
-    box-shadow 0.18s var(--ease),
-    color 0.18s var(--ease);
+    background-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+/* A 44px touch target without changing the look: the hit area reaches into the padding. */
+.main-nav a::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--nav-pad)) 0;
 }
 
 @media (hover: hover) {
   .main-nav a:hover {
     background: var(--glass-bg);
-    box-shadow: var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     color: var(--text);
   }
 }
 
+/* The current page: raised liquid glass, the icon in the brand green. */
 .main-nav a.active {
   background: var(--glass-bg);
   box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
+}
+
+.main-nav a.active .nav-icon {
   color: var(--primary-ink);
-  font-weight: 700;
 }
 
+/* The focus ring stays inside the capsule. */
 .main-nav a:focus-visible {
-  border-radius: var(--radius-pill);
+  outline-offset: 1px;
 }
 
+/* Every icon in the same box, centred: the glyphs differ in width (house, scroll, dragon). */
 .nav-icon {
   display: grid;
+  flex: none;
   place-items: center;
+  width: 20px;
+  height: 18px;
   font-size: 1rem;
   line-height: 1;
 }
 
-.nav-label {
-  line-height: 1.2;
+/* A flex box around the svg: Font Awesome's inline vertical-align offset no longer applies. */
+.nav-icon fa-icon {
+  display: flex;
 }
 
-/* Tablet: a little tighter, so logo and four pills fit side by side. */
+/*
+ * Optical centring: the line box of the label has more room above the letters than below, so
+ * plain flex centring puts the text a hair lower than the icon. Trimming it to the cap height
+ * and the baseline centres the capitals on the icon.
+ */
+.nav-label {
+  text-box: trim-both cap alphabetic;
+}
+
+/* Tablet: a little tighter, so logo and menu fit side by side. */
 @media (min-width: 768px) and (max-width: 1023.98px) {
-  .main-nav a {
-    padding: 0 12px;
-    gap: 6px;
+  .main-nav {
+    --item-pad: 12px;
+    --item-gap: 6px;
   }
 }
 
@@ -202,17 +247,17 @@
     font-weight: 600;
   }
 
-  .main-nav a.active {
-    color: var(--primary-ink);
-    font-weight: 700;
+  .main-nav a::after {
+    inset: 0;
   }
 
   .main-nav a:focus-visible {
     outline-offset: -3px;
-    border-radius: 27px;
   }
 
   .nav-icon {
+    width: 22px;
+    height: 20px;
     font-size: 1.125rem;
   }
 
@@ -260,6 +305,16 @@ main {
 .tagline,
 .copyright {
   margin: 0;
+}
+
+/* The pronunciation in the same size as the line, and the characters (a taller Chinese font)
+   with a tight line box, so the row keeps one line height of 20px. */
+.tagline .pinyin {
+  font-size: inherit;
+}
+
+.tagline [lang='zh-Hans'] {
+  line-height: 1;
 }
 
 @media (min-width: 900px) {
