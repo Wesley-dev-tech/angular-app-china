@@ -18,9 +18,16 @@
           <a routerLink="/" class="btn btn-secondary">
             <fa-icon [icon]="faRotateLeft" /> Opnieuw
           </a>
-          <button type="button" class="btn btn-primary" (click)="toShare()">
-            <fa-icon [icon]="faShareNodes" /> Delen
+          <!-- After copying, the label reads "Gekopieerd" for 2s: without an icon it fits the
+               same width, so nothing moves. -->
+          <button type="button" class="btn btn-primary share" (click)="toShare()">
+            @if (copied()) {
+              Gekopieerd
+            } @else {
+              <fa-icon [icon]="faShareNodes" /> Delen
+            }
           </button>
+          <p class="sr-only" aria-live="polite">{{ shareNote() }}</p>
         </div>
       </div>
     </header>

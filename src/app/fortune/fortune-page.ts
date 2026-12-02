@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, input, resource, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faRotateLeft, faRotateRight, faShareNodes } from '@fortawesome/free-solid-svg-icons';
@@ -6,6 +16,7 @@ import { ChinaApi, errorMessage } from '../api/china-api';
 import { ageOn, isoDay, profileFromParams } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
 import { SharePanel } from '../share/share-panel';
+import { ShareService } from '../share/share.service';
 import { AnimalCard, chineseYearOf } from './animal-card';
 import { ElementForce } from './element-force';
 import { SayingBubble } from './saying-bubble';
@@ -35,6 +46,7 @@ const longDate = new Intl.DateTimeFormat('nl-BE', { dateStyle: 'long', timeZone:
 export class FortunePage {
   private readonly api = inject(ChinaApi);
   private readonly profiles = inject(ProfileStore);
+  private readonly sharer = inject(ShareService);
 
   protected readonly faRotateLeft = faRotateLeft;
   protected readonly faRotateRight = faRotateRight;
@@ -89,16 +101,40 @@ export class FortunePage {
     return `${p.name} is een ${h.animal.name} (${h.animal.hanzi})`;
   });
 
+  /** For 2 seconds after the link was copied, "Delen" reads "Gekopieerd". */
+  protected readonly copied = signal(false);
+  /** Announced to screen readers (aria-live) after copying. */
+  protected readonly shareNote = signal('');
+  private copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
   constructor() {
     // A good link (also one that was shared with you) becomes "Mijn geluk" and fills the form.
     effect(() => {
       const p = this.profile();
       if (p) this.profiles.remember(p);
     });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
   }
 
-  /** "Delen" in the page head: scroll to the share card and move the focus there. */
-  protected toShare(): void {
-    this.sharePanel()?.reveal();
+  /**
+   * "Delen" in the page head: the device's share sheet with the same message as the share card.
+   * Without one the link is copied; when that fails too, the share card (with its manual copy
+   * field) scrolls into view.
+   */
+  protected async toShare(): Promise<void> {
+    const p = this.profile();
+    if (!p) return;
+    const outcome = await this.sharer.shareOrCopy(this.sharer.message(p, this.headline()));
+    if (outcome === 'copied') {
+      this.copied.set(true);
+      this.shareNote.set('Link gekopieerd. Plak hem waar je wil.');
+      clearTimeout(this.copiedTimer);
+      this.copiedTimer = setTimeout(() => {
+        this.copied.set(false);
+        this.shareNote.set('');
+      }, 2000);
+    } else if (outcome === 'failed') {
+      this.sharePanel()?.reveal();
+    }
   }
 }

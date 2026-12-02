@@ -9,13 +9,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faFacebookF, faLinkedinIn, faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import { faLink, faShareNodes } from '@fortawesome/free-solid-svg-icons';
-import { BRAND } from '../brand/brand';
 import { Profile } from '../profile/profile';
-import { shareLinks } from './share-links';
+import { ShareService } from './share.service';
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
@@ -213,7 +211,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
 })
 export class SharePanel {
   private readonly document = inject(DOCUMENT);
-  private readonly router = inject(Router);
+  private readonly sharer = inject(ShareService);
 
   readonly profile = input.required<Profile>();
   /** E.g. "Wesley is een Paard (马)". Without it, a general line. */
@@ -224,21 +222,15 @@ export class SharePanel {
   protected readonly faShareNodes = faShareNodes;
   protected readonly faLink = faLink;
 
-  protected readonly canShare = typeof navigator !== 'undefined' && 'share' in navigator;
+  protected readonly canShare = this.sharer.canShare();
   protected readonly copyState = signal<CopyState>('idle');
 
+  /** Title, text and link of this result (the same as "Delen" in the page head uses). */
+  private readonly message = computed(() => this.sharer.message(this.profile(), this.headline()));
   /** The full link to this result, on this site. */
-  protected readonly url = computed(() => {
-    const tree = this.router.createUrlTree(['/horoscoop'], { queryParams: this.profile() });
-    return new URL(this.router.serializeUrl(tree), this.document.baseURI).href;
-  });
+  protected readonly url = computed(() => this.message().url);
 
-  private readonly text = computed(
-    () =>
-      `${this.headline() ?? 'Mijn Chinese horoscoop'}. Ontdek jouw dier en je weer op ${BRAND.hanzi} ${BRAND.latin}:`,
-  );
-
-  protected readonly links = computed(() => shareLinks(this.text(), this.url()));
+  protected readonly links = computed(() => this.sharer.links(this.message()));
 
   /** The networks, as icon buttons in this order. */
   protected readonly networks = computed(() => {
@@ -265,24 +257,12 @@ export class SharePanel {
   }
 
   protected async share(): Promise<void> {
-    try {
-      await navigator.share({
-        title: `${BRAND.hanzi} ${BRAND.latin}`,
-        text: this.text(),
-        url: this.url(),
-      });
-    } catch {
-      // Closed by the user, or not allowed: nothing to do, the other buttons stay.
-    }
+    // Closed by the user, or not allowed: nothing to do, the other buttons stay.
+    await this.sharer.share(this.message());
   }
 
   protected async copy(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(this.url());
-      this.copyState.set('copied');
-    } catch {
-      this.copyState.set('failed');
-    }
+    this.copyState.set((await this.sharer.copy(this.url())) ? 'copied' : 'failed');
     clearTimeout(this.resetTimer);
     if (this.copyState() === 'copied') {
       this.resetTimer = setTimeout(() => this.copyState.set('idle'), 4000);
