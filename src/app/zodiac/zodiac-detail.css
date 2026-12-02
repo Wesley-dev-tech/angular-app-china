@@ -3,36 +3,58 @@
 }
 
 .detail {
+  position: relative;
   display: grid;
-  gap: 16px;
-  /* Clear the sticky top bar (48px) of the app shell when scrolled into view. */
-  scroll-margin-top: 64px;
-  animation: appear 0.2s ease-out;
+  gap: 24px;
+  overflow: hidden;
+  /* Clear the sticky top bar of the app shell when scrolled into view. */
+  scroll-margin-top: 80px;
+  animation: appear 0.24s var(--ease);
+}
+
+/* A thin lacquer-and-gold band on top, like the weather card. */
+.detail::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--red) 0 70%, var(--gold) 70%);
 }
 
 @keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
 }
 
 .head {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 24px;
 }
 
 .titles {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
 h2 {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.25;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h2 .big {
+  color: var(--red);
+  font-size: 2.25rem;
+  line-height: 1;
 }
 
 h2:focus {
@@ -40,29 +62,31 @@ h2:focus {
 }
 
 h2:focus-visible {
-  outline: 3px solid var(--green-ink);
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
   border-radius: 4px;
 }
 
 .order {
-  color: var(--text-2);
-  font-size: 14px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
-/* White on --red is 5.6:1. */
+/* White on --red is 7.8:1. */
 .now {
   justify-self: start;
   margin-top: 4px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--red);
   color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--gold);
 }
 
-/* ── facts as WeChat-like rows ── */
+/* ── facts as clean rows ── */
 .facts {
   display: grid;
   margin: 0;
@@ -71,117 +95,210 @@ h2:focus-visible {
 
 .fact {
   display: grid;
-  gap: 4px;
-  padding: 12px 0;
+  gap: 8px;
+  padding: 16px 0;
   border-bottom: 1px solid var(--line);
 }
 
 @media (min-width: 560px) {
   .fact {
-    grid-template-columns: 9.5rem 1fr;
-    gap: 12px;
+    grid-template-columns: 10rem 1fr;
+    gap: 16px;
   }
 }
 
 dt {
-  color: var(--text-2);
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: start;
+  min-height: 32px;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+dt fa-icon {
+  color: var(--red);
+  font-size: 0.875rem;
 }
 
 dd {
   margin: 0;
   display: grid;
-  gap: 4px;
+  gap: 8px;
 }
 
 .fact-name {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+}
+
+.fact-name strong {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+}
+
+/* Element and force as small seals; every --el-* colour carries white text at 4.5:1 or more. */
+.badge {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-family: var(--font-brush);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.element[data-element='wood'] {
+  background: var(--el-wood);
+}
+
+.element[data-element='fire'] {
+  background: var(--el-fire);
+}
+
+.element[data-element='earth'] {
+  background: var(--el-earth);
+}
+
+.element[data-element='metal'] {
+  background: var(--el-metal);
+}
+
+.element[data-element='water'] {
+  background: var(--el-water);
+}
+
+/* Yin: ink with white; yang: paper with ink and a gold ring. */
+.force {
+  background: var(--ink);
+}
+
+.force.yang {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--gold);
 }
 
 .fact-text {
-  color: var(--text-2);
-  font-size: 15px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* --gold-ink on --gold-soft is 5.3:1; the gold ring is decoration. */
 .numbers li {
   display: grid;
   place-items: center;
   min-width: 32px;
   height: 32px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #fff8e1;
-  box-shadow: inset 0 0 0 1px #e8b54a;
-  color: #7a4a00;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: var(--gold-ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .years li {
-  padding: 1px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  font-size: 14px;
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .years li.this-year {
   background: var(--red);
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--gold);
 }
 
 /* ── wisdom: a chat bubble ── */
 .wisdom {
   display: grid;
-  gap: 10px;
+  gap: 16px;
 }
 
 h3 {
-  font-size: 17px;
-  font-weight: 600;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+
+h3 .brush {
+  color: var(--red);
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
 .saying.filled {
   position: relative;
+  display: grid;
+  gap: 8px;
   justify-self: start;
   max-width: 100%;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: var(--bubble-mine);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 4px var(--radius) var(--radius) var(--radius);
+  background: var(--gold-soft);
   overflow-wrap: anywhere;
 }
 
-.saying .cell-note {
-  color: var(--text);
-}
-
 .kind {
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--red);
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
 }
 
+.text {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* --red-deep on --gold-soft: well above 4.5:1. */
 .saying .error {
-  color: #8e1b1b;
+  color: var(--red-deep);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions .btn {
   gap: 8px;
 }
 

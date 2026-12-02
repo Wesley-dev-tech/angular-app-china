@@ -10,6 +10,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCheck, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
@@ -19,7 +21,7 @@ import { ZodiacDetail } from './zodiac-detail';
 /** Screen 3: the twelve animals of the Chinese zodiac, and the details of one of them. */
 @Component({
   selector: 'app-zodiac-page',
-  imports: [AnimalPicture, ZodiacDetail],
+  imports: [AnimalPicture, ZodiacDetail, FaIconComponent],
   templateUrl: './zodiac-page.html',
   styleUrl: './zodiac-page.css',
 })
@@ -33,7 +35,10 @@ export class ZodiacPage {
   /** `?dier=<key>`: the chosen animal lives in the link, so it can be shared. */
   readonly dier = input<string>();
 
-  protected readonly placeholders = Array.from({ length: 12 }, (_, i) => i);
+  protected readonly faCheck = faCheck;
+  protected readonly faRotateRight = faRotateRight;
+
+  protected readonly placeholders =Array.from({ length: 12 }, (_, i) => i);
   protected readonly errorMessage = errorMessage;
   protected readonly recentYear = recentYear;
 

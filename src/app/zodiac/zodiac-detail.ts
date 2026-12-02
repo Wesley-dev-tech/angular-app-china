@@ -9,6 +9,17 @@ import {
   resource,
   viewChild,
 } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import {
+  faArrowLeft,
+  faCalendarDays,
+  faHashtag,
+  faQuoteLeft,
+  faRotateRight,
+  faShapes,
+  faStar,
+  faYinYang,
+} from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { Animal } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
@@ -16,7 +27,7 @@ import { AnimalPicture } from '../brand/animal-picture';
 /** The details of one animal: element, force, traits, lucky numbers, years and a wisdom. */
 @Component({
   selector: 'app-zodiac-detail',
-  imports: [AnimalPicture],
+  imports: [AnimalPicture, FaIconComponent],
   templateUrl: './zodiac-detail.html',
   styleUrl: './zodiac-detail.css',
 })
@@ -35,6 +46,15 @@ export class ZodiacDetail {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   protected readonly errorMessage = errorMessage;
+
+  protected readonly faShapes = faShapes;
+  protected readonly faYinYang = faYinYang;
+  protected readonly faStar = faStar;
+  protected readonly faHashtag = faHashtag;
+  protected readonly faCalendarDays = faCalendarDays;
+  protected readonly faQuoteLeft = faQuoteLeft;
+  protected readonly faRotateRight = faRotateRight;
+  protected readonly faArrowLeft = faArrowLeft;
 
   /** The years up to now; the API gives them newest first. */
   protected readonly years = computed(() => this.animal().years.filter((y) => y <= this.year()));
