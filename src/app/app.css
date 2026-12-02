@@ -237,92 +237,56 @@ main {
   outline: none;
 }
 
-/* ── footer: one tight row on desktop (brand left, links and copyright right), on the same
-   container edges as the pages; it wraps on smaller screens, the copyright as a slim last line ── */
+/* ── footer: one row on the page container: logo | meaning of the name ... copyright. Every item
+   is centred on the same axis with one line height; below 900px it stacks, left aligned. ── */
 .site-footer {
   width: 100%;
   border-top: 1px solid var(--line);
   color: var(--text-2);
   font-size: 0.875rem;
+  line-height: 20px;
 }
 
 .footer-inner {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 24px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 16px var(--gutter);
+  padding: 20px var(--gutter);
 }
 
-.footer-brand {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  min-width: 0;
-}
-
-.tagline {
-  min-width: 0;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.footer-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  color: var(--text-2);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 4px;
-  transition:
-    color 0.18s var(--ease),
-    text-decoration-color 0.18s var(--ease);
-}
-
-.footer-links a:hover {
-  color: var(--text);
-  text-decoration-color: currentColor;
-}
-
-.external {
-  font-size: 0.75em;
-}
-
+.tagline,
 .copyright {
-  flex-basis: 100%;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  margin: 0;
 }
 
-/* Wide screens: the copyright joins the row, after a thin divider (it fits from 1200px). */
-@media (min-width: 1200px) {
-  .copyright {
-    flex-basis: auto;
-    padding: 0 0 0 24px;
-    border-top: 0;
+@media (min-width: 900px) {
+  .footer-inner {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    min-height: 68px;
+    padding-block: 0;
+  }
+
+  /* A thin divider between the logo and the text, as tall as the line. */
+  .tagline {
+    padding-left: 20px;
     border-left: 1px solid var(--line);
+  }
+
+  .copyright {
+    margin-left: auto;
+    white-space: nowrap;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .skip-link,
   .main-nav a,
-  .nav-icon,
-  .footer-links a {
+  .nav-icon {
     transition: none;
   }
 }

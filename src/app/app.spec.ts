@@ -35,25 +35,14 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('has one main menu with Start, Mijn lot, Dierenriem and Stijlen', async () => {
+  it('has one main menu with Start, Mijn lot and Dierenriem', async () => {
     const root = await render();
     const links = tabLinks(root);
 
     // One navigation landmark: the same menu is the header pills and the mobile tab bar.
     expect(root.querySelectorAll('nav')).toHaveLength(1);
-    expect(links).toHaveLength(4);
-    expect(links.map((a) => a.textContent?.trim())).toEqual([
-      'Start',
-      'Mijn lot',
-      'Dierenriem',
-      'Stijlen',
-    ]);
-    expect(links.map((a) => new URL(a.href).pathname)).toEqual([
-      '/',
-      '/horoscoop',
-      '/dierenriem',
-      '/stijlen',
-    ]);
+    expect(links.map((a) => a.textContent?.trim())).toEqual(['Start', 'Mijn lot', 'Dierenriem']);
+    expect(links.map((a) => new URL(a.href).pathname)).toEqual(['/', '/horoscoop', '/dierenriem']);
   });
 
   it('has no Chinese labels in the menu', async () => {
@@ -98,16 +87,12 @@ describe('App', () => {
     expect(footer?.textContent).toContain(BRAND.meaning);
   });
 
-  it('links to coolors.co in a new tab, and says so', async () => {
+  it('explains the name in the footer, in one row without links', async () => {
     const footer = (await render()).querySelector('footer');
-    const coolors = footer?.querySelector<HTMLAnchorElement>('a[href="https://coolors.co"]');
 
-    expect(coolors?.target).toBe('_blank');
-    expect(coolors?.rel).toContain('noopener');
-    expect(coolors?.querySelector('.sr-only')?.textContent).toContain('opent in nieuw tabblad');
-    expect(
-      new URL(footer!.querySelector<HTMLAnchorElement>('a[href="/stijlen"]')!.href).pathname,
-    ).toBe('/stijlen');
+    expect(footer?.querySelector('a')).toBeNull();
+    expect(footer?.querySelector('.tagline [lang="zh-Hans"]')?.textContent).toBe(BRAND.hanzi);
+    expect(footer?.querySelector('.tagline')?.textContent).toContain(`“${BRAND.meaning}”`);
   });
 
   it('shows the logo in the brand link, named by its visible wordmark', async () => {
@@ -126,6 +111,6 @@ describe('App', () => {
 
     expect(
       root.querySelectorAll('nav[aria-label="Hoofdmenu"] fa-icon svg[aria-hidden="true"]'),
-    ).toHaveLength(4);
+    ).toHaveLength(3);
   });
 });

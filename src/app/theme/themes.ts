@@ -1,21 +1,9 @@
 import { ensureContrast, mix, textOn, WHITE } from './color';
 
-export type ThemeId =
-  | 'fiery-ocean'
-  | 'black-gold'
-  | 'dark-sunset'
-  | 'sunny-beach'
-  | 'rustic-charm'
-  | 'golden-twilight'
-  | 'lak-goud';
-
 /** A colour palette from coolors.co and which of its colours play which role in the app. */
 export interface Theme {
-  id: ThemeId;
   /** The name of the palette on coolors.co. */
   name: string;
-  /** One line about the mood, in Dutch. */
-  mood: string;
   /** The palette as it is on coolors.co, in its own order. */
   palette: readonly string[];
   scheme: 'light' | 'dark';
@@ -25,9 +13,9 @@ export interface Theme {
     /** Cards and panels. */
     surface: string;
     text: string;
-    /** Buttons, links, active tab, focus. */
+    /** Buttons, links, active tab, focus, the seal. */
     primary: string;
-    /** Highlights: badges, the logo coin, decoration. */
+    /** Highlights: seal rims, lucky numbers. */
     accent: string;
     /** A calm second colour: secondary badges and tiles. */
     secondary: string;
@@ -36,127 +24,27 @@ export interface Theme {
   };
 }
 
-/** Trending palettes from https://coolors.co/palettes/trending (December 2026) and our own. */
-export const THEMES: readonly Theme[] = [
-  /*
-   * The house style of JiRi. All five colours of the palette have a role: Charcoal for text,
-   * Persian Green for buttons and the seal, Saffron for highlights and the lucky coin, Sandy
-   * Brown as second colour and Burnt Sienna for errors (and the fire element, see styles.css).
-   */
-  {
-    id: 'sunny-beach',
-    name: 'Sunny Beach Day',
-    mood: 'De huisstijl van JiRi: zonnig, warm en fris, met alle vijf de kleuren van het palet.',
-    palette: ['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51'],
-    scheme: 'light',
-    base: {
-      bg: mix('#e9c46a', WHITE, 0.88),
-      surface: WHITE,
-      text: '#264653',
-      primary: '#2a9d8f',
-      accent: '#e9c46a',
-      secondary: '#f4a261',
-      danger: '#e76f51',
-    },
+/*
+ * The house style of JiRi: Sunny Beach Day from coolors.co. All five colours have a role:
+ * Charcoal for text, Persian Green for buttons and the seal, Saffron for highlights and seal
+ * rims, Sandy Brown as second colour and Burnt Sienna for errors (and the fire element). The
+ * roles derived below are written out in the :root of src/styles.css; themes.spec.ts checks
+ * that every pair reaches WCAG AA.
+ */
+export const HOUSE_STYLE: Theme = {
+  name: 'Sunny Beach Day',
+  palette: ['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51'],
+  scheme: 'light',
+  base: {
+    bg: mix('#e9c46a', WHITE, 0.88),
+    surface: WHITE,
+    text: '#264653',
+    primary: '#2a9d8f',
+    accent: '#e9c46a',
+    secondary: '#f4a261',
+    danger: '#e76f51',
   },
-  {
-    id: 'fiery-ocean',
-    name: 'Fiery Ocean',
-    mood: 'Chinees rood met diep oceaanblauw: krachtig en fris.',
-    palette: ['#780000', '#c1121f', '#fdf0d5', '#003049', '#669bbc'],
-    scheme: 'light',
-    base: {
-      bg: mix('#fdf0d5', WHITE, 0.55),
-      surface: WHITE,
-      text: '#00213a',
-      primary: '#c1121f',
-      accent: '#669bbc',
-      secondary: '#003049',
-    },
-  },
-  {
-    id: 'black-gold',
-    name: 'Black & Gold Elegance',
-    mood: 'Nachtblauw en goud: chic, strak en zakelijk.',
-    palette: ['#000000', '#14213d', '#fca311', '#e5e5e5', '#ffffff'],
-    scheme: 'light',
-    base: {
-      bg: mix('#e5e5e5', WHITE, 0.6),
-      surface: WHITE,
-      text: '#000000',
-      primary: '#14213d',
-      accent: '#fca311',
-      secondary: '#14213d',
-    },
-  },
-  {
-    id: 'dark-sunset',
-    name: 'Dark Sunset',
-    mood: 'Jade, goud en lakrood: de kleuren van een Chinese tempel.',
-    palette: ['#335c67', '#fff3b0', '#e09f3e', '#9e2a2b', '#540b0e'],
-    scheme: 'light',
-    base: {
-      bg: mix('#fff3b0', WHITE, 0.8),
-      surface: WHITE,
-      text: '#1f3439',
-      primary: '#9e2a2b',
-      accent: '#e09f3e',
-      secondary: '#335c67',
-    },
-  },
-  {
-    id: 'rustic-charm',
-    name: 'Rustic Charm',
-    mood: 'Minimalistisch: warme neutrale tinten met één oranje accent.',
-    palette: ['#fffcf2', '#ccc5b9', '#403d39', '#252422', '#eb5e28'],
-    scheme: 'light',
-    base: {
-      bg: '#fffcf2',
-      surface: WHITE,
-      text: '#252422',
-      primary: '#eb5e28',
-      accent: '#ccc5b9',
-      secondary: '#403d39',
-    },
-  },
-  {
-    id: 'golden-twilight',
-    name: 'Golden Twilight',
-    mood: 'Donker thema: keizersgoud op een nachtblauwe hemel.',
-    palette: ['#000814', '#001d3d', '#003566', '#ffc300', '#ffd60a'],
-    scheme: 'dark',
-    base: {
-      bg: '#000814',
-      surface: '#001d3d',
-      text: '#f2f5fa',
-      primary: '#ffc300',
-      accent: '#ffd60a',
-      secondary: '#003566',
-    },
-  },
-  {
-    id: 'lak-goud',
-    name: 'Lak & Goud',
-    mood: 'Ons eigen palet: lakrood zegel en een gouden geluksmunt.',
-    palette: ['#1c1917', '#a4161a', '#e0a526', '#1f6f5c', '#fbf6ee'],
-    scheme: 'light',
-    base: {
-      bg: '#fbf6ee',
-      surface: WHITE,
-      text: '#1c1917',
-      primary: '#a4161a',
-      accent: '#e0a526',
-      secondary: '#1f6f5c',
-    },
-  },
-];
-
-/** The house style: what everyone sees until they pick another palette on the Stijlen page. */
-export const DEFAULT_THEME: ThemeId = 'sunny-beach';
-
-export function themeById(id: string | null | undefined): Theme | undefined {
-  return THEMES.find((t) => t.id === id);
-}
+};
 
 /** The coolors.co page of a palette. */
 export function coolorsUrl(theme: Theme): string {

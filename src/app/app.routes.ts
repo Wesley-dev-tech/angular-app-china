@@ -19,11 +19,5 @@ export const routes: Routes = [
     title: pageTitle('Dierenriem'),
     loadComponent: () => import('./zodiac/zodiac-page').then((m) => m.ZodiacPage),
   },
-  {
-    // The colour palettes from coolors.co, applied to the app as a live example.
-    path: 'stijlen',
-    title: pageTitle('Stijlen'),
-    loadComponent: () => import('./theme/theme-page').then((m) => m.ThemePage),
-  },
   { path: '**', redirectTo: '' },
 ];

@@ -1,17 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import {
-  faArrowUpRightFromSquare,
-  faDragon,
-  faHouse,
-  faPalette,
-  faScroll,
-} from '@fortawesome/free-solid-svg-icons';
+import { faDragon, faHouse, faScroll } from '@fortawesome/free-solid-svg-icons';
 import { BRAND } from './brand/brand';
 import { Logo } from './brand/logo';
 import { ProfileStore } from './profile/profile.store';
-import { ThemeStore } from './theme/theme.store';
 
 @Component({
   selector: 'app-root',
@@ -21,8 +14,6 @@ import { ThemeStore } from './theme/theme.store';
 })
 export class App {
   private readonly profiles = inject(ProfileStore);
-  /** Created at start-up, so the chosen colour theme applies on every page. */
-  protected readonly themes = inject(ThemeStore);
 
   /** The app's name and its meaning, for the footer. */
   protected readonly brand = BRAND;
@@ -31,8 +22,6 @@ export class App {
   protected readonly faHouse = faHouse;
   protected readonly faScroll = faScroll;
   protected readonly faDragon = faDragon;
-  protected readonly faPalette = faPalette;
-  protected readonly faArrowUpRightFromSquare = faArrowUpRightFromSquare;
 
   /** "Mijn lot" opens the last result; without one, its page asks for your details. */
   protected readonly lastProfile = this.profiles.last;

@@ -38,15 +38,6 @@
         <span class="nav-icon"><fa-icon [icon]="faDragon" /></span>
         <span class="nav-label">Dierenriem</span>
       </a>
-      <a
-        routerLink="/stijlen"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="tabMatch"
-        ariaCurrentWhenActive="page"
-      >
-        <span class="nav-icon"><fa-icon [icon]="faPalette" /></span>
-        <span class="nav-label">Stijlen</span>
-      </a>
     </nav>
   </div>
 </header>
@@ -56,24 +47,13 @@
 </main>
 
 <footer class="site-footer">
-  <!-- One tight row on desktop, aligned to the page container; it wraps on smaller screens. -->
+  <!-- One row on the page container: logo, what the name means, copyright on the right. -->
   <div class="footer-inner">
-    <div class="footer-brand">
-      <app-logo [size]="28" />
-      <p class="tagline">Een {{ brand.meaning }} met je weer en je Chinese dierenriem.</p>
-    </div>
-
-    <ul class="footer-links">
-      <li><a routerLink="/stijlen">Stijlen</a></li>
-      <li>
-        <a href="https://coolors.co" target="_blank" rel="noopener">
-          Kleuren van coolors.co
-          <fa-icon [icon]="faArrowUpRightFromSquare" class="external" />
-          <span class="sr-only">(opent in nieuw tabblad)</span>
-        </a>
-      </li>
-    </ul>
-
+    <app-logo [size]="28" />
+    <p class="tagline">
+      <span lang="zh-Hans">{{ brand.hanzi }}</span> betekent “{{ brand.meaning }}”: je weer en
+      je Chinese horoscoop van vandaag.
+    </p>
     <p class="copyright">© {{ year }} {{ brand.latin }} · Designed by Wesley Bogaerts</p>
   </div>
 </footer>
