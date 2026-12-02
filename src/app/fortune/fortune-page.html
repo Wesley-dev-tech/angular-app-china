@@ -1,0 +1,89 @@
+@if (profile(); as p) {
+  <div class="page">
+    <div class="toolbar">
+      <p class="title" aria-hidden="true">
+        <span lang="zh-Hans">今日运势</span>
+        <span class="pinyin">jīnrì yùnshì · je lot van vandaag</span>
+      </p>
+      <a routerLink="/" class="btn btn-secondary again">
+        <span aria-hidden="true">↺</span> Opnieuw <span lang="zh-Hans" aria-hidden="true">再来</span>
+      </a>
+    </div>
+
+    <app-weather-card [city]="p.city" />
+
+    <section class="chat" aria-labelledby="welcome">
+      <p class="time-pill">{{ bornOn() }}</p>
+
+      <div class="msg mine">
+        <span class="avatar me" aria-hidden="true">{{ initial() }}</span>
+        <p class="bubble">
+          <span class="sr-only">Jij: </span>Ik ben {{ p.name }}, geboren op {{ bornOn() }}, en ik
+          woon in {{ p.city }}.
+        </p>
+      </div>
+
+      <div class="msg">
+        <span class="avatar" lang="zh-Hans" aria-hidden="true">福</span>
+        <div class="bubble">
+          <h1 id="welcome">
+            <span lang="zh-Hans" aria-hidden="true">欢迎</span>
+            Welkom {{ p.name }} ({{ birthYear() }})
+          </h1>
+          <p>
+            Je bent <strong>{{ age() }} jaar</strong>.
+            @if (age() === 0) {
+              Een kersvers leven: alles ligt nog open.
+            }
+          </p>
+        </div>
+      </div>
+
+      @if (current(); as h) {
+        <div class="msg">
+          <span class="avatar" lang="zh-Hans" aria-hidden="true">肖</span>
+          <div class="bubble wide">
+            <app-animal-card [horoscope]="h" />
+          </div>
+        </div>
+        <app-saying-bubble [animal]="h.animal.key" [initial]="h.saying" />
+      } @else if (horoscope.isLoading()) {
+        <div class="msg" aria-busy="true">
+          <span class="avatar" lang="zh-Hans" aria-hidden="true">肖</span>
+          <div class="bubble wide">
+            <p class="typing">Je dier opzoeken<span aria-hidden="true">…</span></p>
+          </div>
+        </div>
+      } @else if (horoscope.error()) {
+        <div class="msg">
+          <span class="avatar" lang="zh-Hans" aria-hidden="true">肖</span>
+          <div class="bubble">
+            <p class="error" role="alert">{{ problem() }}</p>
+            <button type="button" class="btn btn-secondary" (click)="horoscope.reload()">
+              Opnieuw proberen
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+
+    @if (current(); as h) {
+      <app-element-force [horoscope]="h" />
+    }
+
+    <a routerLink="/" class="btn btn-primary btn-block">
+      Opnieuw <span lang="zh-Hans" aria-hidden="true">再来一次</span>
+    </a>
+  </div>
+} @else {
+  <div class="page empty">
+    <p class="empty-hanzi" lang="zh-Hans" aria-hidden="true">运</p>
+    <h1>Nog geen geluksbericht</h1>
+    @if (brokenLink()) {
+      <p>Deze link is niet volledig of klopt niet. Vul je gegevens zelf in.</p>
+    } @else {
+      <p>Vul eerst je naam, geboortedatum en stad in.</p>
+    }
+    <a routerLink="/" class="btn btn-primary">Naar de start</a>
+  </div>
+}
