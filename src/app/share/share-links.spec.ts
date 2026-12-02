@@ -1,4 +1,27 @@
-import { shareLinks } from './share-links';
+import { isLocalHost, PUBLIC_ORIGIN, shareBase, shareLinks } from './share-links';
+
+describe('shareBase', () => {
+  it('knows the hosts that only exist on this computer', () => {
+    for (const host of ['localhost', 'app.localhost', '127.0.0.1', '[::1]', '::1']) {
+      expect(isLocalHost(host)).toBe(true);
+    }
+    for (const host of ['angular-app-china.vercel.app', 'preview-abc.vercel.app', 'example.com']) {
+      expect(isLocalHost(host)).toBe(false);
+    }
+  });
+
+  it('shares the public site from a local copy, with the same route and query', () => {
+    for (const base of ['http://localhost:4200/', 'http://127.0.0.1:4200/', 'http://[::1]:4200/']) {
+      const url = new URL('/horoscoop?name=Wesley&city=Balen', shareBase(base)).href;
+      expect(url).toBe(`${PUBLIC_ORIGIN}/horoscoop?name=Wesley&city=Balen`);
+    }
+  });
+
+  it('keeps its own origin on any other host, also a preview', () => {
+    expect(shareBase('https://preview-abc.vercel.app/')).toBe('https://preview-abc.vercel.app/');
+    expect(shareBase(`${PUBLIC_ORIGIN}/`)).toBe(`${PUBLIC_ORIGIN}/`);
+  });
+});
 
 describe('shareLinks', () => {
   const url = 'https://app.example/horoscoop?name=Wesley&birthDate=1990-05-12&city=Balen';

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ShareService } from './share.service';
+import { PUBLIC_ORIGIN } from './share-links';
+import { ShareService, withoutHanzi } from './share.service';
 
 const wesley = { name: 'Wesley', birthDate: '1987-01-17', city: 'Balen' };
 
@@ -24,10 +25,42 @@ describe('ShareService', () => {
   it('builds one message: the name of the app, the headline and the link to this result', () => {
     const message = sharer.message(wesley, 'Wesley is een Tijger (虎)');
 
-    expect(message.title).toBe('吉日 JiRi');
-    expect(message.text).toBe('Wesley is een Tijger (虎). Ontdek jouw dier en je weer op 吉日 JiRi:');
+    expect(message.title).toBe('JiRi');
+    expect(message.text).toBe('Wesley is een Tijger. Ontdek jouw dier en je weer op JiRi:');
+    expect(`${message.title} ${message.text}`).not.toMatch(/\p{Script=Han}/u);
+  });
+
+  it('shares no Chinese characters on any channel, and falls back to a plain first line', () => {
+    expect(withoutHanzi('Wesley is een Paard (马)')).toBe('Wesley is een Paard');
+    expect(withoutHanzi('吉日 JiRi')).toBe('JiRi');
+    expect(sharer.message(wesley).text).toBe(
+      'Mijn Chinese horoscoop. Ontdek jouw dier en je weer op JiRi:',
+    );
+
+    const message = sharer.message(wesley, 'Wesley is een Tijger (虎)');
+    const whatsapp = decodeURIComponent(sharer.links(message).whatsapp.split('text=')[1]!);
+    expect(whatsapp).toBe(
+      `Wesley is een Tijger. Ontdek jouw dier en je weer op JiRi: ${PUBLIC_ORIGIN}/horoscoop?name=Wesley&birthDate=1987-01-17&city=Balen`,
+    );
     expect(new URL(message.url).pathname).toBe('/horoscoop');
     expect(new URL(message.url).searchParams.get('birthDate')).toBe('1987-01-17');
+  });
+
+  it('points every link to the public site when the app runs locally', () => {
+    // jsdom runs on localhost, like `ng serve`.
+    const message = sharer.message(wesley);
+    const expected = `${PUBLIC_ORIGIN}/horoscoop?name=Wesley&birthDate=1987-01-17&city=Balen`;
+    expect(message.url).toBe(expected);
+
+    const links = sharer.links(message);
+    expect(new URL(links.facebook).searchParams.get('u')).toBe(expected);
+    expect(links.linkedin).toBe(
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(expected)}`,
+    );
+    expect(decodeURIComponent(links.whatsapp.split('text=')[1]!)).toMatch(
+      new RegExp(` ${expected.replace(/[.?]/g, '\\$&')}$`),
+    );
+    expect(Object.values(links).join(' ')).not.toMatch(/localhost|127\.0\.0\.1|%5B%3A%3A1%5D/);
   });
 
   it('opens the share sheet with that message', async () => {

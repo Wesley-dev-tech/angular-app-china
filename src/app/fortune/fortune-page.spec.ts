@@ -59,8 +59,9 @@ describe('FortunePage, "Delen" in the page head', () => {
 
     expect(share).toHaveBeenCalledTimes(1);
     const data = share.mock.calls[0]![0] as ShareData;
-    expect(data.title).toBe('吉日 JiRi');
-    expect(data.text).toContain('Ontdek jouw dier en je weer op 吉日 JiRi');
+    expect(data.title).toBe('JiRi');
+    expect(data.text).toContain('Ontdek jouw dier en je weer op JiRi');
+    expect(`${data.title} ${data.text}`).not.toMatch(/\p{Script=Han}/u);
     expect(decodeURIComponent(data.url!)).toContain(
       '/horoscoop?name=Wesley&birthDate=1987-01-17&city=Balen',
     );

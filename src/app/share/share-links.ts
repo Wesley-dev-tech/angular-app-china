@@ -1,3 +1,26 @@
+/** The public site: what a shared link points to when the app runs on this computer. */
+export const PUBLIC_ORIGIN = 'https://angular-app-china.vercel.app';
+
+/** True for a host that only exists on this computer (a link to it is useless to anyone else). */
+export function isLocalHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  return (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host === '::1' ||
+    host === '0:0:0:0:0:0:0:1' ||
+    /^127(\.\d{1,3}){3}$/.test(host)
+  );
+}
+
+/**
+ * The base a shared link is built on: the public site when the app runs locally, else the page's
+ * own base (production and every preview share themselves).
+ */
+export function shareBase(baseURI: string): string {
+  return isLocalHost(new URL(baseURI).hostname) ? `${PUBLIC_ORIGIN}/` : baseURI;
+}
+
 /** Links that open the share screen of a social network with our text and link filled in. */
 export interface ShareLinks {
   whatsapp: string;

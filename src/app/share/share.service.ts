@@ -2,7 +2,7 @@ import { DOCUMENT, inject, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { BRAND } from '../brand/brand';
 import { Profile } from '../profile/profile';
-import { ShareLinks, shareLinks } from './share-links';
+import { ShareLinks, shareBase, shareLinks } from './share-links';
 
 /** What we share: the same for the share sheet, the copied link and the networks. */
 export interface ShareMessage {
@@ -31,13 +31,18 @@ export class ShareService {
     return typeof this.document.defaultView?.navigator.share === 'function';
   }
 
-  /** The message for a profile. The headline is e.g. "Wesley is een Paard (马)". */
+  /**
+   * The message for a profile, in plain Latin letters only: "Wesley is een Paard. Ontdek jouw dier
+   * en je weer op JiRi:" and the link. A character in the headline, e.g. "(马)", is left out.
+   */
   message(profile: Profile, headline?: string): ShareMessage {
     const tree = this.router.createUrlTree(['/horoscoop'], { queryParams: profile });
+    const first = withoutHanzi(headline ?? '') || 'Mijn Chinese horoscoop';
     return {
-      title: `${BRAND.hanzi} ${BRAND.latin}`,
-      text: `${headline ?? 'Mijn Chinese horoscoop'}. Ontdek jouw dier en je weer op ${BRAND.hanzi} ${BRAND.latin}:`,
-      url: new URL(this.router.serializeUrl(tree), this.document.baseURI).href,
+      title: BRAND.latin,
+      text: `${first}. Ontdek jouw dier en je weer op ${BRAND.latin}:`,
+      // From a local copy (localhost, [::1]) the link goes to the public site, never to this host.
+      url: new URL(this.router.serializeUrl(tree), shareBase(this.document.baseURI)).href,
     };
   }
 
@@ -74,6 +79,15 @@ export class ShareService {
     }
     return (await this.copy(message.url)) ? 'copied' : 'failed';
   }
+}
+
+/** The text without Chinese characters (and without the brackets that held only those). */
+export function withoutHanzi(text: string): string {
+  return text
+    .replace(/\s*\([\p{Script=Han}\s]*\)/gu, '')
+    .replace(/\p{Script=Han}+/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 function isAbort(error: unknown): boolean {
