@@ -226,8 +226,8 @@
    * A floating tab bar, 12px clear of the screen edges. Sober frosted glass: one flat fill of
    * the surface at 95% (so every label keeps 4.5:1 whatever scrolls underneath, even the darkest
    * tile), a blur of what lies behind, a 1px line and the soft shadow of the cards. No highlight,
-   * no gradient. --tabbar-h (84px) is the room it takes at the bottom of the page: 64px bar +
-   * 12px margin + 8px air.
+   * no gradient. --tabbar-h (76px) is the room it takes at the bottom of the page: 64px bar +
+   * 12px margin; the footer keeps var(--gap) of air above it.
    */
   .main-nav {
     --bar-inset: 6px;
@@ -402,7 +402,7 @@ main {
 }
 
 /* Footer: one row on the page container: logo, meaning of the name, copyright. Every item is on
-   the same baseline as the wordmark; below 1120px it stacks, left aligned (centred on phones). */
+   the same baseline as the wordmark; below 1120px it stacks, left aligned (a card on phones). */
 .site-footer {
   width: 100%;
   border-top: 1px solid var(--line);
@@ -467,31 +467,46 @@ main {
 }
 
 /*
- * Phones: logo, meaning and copyright stacked and centred on one axis, 12px apart, on the page
- * container and gutter of the cards above; 24px above and below. The room for the floating tab
- * bar lies below the footer, set once on the host (--tabbar-h + the safe area).
+ * Phones: the footer is a card like the cards above it, as wide and on the same gutter, var(--gap)
+ * below the last card (the page's own bottom padding is taken back) and var(--gap) above the
+ * floating tab bar, whose room (--tabbar-h + the safe area) is set once on the host. In the card,
+ * centred on one axis: the logo, the meaning, a thin line, the copyright.
  */
 @media (max-width: 767.98px) {
+  .site-footer {
+    margin-top: calc(var(--gap) - var(--page-pad-block));
+    padding: 0 var(--gutter) var(--gap);
+    border-top: 0;
+  }
+
   .footer-inner {
     align-items: center;
     gap: 12px;
-    padding-block: 24px;
+    max-width: none;
+    padding: var(--card-pad);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
     text-align: center;
     container: footer / inline-size;
   }
 
-  /* Two or three even lines, never one word alone on the last. */
   .tagline {
-    max-width: 34ch;
     line-height: 1.55;
     text-wrap: balance;
   }
 
-  /* Copyright and credit under each other where they do not fit on one line, no divider. */
+  /* Below a line over the whole width of the card: copyright and credit centred on one row, or
+     under each other where they do not fit. */
   .copyright {
+    align-self: stretch;
     flex-direction: column;
     align-items: center;
-    row-gap: 4px;
+    gap: 4px 12px;
+    margin-top: 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
     overflow: visible;
   }
 
@@ -499,14 +514,11 @@ main {
     content: none;
   }
 
-  /* Side by side as soon as both fit on one line (measured: 288px), with the thin divider. */
-  @container footer (min-width: 290px) {
+  /* One row as soon as both fit with 12px between them (measured: 263px of text). */
+  @container footer (min-width: 276px) {
     .copyright {
       flex-direction: row;
-    }
-
-    .credit::before {
-      content: '';
+      justify-content: center;
     }
   }
 }

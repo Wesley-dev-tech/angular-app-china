@@ -100,8 +100,11 @@
   /* Layout */
   --container: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
+  /* The space above and below the content of a page (.page). */
+  --page-pad-block: clamp(24px, 4vw, 48px);
   --header-h: 68px;
-  /* The bottom tab bar exists on small screens only (below 768px); 0 on wider screens. */
+  /* The room the floating tab bar takes at the bottom (bar + its margin), on small screens only
+     (below 768px); 0 on wider screens. */
   --tabbar-h: 0px;
   /* The one gap between cards and grid cells, everywhere (16px on phones). */
   --gap: 24px;
@@ -130,7 +133,7 @@
 
 @media (max-width: 767.98px) {
   :root {
-    --tabbar-h: 84px;
+    --tabbar-h: 76px;
     --header-h: 60px;
     --gap: 16px;
     --card-pad: 20px;
@@ -138,10 +141,10 @@
 }
 
 /* A phone on its side: the header scrolls away (it covers nothing, so --header-h is 0) and the
-   tab bar is compact: 48px bar + 8px margin + 8px air. */
+   tab bar is compact: 48px bar + 8px margin. */
 @media (max-width: 767.98px) and (max-height: 500px) {
   :root {
-    --tabbar-h: 64px;
+    --tabbar-h: 56px;
     --header-h: 0px;
   }
 }
@@ -253,7 +256,7 @@ a {
   max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
   /* The same space above and below, so the page sits evenly between header and footer. */
-  padding: clamp(24px, 4vw, 48px) var(--gutter);
+  padding: var(--page-pad-block) var(--gutter);
   display: grid;
   gap: clamp(20px, 3vw, 32px);
 }
