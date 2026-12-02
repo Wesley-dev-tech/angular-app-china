@@ -1,59 +1,139 @@
-# ChinaApp
+# 福信 FuXin
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+FuXin (福信, _fú xìn_, "geluksbericht") is een kleine webapp: je vult je naam, geboortedatum en
+stad in en krijgt het huidige weer in je stad, je Chinese dierenriemteken, het element en yin of
+yang van je geboortejaar en een spreuk over je dier.
 
-## Development server
+De app heeft drie pagina's, bereikbaar via de tabbalk onderaan:
 
-To start a local development server, run:
+| Pagina     | Route         | Wat                                                                     |
+| ---------- | ------------- | ----------------------------------------------------------------------- |
+| Start      | `/`           | Formulier met naam, geboortedatum en stad                               |
+| Mijn lot   | `/horoscoop`  | Je resultaat: weer, dier, element, yin/yang en een spreuk               |
+| Dierenriem | `/dierenriem` | De twaalf dieren van de Chinese dierenriem                              |
 
-```bash
-ng serve
+Het resultaat staat volledig in de URL (`/horoscoop?name=…&birthDate=JJJJ-MM-DD&city=…`), dus je
+kunt een link gewoon delen. Het laatste profiel wordt in `localStorage` bewaard (sleutel
+`fuxin.profile`, alleen op dit toestel), zodat de tab "Mijn lot" terug naar je laatste resultaat
+gaat.
+
+## Techniek
+
+- **Frontend:** Angular 22 met standalone componenten, signals en Signal Forms
+  (`@angular/forms/signals`), lazy geladen routes. Tests met Vitest en jsdom via `ng test`.
+- **API:** Express 5 in `server/`, op Node ≥ 24 met native TypeScript (geen build-stap: Node
+  voert de `.ts`-bestanden rechtstreeks uit). Tests met `node --test`.
+- **Weer:** de [Visual Crossing Timeline API](https://www.visualcrossing.com/weather-api). De
+  sleutel blijft op de server; de Angular-app kent alleen `/api/weather`. Antwoorden per stad
+  worden tien minuten in het geheugen bewaard.
+- **Dierenriem:** het Chinese jaar wordt bepaald met de Chinese kalender van `Intl` (ICU), zodat
+  iemand die in januari of februari voor Chinees Nieuwjaar geboren is het juiste dier krijgt.
+
+## Projectstructuur
+
+```text
+.
+├── src/app/
+│   ├── app.ts / app.html      # shell: header, skip link, <main>, footer, tabbalk
+│   ├── app.routes.ts          # /, /horoscoop, /dierenriem (lazy)
+│   ├── api/                   # API-client en modellen (zelfde vormen als de server)
+│   ├── brand/                 # iconen en dierenafbeeldingen
+│   ├── profile/               # profiel, validatie en ProfileStore (localStorage)
+│   ├── start/                 # startpagina met het formulier
+│   ├── fortune/               # Mijn lot
+│   └── zodiac/                # Dierenriem
+├── server/
+│   ├── src/
+│   │   ├── main.ts            # lokale server (poort 3000)
+│   │   ├── app.ts             # Express-app met alle routes
+│   │   ├── validate.ts        # controle van query- en routeparameters
+│   │   ├── weather.ts         # Visual Crossing
+│   │   ├── zodiac.ts          # berekeningen dierenriem
+│   │   ├── zodiac-data.ts     # dieren, elementen, yin/yang, spreuken
+│   │   └── vercel.ts          # dezelfde app als Vercel-functie
+│   ├── test/                  # API-tests (node --test)
+│   └── .env.example
+└── proxy.conf.json            # ng serve: /api → http://localhost:3000
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Aan de slag
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Nodig: Node 24 of nieuwer en een (gratis) sleutel van
+[Visual Crossing](https://www.visualcrossing.com/sign-up).
 
 ```bash
-ng generate --help
+# 1. Afhankelijkheden voor de app en de API
+npm install
+npm --prefix server install
+
+# 2. Sleutel instellen
+cp server/.env.example server/.env
+#    en vul VISUAL_CROSSING_API_KEY in (PORT is optioneel, standaard 3000)
+
+# 3. In twee terminals
+npm run api     # Express-API op http://localhost:3000/api
+npm start       # Angular op http://localhost:4200
 ```
 
-## Building
+`ng serve` stuurt alles onder `/api` door naar `http://localhost:3000` (zie `proxy.conf.json`).
+Zonder sleutel start de API wel, maar `/api/weather` antwoordt dan met een fout (503).
 
-To build the project run:
+Na `npm run build` serveert de Express-server ook de gebouwde app uit `dist/china-app/browser`,
+met een fallback naar `index.html` voor alle niet-API-routes.
+
+## Scripts
+
+| Script             | Wat                                                    |
+| ------------------ | ------------------------------------------------------ |
+| `npm start`        | Angular-ontwikkelserver op poort 4200 (met API-proxy)  |
+| `npm run build`    | Productiebuild naar `dist/china-app/`                  |
+| `npm test`         | Unit tests van de Angular-app (Vitest)                 |
+| `npm run api`      | Express-API in watch-modus, leest `server/.env`        |
+| `npm run test:api` | Tests van de API (`node --test`)                       |
+
+## REST-API
+
+Alle routes staan onder `/api` en zijn `GET`. Fouten hebben altijd dezelfde vorm:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "\"city\" is verplicht en heeft minstens 2 tekens nodig." } }
+```
+
+| Route                          | Parameters                                                                | Antwoord                                        |
+| ------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------- |
+| `/api/health`                  | –                                                                         | `{ "status": "ok" }`                            |
+| `/api/weather`                 | `city`: 2–80 tekens, alleen letters, spaties en `, . ' -`                 | Huidig weer in die stad                         |
+| `/api/zodiac`                  | –                                                                         | De twaalf dieren                                |
+| `/api/zodiac/:animal`          | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | Eén dier                |
+| `/api/zodiac/:animal/saying`   | zoals hierboven                                                           | Willekeurige spreuk of eigenschap (niet gecachet) |
+| `/api/horoscope`               | `birthDate`: `JJJJ-MM-DD`, bestaande datum, vanaf 1900, niet in de toekomst | Dier, element, yin/yang en een spreuk         |
+
+Voorbeelden:
 
 ```bash
-ng build
+curl "http://localhost:3000/api/health"
+curl "http://localhost:3000/api/weather?city=Antwerpen"
+curl "http://localhost:3000/api/zodiac"
+curl "http://localhost:3000/api/zodiac/snake"
+curl "http://localhost:3000/api/zodiac/snake/saying"
+curl "http://localhost:3000/api/horoscope?birthDate=1990-05-12"
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Een ongeldige parameter geeft `400` (`VALIDATION_ERROR`), een onbekend dier of een onbekende stad
+`404` (`NOT_FOUND`). Een probleem bij de weerdienst geeft `UPSTREAM_ERROR`: `503` zonder of met
+een ongeldige sleutel of als de daglimiet bereikt is, anders `502`.
 
-## Running unit tests
+## Toegankelijkheid
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+De app moet slagen voor alle AXE-controles en voldoet aan WCAG 2.1 AA:
 
-```bash
-ng test
-```
+- een skip link "Naar de inhoud" naar `<main id="inhoud">`;
+- de tabbalk is een `<nav aria-label="Hoofdmenu">`, de actieve tab krijgt `aria-current="page"`;
+- elke pagina heeft een eigen `<h1>` en een eigen paginatitel;
+- Chinese tekens hebben `lang="zh-Hans"`; decoratieve tekens en iconen zijn `aria-hidden`;
+- formulierfouten zijn gekoppeld aan hun veld, kleurcontrast haalt minstens AA en de focus is
+  altijd zichtbaar.
 
-## Running end-to-end tests
+## Deployen naar Vercel
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+<!-- VERCEL -->
