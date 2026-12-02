@@ -152,9 +152,18 @@
   }
 }
 
-.animal:hover {
-  border-color: var(--primary);
-  background: var(--primary-soft);
+/* Hover only where there is a real hover (a mouse): on a touch screen a tile a finger rested on
+   would otherwise stay tinted, as if it were chosen. */
+@media (hover: hover) {
+  .animal:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .animal:hover .year:not(.now),
+  .animal:hover .nature {
+    color: var(--text);
+  }
 }
 
 .animal:focus-visible {
@@ -228,8 +237,6 @@
 }
 
 /* On the tinted tile, the full text colour keeps 4.5:1. */
-.animal:hover .year:not(.now),
-.animal:hover .nature,
 .animal[aria-current='true'] .year:not(.now),
 .animal[aria-current='true'] .nature {
   color: var(--text);
@@ -243,9 +250,11 @@
   cursor: default;
 }
 
-.placeholder:hover {
-  border-color: var(--line);
-  background: var(--surface);
+@media (hover: hover) {
+  .placeholder:hover {
+    border-color: var(--line);
+    background: var(--surface);
+  }
 }
 
 .placeholder .info {

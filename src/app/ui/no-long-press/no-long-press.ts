@@ -4,18 +4,19 @@ import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 export const LONG_PRESS_MS = 500;
 /** A finger that moves this far is not pressing any more but swiping or scrolling. */
 export const PRESS_SLOP_PX = 10;
-/** How long after the finger lifts its click (and context menu) can still arrive. */
-const AFTER_TOUCH_MS = 800;
+/** How long after the finger lifts its click (and context menu) can still arrive, also late. */
+export const AFTER_TOUCH_MS = 800;
 
 /**
- * Resting a finger on this element does nothing: no context menu or link preview, no text
- * selection, no dragged image (the class `no-long-press`, see src/styles.css, touch screens only),
- * and no click when the finger lifts after a long press. A short tap works as before; the mouse,
- * the keyboard and a right click on a desktop are left alone.
+ * Resting a finger on this element does nothing: no context menu, link preview or callout, no
+ * text selection or magnifier, no dragged image, no tap highlight (the class `no-long-press`, see
+ * src/styles.css, on the element and everything in it), and no click when the finger lifts after
+ * a long press, also when iOS ends it with touchcancel or sends the click late. A short tap works
+ * as before; the keyboard and a right click with the mouse are left alone.
  */
 @Directive({
   selector: '[appNoLongPress]',
-  host: { class: 'no-long-press' },
+  host: { class: 'no-long-press', draggable: 'false' },
 })
 export class NoLongPress {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -72,17 +73,24 @@ export class NoLongPress {
 
   private end(event: TouchEvent): void {
     if (!this.ours(event.changedTouches)) return;
+    this.release();
+  }
+
+  /** iOS ends a long press with touchcancel when it would show its own menu. */
+  private cancel(): void {
+    if (this.touchId !== null) this.release();
+  }
+
+  private release(): void {
     const now = Date.now();
-    if (!this.moved && now - this.startTime >= LONG_PRESS_MS) {
-      this.swallowClickUntil = now + AFTER_TOUCH_MS;
-    }
+    if (this.longPress(now)) this.swallowClickUntil = now + AFTER_TOUCH_MS;
     this.touchId = null;
     this.touchUntil = now + AFTER_TOUCH_MS;
   }
 
-  private cancel(): void {
-    this.touchId = null;
-    this.touchUntil = Date.now() + AFTER_TOUCH_MS;
+  /** A finger that rested without moving for LONG_PRESS_MS or more. */
+  private longPress(now: number): boolean {
+    return this.touchId !== null && !this.moved && now - this.startTime >= LONG_PRESS_MS;
   }
 
   /** A context menu from a finger (a long press); a right click with the mouse stays. */
@@ -92,7 +100,9 @@ export class NoLongPress {
   }
 
   private click(event: Event): void {
-    if (Date.now() >= this.swallowClickUntil) return;
+    const now = Date.now();
+    // A click while the finger still rests (some browsers send it before touchend) or soon after.
+    if (!this.longPress(now) && now >= this.swallowClickUntil) return;
     this.swallowClickUntil = 0;
     event.preventDefault();
     event.stopImmediatePropagation();

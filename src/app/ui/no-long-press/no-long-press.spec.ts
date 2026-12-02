@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { LONG_PRESS_MS, NoLongPress } from './no-long-press';
+import { AFTER_TOUCH_MS, LONG_PRESS_MS, NoLongPress } from './no-long-press';
 
 @Component({
   imports: [NoLongPress],
@@ -70,6 +70,54 @@ describe('NoLongPress', () => {
     button.dispatchEvent(touch('touchend'));
     button.click();
     expect(host.clicks).toBe(1);
+  });
+
+  it('also swallows a click that iOS sends late, but not a later tap', () => {
+    vi.useFakeTimers();
+    const { host, button } = setup();
+
+    button.dispatchEvent(touch('touchstart'));
+    vi.advanceTimersByTime(1000);
+    button.dispatchEvent(touch('touchend'));
+    vi.advanceTimersByTime(AFTER_TOUCH_MS - 100);
+    button.click();
+    expect(host.clicks).toBe(0);
+
+    vi.advanceTimersByTime(1000);
+    button.click();
+    expect(host.clicks).toBe(1);
+  });
+
+  it('swallows the click when iOS ends the long press with touchcancel', () => {
+    vi.useFakeTimers();
+    const { host, button } = setup();
+
+    button.dispatchEvent(touch('touchstart'));
+    vi.advanceTimersByTime(LONG_PRESS_MS + 100);
+    button.dispatchEvent(touch('touchcancel'));
+    button.click();
+
+    expect(host.clicks).toBe(0);
+  });
+
+  it('swallows a click that comes while the finger still rests', () => {
+    vi.useFakeTimers();
+    const { host, button } = setup();
+
+    button.dispatchEvent(touch('touchstart'));
+    vi.advanceTimersByTime(LONG_PRESS_MS + 100);
+    button.click();
+
+    expect(host.clicks).toBe(0);
+  });
+
+  it('cannot be dragged, and a tap does not move the focus', () => {
+    const { button } = setup();
+
+    expect(button.getAttribute('draggable')).toBe('false');
+    button.dispatchEvent(touch('touchstart'));
+    button.dispatchEvent(touch('touchend'));
+    expect(document.activeElement).not.toBe(button);
   });
 
   it('a slow drag is not a long press', () => {

@@ -439,15 +439,20 @@ a {
   }
 }
 
-/* Resting a finger on a tile or a tab does nothing (appNoLongPress): no context menu or link
-   preview, no selected text, no dragged image. The mouse keeps all of that. */
-@media (pointer: coarse) {
-  .no-long-press {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-user-drag: none;
-  }
+/* Resting a finger on a tile or a tab does nothing (appNoLongPress): no link preview or callout,
+   no selected text or magnifier, no dragged image, no tap highlight; on the tile and everything
+   in it (the seal, both its sides, the emoji). On every screen: a right click with the mouse still
+   opens the context menu. */
+.no-long-press,
+.no-long-press * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.no-long-press {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* The main action: solid primary. */

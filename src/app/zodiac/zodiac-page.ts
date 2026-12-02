@@ -16,6 +16,7 @@ import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey } from '../api/china.models';
 import { FlipSeal, FlipTrigger } from '../brand/flip-seal';
 import { NoLongPress } from '../ui/no-long-press/no-long-press';
+import { ScrubFlip } from '../ui/scrub-flip/scrub-flip';
 import {
   article,
   chineseYear,
@@ -33,7 +34,7 @@ export { article } from './zodiac';
 /** Screen 3: the twelve animals of the Chinese zodiac, and the details of one of them. */
 @Component({
   selector: 'app-zodiac-page',
-  imports: [FlipSeal, FlipTrigger, NoLongPress, ZodiacDetail, FaIconComponent],
+  imports: [FlipSeal, FlipTrigger, NoLongPress, ScrubFlip, ZodiacDetail, FaIconComponent],
   templateUrl: './zodiac-page.html',
   styleUrl: './zodiac-page.css',
 })

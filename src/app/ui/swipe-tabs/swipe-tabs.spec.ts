@@ -16,6 +16,7 @@ import { isSwipe, SwipeMode, SwipeTabs } from './swipe-tabs';
       <button type="button" class="tile" (click)="clicks = clicks + 1">Tile</button>
       <input class="field" />
       <div class="scroller" style="overflow-x: auto"><span class="cell">wide</span></div>
+      <ul class="scrub-flip"><li><button type="button" class="animal">Rat</button></li></ul>
     </main>
   `,
 })
@@ -153,6 +154,14 @@ describe('SwipeTabs', () => {
 
     swipe(root.querySelector('.field')!, [[-20, 0], [-90, 0]]);
     swipe(root.querySelector('.cell')!, [[-20, 0], [-90, 0]]);
+
+    expect(host.swipes).toEqual([]);
+  });
+
+  it('leaves a grid of animal tiles to the finger that turns their seals (appScrubFlip)', () => {
+    const { host, root } = setup();
+
+    swipe(root.querySelector('.animal')!, [[-20, 0], [-90, 0]]);
 
     expect(host.swipes).toEqual([]);
   });

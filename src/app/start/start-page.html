@@ -156,7 +156,8 @@
       [attr.aria-busy]="animals.isLoading()"
     >
       <h2 id="cycle-title" #cycleTitle class="card-label" tabindex="-1">De twaalf dieren</h2>
-      <ul class="cycle-list">
+      <!-- A finger sliding over the tiles turns the seal under it over. -->
+      <ul class="cycle-list" appScrubFlip>
         @for (c of cycle(); track c.animal.key) {
           @let a = c.animal;
           @let now = c.year === currentYear();

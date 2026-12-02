@@ -30,7 +30,8 @@
       </h2>
 
       @if (animals.hasValue()) {
-        <ul class="grid">
+        <!-- A finger sliding over the tiles turns the seal under it over. -->
+        <ul class="grid" appScrubFlip>
           @for (a of list(); track a.key) {
             @let isCurrent = a === current();
             @let isShown = a === shown();

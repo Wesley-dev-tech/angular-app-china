@@ -20,7 +20,8 @@ export const TOUCH_SHOW_MS = 1850;
  * `<app-flip-seal>` inside. A mouse over it or keyboard focus on it (:focus-visible) turns the
  * seal until the mouse leaves or the focus goes; a tap of a finger turns it for a moment and it
  * turns back by itself (touch screens have no hover). A finger that swipes or rests (a long press)
- * turns nothing. The element gets the class `flipped` meanwhile.
+ * turns nothing. A finger sliding over a grid of tiles turns the one under it (appScrubFlip, through
+ * `scrub()`). The element gets the class `flipped` meanwhile.
  */
 @Directive({
   selector: '[appFlipTrigger]',
@@ -35,16 +36,25 @@ export const TOUCH_SHOW_MS = 1850;
   },
 })
 export class FlipTrigger {
-  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** The tile itself. */
+  readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private readonly hovered = signal(false);
   protected readonly focused = signal(false);
   private readonly tapped = signal(false);
+  private readonly scrubbed = signal(false);
   private timer: ReturnType<typeof setTimeout> | undefined;
   private pressed: { x: number; y: number; time: number } | null = null;
 
   /** Whether the seal inside shows its back. */
-  readonly flipped = computed(() => this.hovered() || this.focused() || this.tapped());
+  readonly flipped = computed(
+    () => this.hovered() || this.focused() || this.tapped() || this.scrubbed(),
+  );
+
+  /** Turn the seal over while a finger slides over this tile, and back when it leaves. */
+  scrub(over: boolean): void {
+    this.scrubbed.set(over);
+  }
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));

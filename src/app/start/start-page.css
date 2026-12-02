@@ -307,9 +307,18 @@
   display: flex;
 }
 
-.cycle-item:hover {
-  border-color: var(--primary);
-  background: var(--primary-soft);
+/* Hover only where there is a real hover (a mouse): on a touch screen a tile a finger rested on
+   would otherwise stay tinted, as if it were chosen. */
+@media (hover: hover) {
+  .cycle-item:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .cycle-item:hover .cycle-year {
+    color: var(--text);
+    font-weight: 700;
+  }
 }
 
 .cycle-item.is-now {
@@ -333,7 +342,6 @@
 }
 
 /* On the tinted tile, the year in full text colour keeps 4.5:1. */
-.cycle-item:hover .cycle-year,
 .is-now .cycle-year {
   color: var(--text);
   font-weight: 700;

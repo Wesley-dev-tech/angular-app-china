@@ -29,6 +29,8 @@ const OWN_GESTURES = [
   'dialog',
   'app-date-picker',
   'app-city-field',
+  // A grid of tiles a finger slides over to turn their seals (appScrubFlip).
+  '.scrub-flip',
 ].join(', ');
 
 /** An open dialog, calendar or list of suggestions: no swiping while one is open. */
