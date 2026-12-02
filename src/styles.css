@@ -47,6 +47,10 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Focus Not Obscured (WCAG 2.4.11): keep focused items clear of the sticky top bar and
+     the fixed tab bar when the browser scrolls them into view. */
+  scroll-padding-top: 64px;
+  scroll-padding-bottom: calc(var(--tabbar-h) + 16px);
 }
 
 body {
@@ -189,6 +193,8 @@ a {
 
 .btn-secondary:hover {
   background: var(--cell-active);
+  /* --green-ink on this grey is 4.3:1; the darker green keeps it above 4.5:1. */
+  color: var(--green-ink-hover);
 }
 
 .btn:disabled {
