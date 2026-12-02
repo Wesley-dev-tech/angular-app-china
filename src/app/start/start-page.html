@@ -125,7 +125,9 @@
               routerLink="/dierenriem"
               [queryParams]="{ dier: a.key }"
             >
-              <span aria-hidden="true"><app-animal-picture [animal]="a" [size]="48" /></span>
+              <span class="cycle-seal" aria-hidden="true"
+                ><app-animal-picture [animal]="a" [size]="40"
+              /></span>
               <span class="cycle-name">{{ a.name }}</span>
               <span class="cycle-year">
                 {{ c.year }}

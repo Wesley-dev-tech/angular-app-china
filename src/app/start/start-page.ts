@@ -59,25 +59,29 @@ export class StartPage {
 
   protected readonly brand = BRAND;
 
-  /** What the result page shows: three equal tiles below the hero and the form. */
+  /**
+   * What the result page (Mijn lot) shows: three equal tiles below the hero and the form. The
+   * label names the part, the title says what you get (as the cards on Mijn lot call it), the
+   * text names what is in it.
+   */
   protected readonly features = [
     {
       icon: faCloudSun,
       label: 'Het weer',
-      title: 'Het weer van nu in jouw stad',
-      text: 'Temperatuur, gevoelstemperatuur, wind en vocht, met de lokale tijd van je stad.',
+      title: 'Weer en tijd in je stad',
+      text: 'Temperatuur, gevoelstemperatuur, wind en vocht, met de lokale tijd en de Chinese datum.',
     },
     {
       icon: faDragon,
       label: 'Dierenriem',
       title: 'Je Chinese dier',
-      text: 'Gerekend vanaf Chinees Nieuwjaar, met zijn eigenschappen en je geluksgetallen.',
+      text: 'Vanaf Chinees Nieuwjaar gerekend, met je jaarnaam, eigenschappen en geluksgetallen.',
     },
     {
       icon: faYinYang,
       label: 'Element & kracht',
-      title: 'Je element, yin of yang',
-      text: 'Het element en de kracht van je geboortejaar, en een wijsheid voor jouw dier.',
+      title: 'Wat je geboortejaar je meegeeft',
+      text: 'Een van de vijf elementen en yin of yang, met de regel erachter en een wijsheid.',
     },
   ] as const;
 
