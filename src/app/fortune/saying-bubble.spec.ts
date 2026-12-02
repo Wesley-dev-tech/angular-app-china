@@ -34,7 +34,7 @@ describe('SayingBubble', () => {
     const root = fixture.nativeElement as HTMLElement;
     const box = (title: string) => {
       const section = Array.from(root.querySelectorAll('app-saying-box section')).find(
-        (s) => s.querySelector('h3')?.textContent?.trim() === title,
+        (s) => s.querySelector('h2')?.textContent?.trim() === title,
       )!;
       const live = section.querySelector('[aria-live="polite"]')!;
       const text = () => live.textContent?.trim() ?? '';
@@ -46,14 +46,20 @@ describe('SayingBubble', () => {
       };
       return { section, live, text, button, more };
     };
-    return { fixture, root, quote: box('Spreuk'), feature: box('Eigenschap') };
+    return {
+      fixture,
+      root,
+      quote: box('Spreuk voor jou'),
+      feature: box('Eigenschap van je dier'),
+    };
   }
 
-  it('shows a quote box and a feature box, each with its own live region and button', async () => {
+  it('shows a quote card and a feature card, each with its own live region and button', async () => {
     const { root, quote, feature } = await render();
 
-    expect(root.querySelector('h2')?.textContent).toContain('Wijsheid voor jou');
+    expect(root.querySelectorAll('section.card')).toHaveLength(2);
     for (const box of [quote, feature]) {
+      expect(box.section.getAttribute('aria-labelledby')).toBe(box.section.querySelector('h2')!.id);
       expect(box.live.getAttribute('aria-atomic')).toBe('true');
     }
     expect(quote.button.textContent).toContain('Nieuwe spreuk');

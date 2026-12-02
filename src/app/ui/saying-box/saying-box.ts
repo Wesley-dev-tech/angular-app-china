@@ -24,45 +24,60 @@ interface Context {
 }
 
 /**
- * One box with a quote ("Spreuk") or a feature ("Eigenschap") of an animal and a button for the
- * next one. Quotes and features each come from their own shuffled stack (ChinaApi.saying): all
- * of them once before any comes back, and the one on screen never comes right back. Without an
- * `initial` saying the box loads the first one itself. Only the result is announced (a polite,
- * atomic live region per box).
+ * A quote or a feature of an animal with a button for the next one, in one of two looks with
+ * the same build (label, grey panel, button):
+ * - `card`: a dashboard card like Element and Kracht on Mijn geluk ("Spreuk voor jou"),
+ * - `box`: a bordered box like the fact boxes in the detail card of the Dierenriem ("Spreuk").
+ * Quotes and features each come from their own shuffled stack (ChinaApi.saying): all of them
+ * once before any comes back, and the one on screen never comes right back. Without an
+ * `initial` saying it loads the first one itself. Only the result is announced (a polite,
+ * atomic live region each).
  */
 @Component({
   selector: 'app-saying-box',
   imports: [FaIconComponent],
   template: `
-    <section class="box" [attr.aria-labelledby]="titleId">
-      <h3 class="title" [id]="titleId">
-        <span class="icon"><fa-icon [icon]="kind() === 'quote' ? faQuoteLeft : faPaw" /></span>
-        {{ kind() === 'quote' ? 'Spreuk' : 'Eigenschap' }}
-      </h3>
-      <div class="panel">
-        <div class="saying" aria-live="polite" aria-atomic="true">
-          @if (saying(); as s) {
-            <p class="text">{{ s.text }}</p>
+    <section
+      [class]="variant() === 'card' ? 'card tile' : 'box'"
+      [attr.aria-labelledby]="titleId"
+    >
+      @if (variant() === 'card') {
+        <h2 class="card-label" [id]="titleId">
+          {{ kind() === 'quote' ? 'Spreuk voor jou' : 'Eigenschap van je dier' }}
+        </h2>
+      } @else {
+        <h3 class="title" [id]="titleId">
+          <span class="icon"><fa-icon [icon]="kind() === 'quote' ? faQuoteLeft : faPaw" /></span>
+          {{ kind() === 'quote' ? 'Spreuk' : 'Eigenschap' }}
+        </h3>
+      }
+      <!-- The panel and its button: 12px apart, the panel takes any height to spare. -->
+      <div class="body">
+        <div class="panel">
+          <div class="saying" aria-live="polite" aria-atomic="true">
+            @if (saying(); as s) {
+              <p class="text">{{ s.text }}</p>
+            }
+          </div>
+          @if (!saying() && next.isLoading()) {
+            <p class="note">Even geduld, de {{ noun() }} wordt geladen.</p>
+          }
+          @if (next.error()) {
+            <p class="error" role="alert">{{ problem() }}</p>
           }
         </div>
-        @if (!saying() && next.isLoading()) {
-          <p class="note">Even geduld, de {{ noun() }} wordt geladen.</p>
-        }
-        @if (next.error()) {
-          <p class="error" role="alert">{{ problem() }}</p>
-        }
+        <button
+          type="button"
+          class="btn again"
+          [class.btn-primary]="primary()"
+          [class.btn-secondary]="!primary()"
+          [attr.aria-disabled]="next.isLoading()"
+          (click)="more()"
+        >
+          <fa-icon [icon]="faRotateRight" [animation]="next.isLoading() ? 'spin' : undefined" />
+          Nieuwe {{ noun() }}
+        </button>
       </div>
-      <button
-        type="button"
-        class="btn again"
-        [class.btn-primary]="primary()"
-        [class.btn-secondary]="!primary()"
-        [attr.aria-disabled]="next.isLoading()"
-        (click)="more()"
-      >
-        <fa-icon [icon]="faRotateRight" [animation]="next.isLoading() ? 'spin' : undefined" />
-        Nieuwe {{ noun() }}
-      </button>
     </section>
   `,
   styles: `
@@ -70,8 +85,19 @@ interface Context {
       display: flex;
       min-width: 0;
     }
-    /* A flex column: title, the filled panel, the button. When the row is taller than the box,
-       the panel grows (a filled part, never an empty band). */
+    /* Card: a flex column (from .card) with the rhythm of Element and Kracht, 16px from the
+       label to the panel. */
+    .tile {
+      flex: 1;
+      gap: 16px;
+      min-width: 0;
+    }
+    .card-label {
+      margin: 0;
+      font-family: var(--font);
+      line-height: 1.6;
+    }
+    /* Box: like the fact boxes next to it, 12px from the title to the panel. */
     .box {
       display: flex;
       flex: 1;
@@ -82,6 +108,12 @@ interface Context {
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--surface);
+    }
+    .body {
+      display: flex;
+      flex: 1 0 auto;
+      flex-direction: column;
+      gap: 12px;
     }
     .title {
       display: flex;
@@ -107,27 +139,28 @@ interface Context {
       color: var(--primary-ink);
       font-size: 0.875rem;
     }
+    /* The quiet panel of Element and Kracht: same fill, corners and padding. When the card is
+       taller than its content, the panel grows and keeps the text in the middle. */
     .panel {
       display: flex;
       flex: 1 0 auto;
       flex-direction: column;
       justify-content: center;
       gap: 8px;
-      padding: 16px;
-      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      border-radius: var(--radius);
       background: var(--surface-2);
     }
     .text {
-      font-family: var(--font-display);
-      font-size: 1.125rem;
+      font-size: 1rem;
       font-weight: 600;
-      line-height: 1.45;
+      line-height: 1.5;
       text-wrap: pretty;
       overflow-wrap: anywhere;
     }
     .note {
       color: var(--text-2);
-      font-size: 0.9375rem;
+      font-size: 0.875rem;
     }
     .again {
       align-self: flex-start;
@@ -148,6 +181,8 @@ export class SayingBox {
   readonly initial = input<Saying>();
   /** A green button (the main action) instead of a white one. */
   readonly primary = input(false);
+  /** A dashboard card of its own, or a bordered box inside another card. */
+  readonly variant = input<'card' | 'box'>('box');
 
   protected readonly noun = computed(() => (this.kind() === 'quote' ? 'spreuk' : 'eigenschap'));
 

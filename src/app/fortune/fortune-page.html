@@ -61,13 +61,15 @@
             <span class="skeleton sk-chip"></span>
           </div>
         </div>
-        <div class="card tile-wisdom loading" aria-hidden="true">
-          <span class="skeleton sk-line sk-label"></span>
-          <div class="sk-middle">
-            <span class="skeleton sk-line sk-quote"></span>
-            <span class="skeleton sk-line sk-quote sk-wide"></span>
-          </div>
-          <span class="skeleton sk-button"></span>
+        <!-- Two cards on the columns of the bento, like the quote and feature cards. -->
+        <div class="tile-wisdom sk-pair" aria-hidden="true">
+          @for (card of [1, 2]; track card) {
+            <div class="card loading">
+              <span class="skeleton sk-line sk-label"></span>
+              <span class="skeleton sk-panel"></span>
+              <span class="skeleton sk-button"></span>
+            </div>
+          }
         </div>
         @for (tile of ['tile-element', 'tile-force']; track tile) {
           <div class="card loading" [class]="tile" aria-hidden="true">
