@@ -71,6 +71,14 @@ describe('AnimalCard', () => {
     expect(facts[3]).toContain('Vaste kracht van je dier Yang');
   });
 
+  it('translates the Chinese name of the year', async () => {
+    const root = await render(2026);
+    const year = root.querySelector('.year')?.textContent?.replace(/\s+/g, ' ').trim();
+
+    expect(year).toBe('Geboren in het 金马年, het jaar van de Metaal-Paard (Chinees jaar 1990).');
+    expect(root.querySelector('.year .hanzi')?.getAttribute('lang')).toBe('zh-Hans');
+  });
+
   it('says "dit jaar" when this is a year of the animal', async () => {
     const root = await render(2026);
 

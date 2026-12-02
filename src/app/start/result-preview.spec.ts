@@ -97,7 +97,8 @@ describe('ResultPreview', () => {
 
     expect(api.horoscope).toHaveBeenCalledWith('1987-01-17', expect.anything());
     expect(text(root)).toContain('Vuur-Tijger');
-    expect(text(root)).toContain('Chinees jaar 1986 火虎年');
+    expect(text(root)).toContain('Chinees jaar 1986 · 火虎年, jaar van de Vuur-Tijger');
+    expect(root.querySelector('.sub .hanzi[lang="zh-Hans"]')?.textContent).toBe('火虎年');
     expect(text(root)).toContain('Vuur staat voor passie.');
     expect(text(root)).toContain('Yang is de actieve kracht.');
     expect(root.querySelector('[data-element="fire"]')).not.toBeNull();

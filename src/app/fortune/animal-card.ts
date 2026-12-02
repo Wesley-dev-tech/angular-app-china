@@ -51,8 +51,8 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
           <p class="year">
             <fa-icon class="icon" [icon]="faCalendarDays" />
             <span>
-              Geboren in het <span class="hanzi" lang="zh-Hans">{{ h.yearName }}</span>: een
-              {{ h.animal.name }} van het element {{ h.element.name }} (Chinees jaar
+              Geboren in het <span class="hanzi" lang="zh-Hans">{{ h.yearName }}</span>, het
+              jaar van de {{ h.element.name }}-{{ h.animal.name }} (Chinees jaar
               {{ h.chineseYear }}).
             </span>
           </p>
