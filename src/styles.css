@@ -5,7 +5,7 @@
  * COLOURS ARE ROLES. Components only use role tokens (--bg, --surface, --text, --primary,
  * --on-primary, --primary-ink, --accent, ...). A theme (src/app/theme/themes.ts, a palette from
  * coolors.co) sets all of them on <html> at once, so the whole app follows the chosen palette.
- * The values below are the default theme, "Fiery Ocean", used until the app has started.
+ * The values below are the house style, "Sunny Beach Day" (the default theme).
  *
  *   --x        a fill colour (backgrounds of buttons, badges, seals)
  *   --on-x     text and icons ON that fill (at least 4.5:1)
@@ -17,45 +17,68 @@
 :root {
   color-scheme: light;
 
-  /* ── theme roles (default: Fiery Ocean, https://coolors.co/780000-c1121f-fdf0d5-003049-669bbc) ── */
-  --bg: #fef8ec;
+  /* ── theme roles: the house style "Sunny Beach Day", https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51 ──
+     Charcoal #264653 text · Persian Green #2a9d8f primary · Saffron #e9c46a accent ·
+     Sandy Brown #f4a261 secondary · Burnt Sienna #e76f51 errors. Fills that carry white text
+     are darkened just enough for 4.5:1 (Persian Green → #238276). */
+  --bg: #fcf8ed;
   --surface: #ffffff;
-  --surface-2: #f5f6f7;
-  --text: #00213a;
-  --text-2: #596f7f;
-  --line: #e0e4e7;
-  --field-border: #828f9a;
+  --surface-2: #f6f8f8;
+  --text: #264653;
+  --text-2: #61737a;
+  --line: #e5e9ea;
+  --field-border: #859297;
 
-  --primary: #c1121f;
+  --primary: #238276;
   --on-primary: #ffffff;
-  --primary-hover: #a40f1a;
-  --primary-soft: #f9e7e9;
-  --primary-ink: #c1121f;
+  --primary-hover: #1e6f64;
+  --primary-soft: #eaf5f4;
+  --primary-ink: #217a6f;
 
-  --accent: #669bbc;
-  --on-accent: #00213a;
-  --accent-soft: #e8f0f5;
-  --accent-ink: #4a7088;
+  --accent: #e9c46a;
+  --on-accent: #264653;
+  --accent-soft: #fcf6e9;
+  --accent-ink: #806c3a;
 
-  --secondary: #003049;
-  --on-secondary: #ffffff;
-  --secondary-soft: #e0e6e9;
-  --secondary-ink: #003049;
+  --secondary: #f4a261;
+  --on-secondary: #264653;
+  --secondary-soft: #fef4ec;
+  --secondary-ink: #99653d;
 
-  /* Errors and invalid fields. */
-  --danger: #c62828;
-  --danger-soft: #faeeee;
+  /* Errors and invalid fields (Burnt Sienna, darkened for 4.5:1). */
+  --danger: #ad533d;
+  --danger-soft: #fdf3f1;
 
-  --focus: #c1121f;
+  --focus: #2a9d8f;
   --shadow-colour: 15 23 42;
+  --glass-hi: rgb(255 255 255 / 0.85);
 
-  /* The five elements (wu xing): fixed in every theme, each carries white text at 4.5:1+. */
-  --el-wood: #2f6b3a;
-  --el-fire: #a4161a;
-  --el-earth: #7a5600;
-  --el-metal: #4a5560;
-  --el-water: #1d4f91;
-  /* Text and icons on an element fill (white: at least 6.4:1 on every --el-*). */
+  /*
+   * Liquid glass, for everything that floats or is picked: the header, the menu, the tab bar
+   * and buttons. A translucent frosted surface with a thin light edge and a brighter top line,
+   * like iOS. Use background + box-shadow + backdrop-filter (+ -webkit-) together.
+   *   --glass-panel   the bar itself (header, tab bar), the page scrolls visibly underneath
+   *   --glass-bg      a raised piece of glass: the active page, hover
+   *   --glass-rest-*  a button at rest: no fill, only a hairline
+   */
+  --glass-blur: blur(20px) saturate(1.8);
+  --glass-panel: color-mix(in srgb, var(--surface) 64%, transparent);
+  --glass-bg: color-mix(in srgb, var(--surface) 82%, transparent);
+  --glass-edge:
+    inset 0 0 0 1px var(--glass-hi), inset 0 1px 0 var(--glass-hi),
+    0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
+  --glass-shadow: var(--glass-edge), 0 10px 28px -14px rgb(var(--shadow-colour) / 0.35);
+  --glass-rest: transparent;
+  --glass-rest-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+
+  /* The five elements (wu xing), one per colour of the house palette, darkened where needed so
+     white text reaches 4.5:1. Fixed in every theme. */
+  --el-wood: #238276; /* Persian Green */
+  --el-fire: #b3563f; /* Burnt Sienna */
+  --el-earth: #99653d; /* Sandy Brown */
+  --el-metal: #86713d; /* Saffron */
+  --el-water: #264653; /* Charcoal */
+  /* Text and icons on an element fill (white: at least 4.6:1 on every --el-*). */
   --on-element: #ffffff;
 
   /* ── shape ── */
@@ -75,12 +98,20 @@
   --header-h: 68px;
   /* The bottom tab bar exists on small screens only (below 768px); 0 on wider screens. */
   --tabbar-h: 0px;
+  /* The one gap between cards and grid cells, everywhere (16px on phones). */
+  --gap: 24px;
+  /* The one inner padding of every card (20px on phones). */
+  --card-pad: 28px;
 
   /* ── type ── */
+  /* House style: Outfit (round, geometric) for headings, Nunito Sans for text. Chinese characters
+     fall back to Noto Serif SC; large decorative characters use the Ma Shan Zheng brush. */
   --font:
-    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
-    'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-display: 'Noto Serif SC', Georgia, 'Songti SC', serif;
+    'Nunito Sans Variable', 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Noto Serif SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display:
+    'Outfit Variable', 'Outfit', system-ui, -apple-system, 'Segoe UI', 'Noto Serif SC', 'PingFang SC',
+    sans-serif;
   --font-hanzi: 'Noto Serif SC', 'Songti SC', 'PingFang SC', 'Microsoft YaHei', serif;
   --font-brush: 'Ma Shan Zheng', 'Noto Serif SC', 'KaiTi', serif;
 
@@ -89,8 +120,10 @@
 
 @media (max-width: 767.98px) {
   :root {
-    --tabbar-h: 68px;
+    --tabbar-h: 80px;
     --header-h: 60px;
+    --gap: 16px;
+    --card-pad: 20px;
   }
 }
 
@@ -253,8 +286,31 @@ a {
   color: var(--text);
 }
 
+/* A card is a flex column: put `margin-top: auto` on its actions to pin them to the bottom,
+   so the buttons of cards side by side line up. In a grid, cards stretch to the row height. */
 .card {
-  padding: clamp(20px, 2.5vw, 28px);
+  display: flex;
+  flex-direction: column;
+  padding: var(--card-pad);
+}
+
+/* The label at the top of every card: small capitals, the same in every card. */
+.card-label {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+/* Actions at the bottom of a card. */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
 }
 
 .cells {
@@ -315,10 +371,13 @@ a {
   transform: translateY(1px);
 }
 
+/* The main action: solid primary with the light top edge of glass. */
 .btn-primary {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: 0 8px 20px -10px var(--primary);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 8px 20px -10px var(--primary);
 }
 
 .btn-primary:hover {
@@ -326,25 +385,32 @@ a {
   color: var(--on-primary);
 }
 
-.btn-secondary {
-  background: var(--surface);
-  color: var(--primary-ink);
-  border-color: var(--field-border);
+/* Liquid glass button: a hairline at rest, raised glass on hover. */
+.btn-secondary,
+.btn-ghost {
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
-.btn-secondary:hover {
-  background: var(--primary-soft);
-  border-color: var(--primary-ink);
+.btn-secondary {
   color: var(--primary-ink);
+  box-shadow: inset 0 0 0 1px var(--field-border);
 }
 
 .btn-ghost {
-  background: transparent;
   color: var(--text);
 }
 
+.btn-secondary:hover,
 .btn-ghost:hover {
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--primary-soft) 70%, var(--glass-bg));
+  box-shadow: var(--glass-shadow);
+}
+
+.btn-secondary:hover {
+  color: var(--primary-ink);
 }
 
 .btn:disabled {
@@ -453,14 +519,17 @@ a {
 
 .skeleton {
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%) 0
-    0 / 200% 100%;
-  animation: shimmer 1.2s linear infinite;
+  /* A flat placeholder that breathes softly while loading. */
+  background: var(--line);
+  animation: pulse 1.4s var(--ease) infinite alternate;
 }
 
-@keyframes shimmer {
+@keyframes pulse {
+  from {
+    opacity: 1;
+  }
   to {
-    background-position: -200% 0;
+    opacity: 0.45;
   }
 }
 

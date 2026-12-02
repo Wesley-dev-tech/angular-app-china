@@ -40,19 +40,22 @@
   top: 0;
   z-index: 20;
   height: var(--header-h);
-  border-bottom: 1px solid var(--line);
 }
 
-/* The frosted background sits on a pseudo-element: backdrop-filter on the header itself would
-   make it the containing block of the fixed tab bar inside it (small screens). */
+/* Liquid glass header: the page scrolls visibly underneath it. The glass sits on a
+   pseudo-element: backdrop-filter on the header itself would make it the containing block of
+   the fixed tab bar inside it (small screens). */
 .site-header::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  background: var(--glass-panel);
+  box-shadow:
+    inset 0 -1px 0 color-mix(in srgb, var(--text) 8%, transparent),
+    inset 0 -2px 0 var(--glass-hi);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 /* A soft shadow once the page has scrolled, without JavaScript (where supported). */
@@ -97,11 +100,19 @@
 }
 
 /* ── main menu: pills in the header (768px and wider) ── */
+/* The menu is one capsule of glass at rest (a hairline); the current page and hover are a
+   raised piece of glass inside it. */
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 .main-nav a {
@@ -118,16 +129,21 @@
   white-space: nowrap;
   transition:
     background-color 0.18s var(--ease),
+    box-shadow 0.18s var(--ease),
     color 0.18s var(--ease);
 }
 
-.main-nav a:hover {
-  background: var(--surface-2);
-  color: var(--text);
+@media (hover: hover) {
+  .main-nav a:hover {
+    background: var(--glass-bg);
+    box-shadow: var(--glass-edge);
+    color: var(--text);
+  }
 }
 
 .main-nav a.active {
-  background: var(--primary-soft);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
   color: var(--primary-ink);
   font-weight: 700;
 }
@@ -157,18 +173,20 @@
 
 /* ── small screens: logo in the header, the menu becomes a bottom tab bar ── */
 @media (max-width: 767.98px) {
+  /* A floating tab bar of liquid glass, clear of the screen edges (like iOS). --tabbar-h is
+     the room it takes at the bottom of the page: 64px bar + 10px margin + 6px air. */
   .main-nav {
     position: fixed;
-    inset: auto 0 0;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
     z-index: 20;
-    gap: 0;
-    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    padding: 0 4px env(safe-area-inset-bottom);
-    background: color-mix(in srgb, var(--surface) 90%, transparent);
-    backdrop-filter: saturate(1.4) blur(14px);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -8px 24px -18px rgb(var(--shadow-colour) / 0.35);
+    gap: 2px;
+    height: 64px;
+    padding: 5px;
+    border-radius: 32px;
+    background: var(--glass-panel);
+    box-shadow: var(--glass-shadow);
   }
 
   .main-nav a {
@@ -179,38 +197,23 @@
     gap: 2px;
     height: 100%;
     padding: 0 2px;
-    border-radius: var(--radius-sm);
+    border-radius: 27px;
     font-size: 0.75rem;
-    font-weight: 500;
-  }
-
-  .main-nav a:hover {
-    background: none;
-    color: var(--text);
+    font-weight: 600;
   }
 
   .main-nav a.active {
-    background: none;
     color: var(--primary-ink);
+    font-weight: 700;
   }
 
   .main-nav a:focus-visible {
     outline-offset: -3px;
-    border-radius: var(--radius-sm);
+    border-radius: 27px;
   }
 
-  /* The icon sits in a pill that lights up for the active tab. */
   .nav-icon {
-    width: 52px;
-    max-width: 100%;
-    height: 28px;
-    border-radius: var(--radius-pill);
     font-size: 1.125rem;
-    transition: background-color 0.18s var(--ease);
-  }
-
-  .main-nav a.active .nav-icon {
-    background: var(--primary-soft);
   }
 
   .nav-label {
@@ -234,7 +237,8 @@ main {
   outline: none;
 }
 
-/* ── footer ── */
+/* ── footer: one tight row on desktop (brand left, links and copyright right), on the same
+   container edges as the pages; it wraps on smaller screens, the copyright as a slim last line ── */
 .site-footer {
   width: 100%;
   border-top: 1px solid var(--line);
@@ -243,26 +247,21 @@ main {
 }
 
 .footer-inner {
-  display: grid;
-  gap: 24px;
-  max-width: calc(var(--container) + 2 * var(--gutter));
-  margin: 0 auto;
-  padding: 32px var(--gutter) 28px;
-}
-
-.footer-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
+  gap: 4px 24px;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 16px var(--gutter);
 }
 
 .footer-brand {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 4px 16px;
   min-width: 0;
 }
 
@@ -273,7 +272,7 @@ main {
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  gap: 0 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -304,8 +303,19 @@ main {
 }
 
 .copyright {
-  padding-top: 16px;
+  flex-basis: 100%;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
+}
+
+/* Wide screens: the copyright joins the row, after a thin divider (it fits from 1200px). */
+@media (min-width: 1200px) {
+  .copyright {
+    flex-basis: auto;
+    padding: 0 0 0 24px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -29,13 +29,36 @@ export interface Theme {
     primary: string;
     /** Highlights: badges, the logo coin, decoration. */
     accent: string;
-    /** A calm second colour: the "me" avatar, success, secondary badges. */
+    /** A calm second colour: secondary badges and tiles. */
     secondary: string;
+    /** Errors and invalid fields. Defaults to a neutral red. */
+    danger?: string;
   };
 }
 
 /** Trending palettes from https://coolors.co/palettes/trending (December 2026) and our own. */
 export const THEMES: readonly Theme[] = [
+  /*
+   * The house style of JiRi. All five colours of the palette have a role: Charcoal for text,
+   * Persian Green for buttons and the seal, Saffron for highlights and the lucky coin, Sandy
+   * Brown as second colour and Burnt Sienna for errors (and the fire element, see styles.css).
+   */
+  {
+    id: 'sunny-beach',
+    name: 'Sunny Beach Day',
+    mood: 'De huisstijl van JiRi: zonnig, warm en fris, met alle vijf de kleuren van het palet.',
+    palette: ['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51'],
+    scheme: 'light',
+    base: {
+      bg: mix('#e9c46a', WHITE, 0.88),
+      surface: WHITE,
+      text: '#264653',
+      primary: '#2a9d8f',
+      accent: '#e9c46a',
+      secondary: '#f4a261',
+      danger: '#e76f51',
+    },
+  },
   {
     id: 'fiery-ocean',
     name: 'Fiery Ocean',
@@ -79,21 +102,6 @@ export const THEMES: readonly Theme[] = [
       primary: '#9e2a2b',
       accent: '#e09f3e',
       secondary: '#335c67',
-    },
-  },
-  {
-    id: 'sunny-beach',
-    name: 'Sunny Beach Day',
-    mood: 'Het populairste palet van coolors.co: zonnig en vrolijk.',
-    palette: ['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51'],
-    scheme: 'light',
-    base: {
-      bg: mix('#e9c46a', WHITE, 0.88),
-      surface: WHITE,
-      text: '#264653',
-      primary: '#2a9d8f',
-      accent: '#e9c46a',
-      secondary: '#e76f51',
     },
   },
   {
@@ -143,7 +151,8 @@ export const THEMES: readonly Theme[] = [
   },
 ];
 
-export const DEFAULT_THEME: ThemeId = 'fiery-ocean';
+/** The house style: what everyone sees until they pick another palette on the Stijlen page. */
+export const DEFAULT_THEME: ThemeId = 'sunny-beach';
 
 export function themeById(id: string | null | undefined): Theme | undefined {
   return THEMES.find((t) => t.id === id);
@@ -160,7 +169,7 @@ export function coolorsUrl(theme: Theme): string {
  * theme is readable whatever the palette: 4.5:1 for text, 3:1 for borders and focus.
  */
 export function themeVars(theme: Theme): Record<string, string> {
-  const { bg, surface, text, primary, accent, secondary } = theme.base;
+  const { bg, surface, text, primary, accent, secondary, danger = '#c62828' } = theme.base;
   const dark = theme.scheme === 'dark';
 
   const surface2 = mix(surface, text, dark ? 0.08 : 0.04);
@@ -180,7 +189,7 @@ export function themeVars(theme: Theme): Record<string, string> {
   const primarySoft = mix(primary, surface, dark ? 0.82 : 0.9);
   const accentSoft = mix(accent, surface, dark ? 0.82 : 0.85);
   const secondarySoft = mix(secondary, surface, dark ? 0.7 : 0.88);
-  const dangerSoft = mix('#c62828', surface, dark ? 0.8 : 0.92);
+  const dangerSoft = mix(danger, surface, dark ? 0.8 : 0.92);
 
   return {
     'color-scheme': theme.scheme,
@@ -208,11 +217,13 @@ export function themeVars(theme: Theme): Record<string, string> {
     '--secondary-soft': secondarySoft,
     '--secondary-ink': ensureContrast(secondary, [...backgrounds, secondarySoft], 4.5),
 
-    /* Errors: red in every theme, readable on every background and on its soft tint. */
-    '--danger': ensureContrast('#c62828', [...backgrounds, dangerSoft], 4.5),
+    /* Errors: readable on every background and on its soft tint. */
+    '--danger': ensureContrast(danger, [...backgrounds, dangerSoft], 4.5),
     '--danger-soft': dangerSoft,
 
     '--focus': ensureContrast(primary, backgrounds, 3),
+    /* The light edge of liquid glass: bright on light themes, a faint line on dark ones. */
+    '--glass-hi': dark ? 'rgb(255 255 255 / 0.16)' : 'rgb(255 255 255 / 0.85)',
     /* "r g b" for rgb(var(--shadow-colour) / alpha). */
     '--shadow-colour': dark ? '0 0 0' : '15 23 42',
   };

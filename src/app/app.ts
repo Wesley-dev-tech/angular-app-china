@@ -6,7 +6,7 @@ import {
   faDragon,
   faHouse,
   faPalette,
-  faWandMagicSparkles,
+  faScroll,
 } from '@fortawesome/free-solid-svg-icons';
 import { BRAND } from './brand/brand';
 import { Logo } from './brand/logo';
@@ -29,7 +29,7 @@ export class App {
 
   /** Menu icons (decorative: Font Awesome renders them with aria-hidden="true"). */
   protected readonly faHouse = faHouse;
-  protected readonly faWandMagicSparkles = faWandMagicSparkles;
+  protected readonly faScroll = faScroll;
   protected readonly faDragon = faDragon;
   protected readonly faPalette = faPalette;
   protected readonly faArrowUpRightFromSquare = faArrowUpRightFromSquare;

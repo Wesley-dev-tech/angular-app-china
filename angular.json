@@ -27,12 +27,17 @@
             ],
             "styles": [
               {
-                "input": "@fontsource-variable/plus-jakarta-sans/wght.css",
+                "input": "@fontsource-variable/nunito-sans/wght.css",
                 "bundleName": "fonts",
                 "inject": false
               },
               {
-                "input": "@fontsource-variable/plus-jakarta-sans/wght-italic.css",
+                "input": "@fontsource-variable/nunito-sans/wght-italic.css",
+                "bundleName": "fonts",
+                "inject": false
+              },
+              {
+                "input": "@fontsource-variable/outfit/wght.css",
                 "bundleName": "fonts",
                 "inject": false
               },
@@ -47,17 +52,13 @@
                 "inject": false
               },
               {
-                "input": "@fontsource/noto-serif-sc/latin-900.css",
-                "bundleName": "fonts",
-                "inject": false
-              },
-              {
                 "input": "@fontsource/ma-shan-zheng/400.css",
                 "bundleName": "fonts",
                 "inject": false
               },
               "src/styles.css"
-            ]
+            ],
+            "serviceWorker": "ngsw-config.json"
           },
           "configurations": {
             "production": {
@@ -69,7 +70,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
+                  "maximumWarning": "6kB",
                   "maximumError": "8kB"
                 }
               ],

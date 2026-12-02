@@ -2,10 +2,10 @@ import { Component, input } from '@angular/core';
 import { BRAND } from './brand';
 
 /**
- * The logo: a seal with a lucky coin (round with a square hole) and the wordmark. The mark is
- * inline SVG, not an image file, so it takes the colours of the chosen theme: the seal in
- * --primary, the coin in --accent. The static files in public/ (favicon, brand/jiri-mark.svg)
- * keep the original colours for places outside the app.
+ * The logo: a seal (印章) with the character 吉 ("luck") in even seal-script strokes (士 above
+ * 口), and the wordmark. The mark is inline SVG, not an image file, so it takes the colours of
+ * the chosen theme: the seal in --primary, the rim in --accent, the character in --on-primary.
+ * The static files in public/ (favicon, brand/jiri-mark.svg) use the house style colours.
  */
 @Component({
   selector: 'app-logo',
@@ -19,9 +19,11 @@ import { BRAND } from './brand';
       focusable="false"
     >
       <rect class="seal" x="2" y="2" width="60" height="60" rx="16" />
-      <circle class="coin" cx="32" cy="32" r="18" />
-      <circle class="ring" cx="32" cy="32" r="14" />
-      <rect class="seal" x="25.5" y="25.5" width="13" height="13" rx="2" />
+      <rect class="rim" x="8" y="8" width="48" height="48" rx="10" />
+      <g class="ji">
+        <path d="M18 19.5h28M32 13v16.5M23.5 29.5h17" />
+        <rect x="22.25" y="37" width="19.5" height="13.5" rx="1.5" />
+      </g>
     </svg>
     @if (wordmark()) {
       <span class="wordmark">
@@ -43,18 +45,17 @@ import { BRAND } from './brand';
     .seal {
       fill: var(--primary);
     }
-    /* The rim in --on-primary keeps the coin visible when --accent is close to --primary
-       (e.g. gold on gold in the dark theme). */
-    .coin {
-      fill: var(--accent);
-      stroke: var(--on-primary);
-      stroke-width: 2.5;
-    }
-    .ring {
+    .rim {
       fill: none;
-      stroke: var(--primary);
-      stroke-width: 1.5;
-      opacity: 0.35;
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+    .ji {
+      fill: none;
+      stroke: var(--on-primary);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .wordmark {
       display: inline-flex;
