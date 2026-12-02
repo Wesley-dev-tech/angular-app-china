@@ -101,7 +101,10 @@ export type WeatherKind =
 
 /** What GET /api/weather returns: the current weather in one city. */
 export interface Weather {
-  /** The city as the weather service understood it, e.g. "Balen, Vlaanderen, België". */
+  /**
+   * Short Dutch name of the city: with its country ("Aken, Duitsland"), only the city in
+   * Belgium ("Balen"). The name as asked when the geocoder did not know it.
+   */
   city: string;
   /** Degrees Celsius. */
   temperature: number;

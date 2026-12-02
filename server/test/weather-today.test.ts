@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import type { Geocoder } from '../src/geocode.ts';
 import { VisualCrossingWeather, toWeather, todayRange } from '../src/weather.ts';
+
+/** A geocoder that knows no city: Visual Crossing gets the name. */
+const byName: Geocoder = { find: async () => undefined };
 
 // 2 December 2026, 23:30 in Brussels (22:30 UTC): still the 2nd there, already late in the day.
 const lateEvening = Date.UTC(2026, 11, 2, 22, 30) / 1000;
@@ -95,7 +99,7 @@ describe('the temperatures of today', () => {
 
   test('asks Visual Crossing for the days next to the current weather', async () => {
     const { fn, calls } = fakeFetch(balen);
-    const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn });
+    const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn, geocoder: byName });
     const weather = await source.current('Balen');
     assert.match(calls[0]!, /include=current,days/);
     assert.equal(weather.todayMin, 3.8);

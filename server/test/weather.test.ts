@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { HttpError } from '../src/errors.ts';
+import type { Geocoder } from '../src/geocode.ts';
 import { VisualCrossingWeather, kindOfIcon, toWeather } from '../src/weather.ts';
+
+/** A geocoder that knows no city: Visual Crossing gets the name, as without a geocoder. */
+const byName: Geocoder = { find: async () => undefined };
 
 const balen = {
   resolvedAddress: 'Balen, Vlaanderen, België',
@@ -71,7 +75,7 @@ describe('toWeather', () => {
 describe('VisualCrossingWeather', () => {
   test('asks for metric current weather and keeps the key out of the answer', async () => {
     const { fn, calls } = fakeFetch(200, balen);
-    const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn });
+    const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn, geocoder: byName });
     const weather = await source.current('Balen');
     assert.equal(weather.temperature, 6.4);
     assert.match(calls[0]!, /\/timeline\/Balen\?/);
@@ -83,7 +87,7 @@ describe('VisualCrossingWeather', () => {
 
   test('remembers a city, so a reload does not use the quota', async () => {
     const { fn, calls } = fakeFetch(200, balen);
-    const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn });
+    const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn, geocoder: byName });
     await source.current('Balen');
     await source.current('balen');
     assert.equal(calls.length, 1);
@@ -91,18 +95,18 @@ describe('VisualCrossingWeather', () => {
 
   test('an unknown city is a 404', async () => {
     const { fn } = fakeFetch(400, 'Bad API Request:Invalid location parameter value.');
-    const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn });
+    const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn, geocoder: byName });
     await assert.rejects(source.current('Xyzzyx'), (err: HttpError) => err.status === 404);
   });
 
   test('a wrong key, a used-up quota and a missing key are a 503', async () => {
     for (const status of [401, 429]) {
       const { fn } = fakeFetch(status, 'no');
-      const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn });
+      const source = new VisualCrossingWeather({ apiKey: 'test-key', fetch: fn, geocoder: byName });
       await assert.rejects(source.current('Balen'), (err: HttpError) => err.status === 503);
     }
     const { fn, calls } = fakeFetch(200, balen);
-    const noKey = new VisualCrossingWeather({ apiKey: '', fetch: fn });
+    const noKey = new VisualCrossingWeather({ apiKey: '', fetch: fn, geocoder: byName });
     await assert.rejects(noKey.current('Balen'), (err: HttpError) => err.status === 503);
     assert.equal(calls.length, 0);
   });

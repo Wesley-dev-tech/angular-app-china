@@ -53,7 +53,10 @@ oude sleutel `fuxin.profile` wordt nog gelezen).
   voert de `.ts`-bestanden rechtstreeks uit). Tests met `node --test`.
 - **Weer:** de [Visual Crossing Timeline API](https://www.visualcrossing.com/weather-api). De
   sleutel blijft op de server; de Angular-app kent alleen `/api/weather`. Antwoorden per stad
-  worden tien minuten in het geheugen bewaard.
+  worden tien minuten in het geheugen bewaard. De stad wordt eerst opgezocht bij de
+  [geocoder van Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) (gratis, geen sleutel
+  nodig, een dag bewaard), zodat ook Nederlandse namen als Aken en Luik werken. Vindt die niets,
+  dan krijgt Visual Crossing de naam zelf.
 - **Huisstijl:** het coolors.co-palet
   [Sunny Beach Day](https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51), met alle vijf de
   kleuren in gebruik. Een eigen logo en favicon (een zegel met het teken 吉, "geluk",
@@ -92,6 +95,7 @@ oude sleutel `fuxin.profile` wordt nog gelezen).
       main.ts                # lokale server (poort 3000)
       app.ts                 # Express-app met alle routes
       validate.ts            # controle van query- en routeparameters
+      geocode.ts             # geocoder van Open-Meteo: stadsnaam naar coördinaten
       weather.ts             # Visual Crossing
       zodiac.ts              # berekeningen dierenriem
       zodiac-data.ts         # dieren, elementen, yin/yang, spreuken
@@ -153,7 +157,7 @@ Alle routes staan onder `/api` en zijn `GET`. Fouten hebben altijd dezelfde vorm
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | `/api`                       |                                                                                                                 | Overzicht van alle endpoints                      |
 | `/api/health`                |                                                                                                                 | `{ "status": "ok" }`                              |
-| `/api/weather`               | `city`: 2 tot 80 tekens, alleen letters, spaties en `, . ' -`                                                   | Huidig weer in die stad, met de minimum- en maximumtemperatuur van vandaag in de eigen tijdzone (`todayMin`, `todayMax`, °C) |
+| `/api/weather`               | `city`: 2 tot 80 tekens, alleen letters, spaties en `, . ' -`                                                   | Huidig weer in die stad, met de minimum- en maximumtemperatuur van vandaag in de eigen tijdzone (`todayMin`, `todayMax`, °C). `city` is de korte Nederlandse naam (`Aken, Duitsland`, in België alleen `Balen`) |
 | `/api/zodiac`                |                                                                                                                 | De twaalf dieren                                  |
 | `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | Eén dier                                          |
 | `/api/zodiac/:animal/saying` | zoals hierboven                                                                                                 | Willekeurige spreuk of eigenschap (niet gecachet) |

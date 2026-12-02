@@ -106,6 +106,7 @@ Browser
     |  /api/*   (same origin; `ng serve` proxies to :3000 in development)
     v
   Express API (Node 24)
+    + Open-Meteo        city name to coordinates, Dutch names, no key   (in-memory cache, 1 day)
     + Visual Crossing   current weather per city   (in-memory cache, 10 min)
     + zodiac-data.ts    animals, elements, yin/yang, sayings
 ```
@@ -145,6 +146,7 @@ The browser keeps one thing in `localStorage`, on this device only: your last de
       main.ts                # local server (port 3000)
       app.ts                 # Express app with all routes
       validate.ts            # checks of query and route parameters
+      geocode.ts             # Open-Meteo geocoder: city name to coordinates
       weather.ts             # Visual Crossing
       zodiac.ts              # zodiac calculations
       zodiac-data.ts         # animals, elements, yin/yang, sayings
@@ -217,7 +219,7 @@ All routes are `GET` under `/api` and answer with JSON. Errors always have the s
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `/api`                       |                                                                                                                 | `200` Overview of all endpoints                 |
 | `/api/health`                |                                                                                                                 | `200` `{ "status": "ok" }`                      |
-| `/api/weather`               | `city`: 2 to 80 characters, letters, spaces and `, . ' -` only                                                  | Current weather in that city, with the low and high of today in its own time zone (`todayMin`, `todayMax`, °C) |
+| `/api/weather`               | `city`: 2 to 80 characters, letters, spaces and `, . ' -` only                                                  | Current weather in that city, with the low and high of today in its own time zone (`todayMin`, `todayMax`, °C). The city is looked up first with the [Open-Meteo geocoder](https://open-meteo.com/en/docs/geocoding-api) (no key needed), so Dutch names such as Aken or Luik work too; `city` is the short Dutch name (`Aken, Duitsland`, only `Balen` in Belgium) |
 | `/api/zodiac`                |                                                                                                                 | The twelve animals                              |
 | `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | One animal                                      |
 | `/api/zodiac/:animal/saying` | as above                                                                                                        | A random quote or characteristic (never cached) |
@@ -310,5 +312,6 @@ a new deploy clears that cache.
 
 ## Credits
 
-Weather data by [Visual Crossing](https://www.visualcrossing.com). Colour palettes from
+Weather data by [Visual Crossing](https://www.visualcrossing.com), place names by
+[Open-Meteo](https://open-meteo.com) (CC BY 4.0). Colour palettes from
 [coolors.co](https://coolors.co). Designed and built by Wesley Bogaerts as a SyntraPXL assignment.

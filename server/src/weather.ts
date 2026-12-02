@@ -1,4 +1,5 @@
 import { HttpError, notFound, upstream } from './errors.ts';
+import { OpenMeteoGeocoder, placeLabel, type Geocoder } from './geocode.ts';
 import type { Weather, WeatherKind } from './types.ts';
 
 /** Where the current weather comes from. The tests use a fake one. */
@@ -112,6 +113,8 @@ export interface VisualCrossingOptions {
   /** How long one city is remembered, so a reload does not use up the quota. */
   cacheMs?: number;
   fetch?: typeof fetch;
+  /** Finds the city first (Dutch names, coordinates). Default: Open-Meteo with the same fetch. */
+  geocoder?: Geocoder;
 }
 
 const TIMELINE =
@@ -120,17 +123,29 @@ const TIMELINE =
 /**
  * The current weather from the Visual Crossing Timeline API (the suggestion in the
  * assignment). The key stays on the server: the Angular app only knows /api/weather.
+ *
+ * The city is looked up first with the geocoder, which knows Dutch names ("Aken", "Luik")
+ * that Visual Crossing does not. Visual Crossing then gets the coordinates, and the answer
+ * carries the short Dutch name. When the geocoder finds nothing or cannot answer, Visual
+ * Crossing gets the name itself, as before.
  */
 export class VisualCrossingWeather implements WeatherSource {
   private readonly apiKey: string;
   private readonly cacheMs: number;
   private readonly fetch: typeof fetch;
+  private readonly geocoder: Geocoder;
   private readonly cache = new Map<string, { at: number; weather: Weather }>();
 
-  constructor({ apiKey, cacheMs = 10 * 60_000, fetch: fetchFn = fetch }: VisualCrossingOptions) {
+  constructor({
+    apiKey,
+    cacheMs = 10 * 60_000,
+    fetch: fetchFn = fetch,
+    geocoder,
+  }: VisualCrossingOptions) {
     this.apiKey = apiKey;
     this.cacheMs = cacheMs;
     this.fetch = fetchFn;
+    this.geocoder = geocoder ?? new OpenMeteoGeocoder({ fetch: fetchFn });
   }
 
   async current(city: string, signal?: AbortSignal): Promise<Weather> {
@@ -144,8 +159,10 @@ export class VisualCrossingWeather implements WeatherSource {
     const hit = this.cache.get(key);
     if (hit && Date.now() - hit.at < this.cacheMs) return hit.weather;
 
+    const place = await this.geocoder.find(city, signal);
+    const location = place ? `${place.latitude},${place.longitude}` : city;
     const url =
-      `${TIMELINE}/${encodeURIComponent(city)}` +
+      `${TIMELINE}/${encodeURIComponent(location)}` +
       `?unitGroup=metric&include=current,days&iconSet=icons2&contentType=json` +
       `&key=${encodeURIComponent(this.apiKey)}`;
 
@@ -158,7 +175,10 @@ export class VisualCrossingWeather implements WeatherSource {
     }
     if (!res.ok) throw await this.failure(res, city);
 
-    const weather = toWeather((await res.json()) as TimelineResponse, city);
+    const data = (await res.json()) as TimelineResponse;
+    // Never the long address in the local language ("Köln, Nordrhein-Westfalen, Deutschland"):
+    // the Dutch name from the geocoder, else the name as it was asked.
+    const weather = { ...toWeather(data, city), city: place ? placeLabel(place) : city };
     this.cache.set(key, { at: Date.now(), weather });
     if (this.cache.size > 500) this.cache.delete(this.cache.keys().next().value!);
     return weather;
