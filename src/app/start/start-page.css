@@ -39,7 +39,7 @@
 
 /* ── form card ── */
 .form {
-  gap: 20px;
+  gap: 16px;
   /* When the hero is taller, the spare height goes evenly between the parts, never one band. */
   justify-content: space-between;
 }
@@ -88,6 +88,17 @@
   gap: 12px;
   margin-top: 0;
   padding-top: 0;
+}
+
+/* Where the details are kept, centred under the button. */
+.form-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  text-align: center;
 }
 
 .go-icon {
