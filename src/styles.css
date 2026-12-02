@@ -10,7 +10,7 @@
  *   lakrood op papier 7.2:1 · wit op jade 6.0:1 · inkt op goud 8.0:1
  *   Goud draagt nooit tekst op wit: het is een vulkleur (logo, accenten, iconen).
  *
- * Lettertypes (Google Fonts, zie index.html):
+ * Lettertypes (Google Fonts, zelf meegeleverd via @fontsource, zie angular.json):
  *   Plus Jakarta Sans: tekst en interface · Noto Serif SC: titels en hanzi
  *   Ma Shan Zheng: penseelkalligrafie voor grote decoratieve hanzi
  */
@@ -75,7 +75,7 @@
 
   /* ── type ── */
   --font:
-    'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC',
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC',
     'Microsoft YaHei', sans-serif;
   --font-display: 'Noto Serif SC', Georgia, 'Songti SC', serif;
   --font-hanzi: 'Noto Serif SC', 'Songti SC', 'PingFang SC', 'Microsoft YaHei', serif;

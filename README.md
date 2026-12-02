@@ -45,23 +45,23 @@ _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
   numbers and recent years.
 - **Own house style "Lak & Goud"**: a lacquer-red seal with a golden lucky coin as logo and
   favicon, a palette made with [coolors.co](https://coolors.co/1c1917-a4161a-e0a526-1f6f5c-fbf6ee)
-  (ink, lacquer red, imperial gold, jade, rice paper), Google Fonts (Plus Jakarta Sans, Noto Serif
-  SC, Ma Shan Zheng brush script) and Font Awesome icons. Clean white cards on rice paper, one
+  (ink, lacquer red, imperial gold, jade, rice paper), self-hosted fonts (Plus Jakarta Sans, Noto Serif
+  SC, Ma Shan Zheng brush script, no request to Google) and Font Awesome icons. Clean white cards on rice paper, one
   accent colour, Chinese characters (with pinyin) as design elements. Responsive from small phones
   up. Everything is documented in the [brand guide](docs/huisstijl.md).
 - Fully **Dutch UI** (`nl-BE` formatting for dates and times).
 
 ## Tech stack
 
-| Layer    | Technology                                                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------------- |
-| Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes       |
-| Design   | Own design tokens in CSS, Google Fonts, Font Awesome (`@fortawesome/angular-fontawesome`), `NgOptimizedImage` |
-| Testing  | Vitest + jsdom (Angular), `node:test` (API), axe-core for AXE checks                                          |
-| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                            |
-| Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own      |
-| Hosting  | Vercel: the app as static files, the API as one function (Build Output API, bundled with esbuild)             |
-| Tooling  | TypeScript 6, Prettier                                                                                        |
+| Layer    | Technology                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes                              |
+| Design   | Own design tokens in CSS, self-hosted fonts via `@fontsource`, Font Awesome (`@fortawesome/angular-fontawesome`), `NgOptimizedImage` |
+| Testing  | Vitest + jsdom (Angular), `node:test` (API), axe-core for AXE checks                                                                 |
+| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                                                   |
+| Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own                             |
+| Hosting  | Vercel: the app as static files, the API as one function (Build Output API, bundled with esbuild)                                    |
+| Tooling  | TypeScript 6, Prettier                                                                                                               |
 
 ## Signals, no RxJS
 

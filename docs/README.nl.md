@@ -30,7 +30,7 @@ gaat.
   worden tien minuten in het geheugen bewaard.
 - **Huisstijl "Lak & Goud":** een eigen logo en favicon (een lakrood zegel met een gouden
   geluksmunt), een palet van [coolors.co](https://coolors.co/1c1917-a4161a-e0a526-1f6f5c-fbf6ee),
-  Google Fonts (Plus Jakarta Sans, Noto Serif SC, Ma Shan Zheng) en Font Awesome-iconen via
+  zelf meegeleverde lettertypes (Plus Jakarta Sans, Noto Serif SC, Ma Shan Zheng, via `@fontsource`) en Font Awesome-iconen via
   `@fortawesome/angular-fontawesome`. Alles staat beschreven in de [huisstijlgids](huisstijl.md).
 - **Dierenriem:** het Chinese jaar wordt bepaald met de Chinese kalender van `Intl` (ICU), zodat
   iemand die in januari of februari voor Chinees Nieuwjaar geboren is het juiste dier krijgt.

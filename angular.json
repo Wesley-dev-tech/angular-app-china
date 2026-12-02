@@ -26,6 +26,36 @@
               }
             ],
             "styles": [
+              {
+                "input": "@fontsource-variable/plus-jakarta-sans/wght.css",
+                "bundleName": "fonts",
+                "inject": false
+              },
+              {
+                "input": "@fontsource-variable/plus-jakarta-sans/wght-italic.css",
+                "bundleName": "fonts",
+                "inject": false
+              },
+              {
+                "input": "@fontsource/noto-serif-sc/500.css",
+                "bundleName": "fonts",
+                "inject": false
+              },
+              {
+                "input": "@fontsource/noto-serif-sc/700.css",
+                "bundleName": "fonts",
+                "inject": false
+              },
+              {
+                "input": "@fontsource/noto-serif-sc/latin-900.css",
+                "bundleName": "fonts",
+                "inject": false
+              },
+              {
+                "input": "@fontsource/ma-shan-zheng/400.css",
+                "bundleName": "fonts",
+                "inject": false
+              },
               "src/styles.css"
             ]
           },
