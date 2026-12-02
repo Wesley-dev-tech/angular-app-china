@@ -41,6 +41,16 @@
               <dt>Jaren van dit dier</dt>
               <dd>{{ y.animal.years.join(' · ') }}</dd>
             </div>
+            @if (y.next; as next) {
+              <div class="year-fact year-fact-wide">
+                <dt>Volgend jaar</dt>
+                <dd>
+                  {{ next.name }}
+                  <span class="brush" lang="zh-Hans">{{ next.hanzi }}</span>
+                  in {{ y.year + 1 }}, element {{ next.element.name }}, {{ next.force.name }}
+                </dd>
+              </div>
+            }
           </dl>
           <ul class="year-traits" aria-label="Eigenschappen">
             @for (trait of y.animal.traits; track trait) {
@@ -80,7 +90,7 @@
     <p class="card-label">Begin hier</p>
     <div class="form-head">
       <h2 id="form-title">Jouw gegevens</h2>
-      <p class="form-help">Drie velden, en je geluksbericht staat klaar.</p>
+      <p class="form-help">Drie velden en je bent klaar.</p>
     </div>
 
     @let name = fields.name();
@@ -150,16 +160,36 @@
       </p>
     </div>
 
+    <!-- Your animal, live from the birth date: useful before GO, and it fills the card. -->
+    <div class="me" aria-live="polite">
+      @if (myAnimal(); as m) {
+        <span class="me-seal" aria-hidden="true">
+          <app-animal-picture [animal]="m.animal" [size]="52" />
+        </span>
+        <p class="me-body">
+          <span class="me-label">Jouw dier</span>
+          <span class="me-name">
+            {{ m.animal.name }}
+            <span class="brush me-hanzi" lang="zh-Hans">{{ m.animal.hanzi }}</span>
+          </span>
+          <span class="me-facts">
+            {{ m.animal.element.name }} · {{ m.animal.force.name }} · {{ m.year }}
+          </span>
+        </p>
+      } @else {
+        <span class="me-seal me-seal-empty" aria-hidden="true"><fa-icon [icon]="faDragon" /></span>
+        <p class="me-body">
+          <span class="me-label">Jouw dier</span>
+          <span class="me-facts">Kies je geboortedatum en je ziet hier meteen je Chinese dier.</span>
+        </p>
+      }
+    </div>
+
     <div class="card-actions form-actions">
       <button type="submit" class="btn btn-primary btn-block go" [disabled]="fields().submitting()">
         Toon mijn geluksbericht
         <fa-icon class="go-icon" [icon]="faArrowRight" />
       </button>
-
-      <p class="privacy">
-        <fa-icon class="privacy-icon" [icon]="faLock" />
-        Je gegevens blijven in deze browser en in de link die je zelf deelt.
-      </p>
     </div>
   </form>
 
@@ -175,4 +205,34 @@
       </li>
     }
   </ul>
+
+  <!-- The twelve animals: a quick way into the zodiac, and it fills the page to the footer. -->
+  @if (cycle().length) {
+    <section class="card cycle" aria-labelledby="cycle-title">
+      <h2 id="cycle-title" class="card-label">De twaalf dieren</h2>
+      <ul class="cycle-list">
+        @for (c of cycle(); track c.animal.key) {
+          @let a = c.animal;
+          @let now = c.year === yearAnimal()?.year;
+          <li>
+            <a
+              class="cycle-item"
+              [class.is-now]="now"
+              routerLink="/dierenriem"
+              [queryParams]="{ dier: a.key }"
+            >
+              <span aria-hidden="true"><app-animal-picture [animal]="a" [size]="48" /></span>
+              <span class="cycle-name">{{ a.name }}</span>
+              <span class="cycle-year">
+                {{ c.year }}
+                @if (now) {
+                  <span class="sr-only">, dier van dit jaar</span>
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
 </div>

@@ -8,7 +8,6 @@ import {
   faCloudSun,
   faDragon,
   faLocationDot,
-  faLock,
   faUser,
   faYinYang,
 } from '@fortawesome/free-solid-svg-icons';
@@ -27,6 +26,7 @@ import {
   profileParams,
 } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
+import { chineseYearOf } from '../fortune/animal-card';
 import { DatePicker } from '../ui/date-picker/date-picker';
 import { chineseYear } from '../zodiac/zodiac';
 
@@ -53,7 +53,6 @@ export class StartPage {
   protected readonly faCakeCandles = faCakeCandles;
   protected readonly faLocationDot = faLocationDot;
   protected readonly faArrowRight = faArrowRight;
-  protected readonly faLock = faLock;
   protected readonly faDragon = faDragon;
 
   protected readonly brand = BRAND;
@@ -91,6 +90,31 @@ export class StartPage {
     const list = this.animals.value();
     const year = chineseYear(list);
     const animal = list.find((a) => a.years[0] === year);
+    // Next year's animal last came round twelve years before next year.
+    const next = list.find((a) => a.years[0] === year - 11);
+    return animal ? { year, animal, next } : undefined;
+  });
+
+  /**
+   * The current twelve-year cycle, from the Rat to the Pig, each animal with its year in this
+   * cycle, so the years run in order (e.g. 2020 to 2031) and the current year sits among them.
+   */
+  protected readonly cycle = computed(() => {
+    if (!this.animals.hasValue()) return [];
+    const list = [...this.animals.value()].sort((a, b) => a.order - b.order);
+    const start = list[0]?.years[0];
+    if (start === undefined) return [];
+    return list.map((animal) => ({ animal, year: start + animal.order - 1 }));
+  });
+
+  /** Your animal, as soon as the birth date is valid: shown in the form before GO. */
+  protected readonly myAnimal = computed(() => {
+    const date = this.model().birthDate;
+    if (!this.animals.hasValue() || birthDateProblem(date, this.today)) return undefined;
+    const year = chineseYearOf(date);
+    const animal = this.animals
+      .value()
+      .find((a) => a.years[0] !== undefined && (((a.years[0] - year) % 12) + 12) % 12 === 0);
     return animal ? { year, animal } : undefined;
   });
 

@@ -220,7 +220,7 @@
   margin-top: 6px;
 }
 
-/* Button and privacy note pinned to the bottom, level with the bottom of the hero. */
+/* The button pinned to the bottom, level with the bottom of the hero. */
 .form-actions {
   flex-direction: column;
   align-items: stretch;
@@ -235,22 +235,6 @@
 
 .go:hover:not(:disabled) .go-icon {
   transform: translateX(3px);
-}
-
-.privacy {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 8px;
-  color: var(--text-2);
-  font-size: 0.8125rem;
-  text-align: center;
-}
-
-.privacy-icon {
-  flex: none;
-  margin-top: 1px;
-  color: var(--secondary-ink);
 }
 
 /* ── feature tiles: three equal cards ── */
@@ -289,6 +273,153 @@
 .feature-text {
   color: var(--text-2);
   font-size: 0.9375rem;
+}
+
+/* ── "Jouw dier" in the form: one tight row, the same height with or without an animal ── */
+.me {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  margin-top: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.me-seal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+}
+
+.me-seal-empty {
+  border: 1.5px dashed var(--field-border);
+  border-radius: 13px;
+  color: var(--primary-ink);
+  font-size: 1.25rem;
+}
+
+.me-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.me-label {
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.me-name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.me-hanzi {
+  margin-left: 4px;
+  color: var(--primary-ink);
+}
+
+.me-facts {
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+/* ── the twelve animals: one row on desktop, it grows to the footer on tall screens ── */
+.cycle {
+  gap: 16px;
+}
+
+.cycle .card-label {
+  margin: 0;
+}
+
+.cycle-list {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cycle-list li {
+  display: flex;
+  min-width: 0;
+}
+
+.cycle-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    border-color 0.18s var(--ease),
+    background-color 0.18s var(--ease);
+}
+
+.cycle-item:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.cycle-item.is-now {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.cycle-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cycle-year {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* On the tinted tile, the year in full text colour keeps 4.5:1. */
+.cycle-item:hover .cycle-year,
+.is-now .cycle-year {
+  color: var(--text);
+  font-weight: 700;
+}
+
+@media (min-width: 480px) {
+  .cycle-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .cycle-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 /* ── phones: a compact panel, the picture above the facts on the narrowest screens ── */
@@ -336,6 +467,21 @@
   .features {
     grid-column: 1 / -1;
   }
+
+  /* The page fills the screen between header and footer: the last row (the twelve animals)
+     takes the spare height, so there is never an empty band above the footer. */
+  .start {
+    min-height: calc(100dvh - var(--header-h, 68px) - 69px);
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .cycle {
+    grid-column: 1 / -1;
+  }
+
+  .cycle-list {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
 }
 
 /* Small desktops: the 4-column form card is narrow, keep "Toon mijn geluksbericht" on one line. */
@@ -348,7 +494,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .go-icon {
+  .go-icon,
+  .cycle-item {
     transition: none;
   }
 }
