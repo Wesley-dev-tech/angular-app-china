@@ -331,7 +331,7 @@ a static site, the API as one Vercel Function under `/api`.
 1. Import the repository in Vercel (_Add New_, then _Project_), or run `vercel` in this folder. Leave
    the framework preset on **Other**; `vercel.json` does the rest.
 2. The owner sets the environment variable **`VISUAL_CROSSING_API_KEY`** in the Vercel dashboard
-   (_Project Settings_, then _Environment Variables_), for Production and Preview, with their own
+   (_Project Settings_, then _Environment Variables_), for Production, with their own
    key from Visual Crossing. The key never goes into the repository or into `vercel.json`.
    Without it, everything but the weather works.
 3. Redeploy (_Deployments_, then _Redeploy_ on the latest deploy, or `vercel --prod`): a new or

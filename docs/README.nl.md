@@ -274,7 +274,7 @@ De app (Angular) en de API (Express) draaien samen op één Vercel-project: de A
 **Eenmalig instellen**
 
 1. Importeer de repository in Vercel (_Add New_ en dan _Project_). Laat _Framework Preset_ op **Other** staan; `vercel.json` regelt de rest.
-2. De eigenaar zet zelf in het Vercel-dashboard, bij _Project Settings_ onder _Environment Variables_, de variabele **`VISUAL_CROSSING_API_KEY`** (de eigen sleutel van Visual Crossing), voor Production én Preview. De sleutel komt nooit in de repository of in `vercel.json`. Zonder sleutel werkt alles behalve het weer.
+2. De eigenaar zet zelf in het Vercel-dashboard, bij _Project Settings_ onder _Environment Variables_, de variabele **`VISUAL_CROSSING_API_KEY`** (de eigen sleutel van Visual Crossing), voor Production. De sleutel komt nooit in de repository of in `vercel.json`. Zonder sleutel werkt alles behalve het weer.
 3. Deploy daarna opnieuw (_Deployments_, dan _Redeploy_ bij de laatste deploy, of `vercel --prod`): een nieuwe of gewijzigde omgevingsvariabele geldt pas voor deploys die erna gemaakt worden. Elke push naar `main` geeft daarna een nieuwe productie-deploy, elke andere branch een preview.
 
 **Wat de build doet** (`npm run build:vercel`, zie `scripts/vercel-build.mjs`)
