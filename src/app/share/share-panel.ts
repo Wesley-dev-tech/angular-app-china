@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faFacebookF, faWhatsapp, faXTwitter } from '@fortawesome/free-brands-svg-icons';
+import { faFacebookF, faTwitter, faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import { faLink, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { BRAND } from '../brand/brand';
 import { Profile } from '../profile/profile';
@@ -21,7 +21,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
 
 /**
  * Share the result: the details are in the link (query params), so whoever opens it sees the
- * same screen. The phone's own share sheet when there is one, else copy, WhatsApp, Facebook, X.
+ * same screen. The phone's own share sheet when there is one, else copy, WhatsApp, Facebook, Twitter.
  */
 @Component({
   selector: 'app-share-panel',
@@ -36,11 +36,14 @@ type CopyState = 'idle' | 'copied' | 'failed';
         </p>
       </div>
 
-      <div class="card-actions">
-        <div class="main">
+      <div class="tools">
+        <!-- One row of equal buttons with icon and text. Where the card is too narrow for
+             "Link kopiëren", all buttons show only their icon; the text stays in their name. -->
+        <div class="actions" [class.four]="!canShare">
           @if (canShare) {
-            <button type="button" class="btn btn-primary" (click)="share()">
-              <fa-icon [icon]="faShareNodes" /> Delen
+            <button type="button" class="btn btn-primary" title="Delen" (click)="share()">
+              <fa-icon [icon]="faShareNodes" />
+              <span class="label">Delen</span>
             </button>
           }
           <!-- Without the share sheet, copying the link is the main action. -->
@@ -49,61 +52,58 @@ type CopyState = 'idle' | 'copied' | 'failed';
             class="btn"
             [class.btn-primary]="!canShare"
             [class.btn-secondary]="canShare"
+            title="Link kopiëren"
             (click)="copy()"
           >
-            <fa-icon [icon]="faLink" /> Link kopiëren
+            <fa-icon [icon]="faLink" />
+            <span class="label">Link kopiëren</span>
           </button>
+          @for (net of networks(); track net.name) {
+            <!-- The name holds the visible text word for word (WCAG 2.5.3, label in name). -->
+            <a
+              class="btn btn-secondary net"
+              [href]="net.href"
+              [title]="'Delen via ' + net.name"
+              [attr.aria-label]="'Delen via ' + net.name + ' (opent in een nieuw venster)'"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <fa-icon [icon]="net.icon" />
+              <span class="label">{{ net.name }}</span>
+            </a>
+          }
         </div>
 
-        <!-- Only the brand icon is visible; the name is hidden text (and a tooltip). -->
-        <ul class="networks" aria-label="Sociale netwerken">
-          @for (net of networks(); track net.name) {
-            <li>
-              <a
-                class="btn btn-secondary icon-btn"
-                [href]="net.href"
-                [title]="'Delen via ' + net.name"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <fa-icon [icon]="net.icon" />
-                <span class="sr-only">Delen via {{ net.name }} (opent in een nieuw venster)</span>
-              </a>
-            </li>
+        <p class="status" role="status" [class.failed]="copyState() === 'failed'">
+          @switch (copyState()) {
+            @case ('copied') {
+              Gekopieerd! Plak de link waar je wil.
+            }
+            @case ('failed') {
+              Kopiëren lukte niet. Selecteer de link hieronder.
+            }
           }
-        </ul>
-      </div>
-
-      <p class="status" role="status" [class.failed]="copyState() === 'failed'">
-        @switch (copyState()) {
-          @case ('copied') {
-            Gekopieerd! Plak de link waar je wil.
-          }
-          @case ('failed') {
-            Kopiëren lukte niet. Selecteer de link hieronder.
-          }
+        </p>
+        @if (copyState() === 'failed') {
+          <input
+            class="input manual"
+            type="text"
+            readonly
+            [value]="url()"
+            aria-label="Link om te delen"
+          />
         }
-      </p>
-      @if (copyState() === 'failed') {
-        <input
-          class="input manual"
-          type="text"
-          readonly
-          [value]="url()"
-          aria-label="Link om te delen"
-        />
-      }
+      </div>
     </section>
   `,
   styles: `
-    /* The card is as wide as its grid cell: narrow (a third) on desktop, the full row on
-       tablets and phones. A container query picks the layout from the card's own width. */
+    /* The card takes the full row; container queries pick the buttons from its own width. */
     :host {
       display: grid;
       min-width: 0;
       container-type: inline-size;
     }
-    /* Narrow: a flex column (from .card): the text, then the buttons, pinned to the bottom. */
+    /* A flex column (from .card): the text on top, the row of buttons pinned to the bottom. */
     .share {
       gap: 20px;
       height: 100%;
@@ -121,70 +121,78 @@ type CopyState = 'idle' | 'copied' | 'failed';
       font-size: 0.9375rem;
       max-width: 60ch;
     }
-    /* The buttons, all 48px high and 12px apart. Phones: "Delen" and "Link kopiëren" each over
-       the full width, the three square icon buttons in a row below them, aligned left. */
-    .card-actions {
-      display: grid;
-      gap: 12px;
-      padding-top: 0;
-      min-width: 0;
-    }
-    .main {
+    /* The buttons, then the copy message and the manual field, 12px apart. */
+    .tools {
       display: grid;
       gap: 12px;
       min-width: 0;
+      margin-top: auto;
     }
-    .networks {
-      display: flex;
-      gap: 12px;
-      margin: 0;
+    /* Always one row of equally wide columns (five, or four without the share sheet), 48px
+       high. 8px apart on the narrowest cards, 12px from 22rem. */
+    .actions {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 8px;
+      min-width: 0;
+    }
+    .actions .btn {
+      position: relative;
+      min-width: 0;
       padding: 0;
-      list-style: none;
     }
-    .networks li {
-      display: flex;
-    }
-    /* A square icon button: 48 by 48, the brand icon of 20px in the middle. */
-    .icon-btn {
-      width: 48px;
-      min-width: 48px;
-      padding: 0;
-    }
-    .icon-btn fa-icon {
+    .actions fa-icon {
       font-size: 1.25rem;
     }
-    /* Room for the two text buttons side by side (each at least as wide as "Link kopiëren"). */
-    @container (min-width: 26rem) {
-      .main {
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(0, 1fr);
+    /* Icon only: the text is hidden visually, but stays in the button's name. */
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @container (min-width: 22rem) {
+      .actions {
+        gap: 12px;
       }
     }
-    /* Room for everything on one row: the two text buttons, equally wide, then the three
-       icon buttons. */
-    @container (min-width: 38rem) {
-      .card-actions {
-        grid-template-columns: minmax(0, 1fr) auto;
+    /* Icon (16px) and text in every button once a column fits the longest text, "Link
+       kopiëren", on one line (154px with 12px padding; "WhatsApp" needs about 130px):
+       from 55.5rem with five columns, from 45rem with four. */
+    @container (min-width: 55.5rem) {
+      .actions .label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        clip-path: none;
+      }
+      .actions .btn {
+        padding: 0 12px;
+      }
+      .actions fa-icon {
+        font-size: 1rem;
       }
     }
-    /* Wide: the text on the left, the buttons on the right, centred on one line. The text
-       buttons are 11rem each. */
-    @container (min-width: 58rem) {
-      .share {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 16px 40px;
+    @container (min-width: 45rem) {
+      .four .label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        clip-path: none;
       }
-      .main {
-        grid-auto-columns: 11rem;
+      .four .btn {
+        padding: 0 12px;
       }
-      .card-actions {
-        margin-top: 0;
-      }
-      .status,
-      .manual {
-        grid-column: 1 / -1;
+      .four fa-icon {
+        font-size: 1rem;
       }
     }
     .status {
@@ -239,7 +247,7 @@ export class SharePanel {
     return [
       { name: 'WhatsApp', icon: faWhatsapp, href: links.whatsapp },
       { name: 'Facebook', icon: faFacebookF, href: links.facebook },
-      { name: 'X', icon: faXTwitter, href: links.x },
+      { name: 'Twitter', icon: faTwitter, href: links.x },
     ];
   });
 

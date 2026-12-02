@@ -15,50 +15,62 @@ function render(): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
-/** The text a sighted user sees: everything except the visually hidden parts. */
-function visibleText(el: Element): string {
-  const copy = el.cloneNode(true) as Element;
-  copy.querySelectorAll('.sr-only').forEach((hidden) => hidden.remove());
-  return copy.textContent?.trim() ?? '';
-}
-
 describe('SharePanel', () => {
-  it('shows the networks as icon buttons with a name for screen readers', () => {
-    const links = [...render().querySelectorAll<HTMLAnchorElement>('.networks a')];
+  it('puts all buttons in one row, the networks last', () => {
+    const row = render().querySelector('.actions')!;
+    const buttons = [...row.children];
 
-    expect(links.map((a) => a.title)).toEqual([
+    expect(buttons.every((b) => b.classList.contains('btn'))).toBe(true);
+    expect(buttons.slice(-3).map((b) => b.getAttribute('title'))).toEqual([
       'Delen via WhatsApp',
       'Delen via Facebook',
-      'Delen via X',
+      'Delen via Twitter',
     ]);
+    expect(buttons.filter((b) => b.classList.contains('btn-primary'))).toHaveLength(1);
+  });
+
+  it('gives every button an icon and a text label', () => {
+    const labels = [...render().querySelectorAll('.actions .btn')].map((b) => {
+      expect(b.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      return b.querySelector('.label')?.textContent?.trim();
+    });
+
+    expect(labels.slice(-4)).toEqual(['Link kopiëren', 'WhatsApp', 'Facebook', 'Twitter']);
+  });
+
+  it('names the networks with their visible text in it (label in name)', () => {
+    const links = [...render().querySelectorAll<HTMLAnchorElement>('.actions a')];
+
+    expect(links).toHaveLength(3);
     for (const a of links) {
-      expect(visibleText(a)).toBe('');
-      expect(a.querySelector('.sr-only')?.textContent).toContain(a.title);
-      expect(a.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      const text = a.querySelector('.label')!.textContent!.trim();
+      expect(a.getAttribute('aria-label')).toBe(
+        `Delen via ${text} (opent in een nieuw venster)`,
+      );
+      expect(a.title).toBe(`Delen via ${text}`);
       expect(a.target).toBe('_blank');
       expect(a.rel).toContain('noopener');
     }
   });
 
+  it('keeps the text of the copy button as its name and tooltip, without dots', () => {
+    const copy = [...render().querySelectorAll<HTMLButtonElement>('.actions button')].at(-1)!;
+
+    expect(copy.querySelector('.label')?.textContent?.trim()).toBe('Link kopiëren');
+    expect(copy.title).toBe('Link kopiëren');
+    expect(copy.textContent).not.toContain('...');
+  });
+
   it('links each network to its own share address with this result', () => {
-    const hrefs = [...render().querySelectorAll<HTMLAnchorElement>('.networks a')].map(
+    const hrefs = [...render().querySelectorAll<HTMLAnchorElement>('.actions a')].map(
       (a) => a.href,
     );
 
     expect(hrefs[0]).toMatch(/^https:\/\/wa\.me\//);
     expect(hrefs[1]).toMatch(/^https:\/\/www\.facebook\.com\//);
-    expect(hrefs[2]).toMatch(/^https:\/\/(x|twitter)\.com\//);
+    expect(hrefs[2]).toMatch(/^https:\/\/x\.com\//);
     for (const href of hrefs) {
       expect(decodeURIComponent(href)).toContain('/horoscoop?name=Wesley');
-    }
-  });
-
-  it('labels the text buttons without dots', () => {
-    const labels = [...render().querySelectorAll('.main button')].map((b) => visibleText(b));
-
-    expect(labels).toContain('Link kopiëren');
-    for (const label of labels) {
-      expect(label).not.toContain('...');
     }
   });
 });
