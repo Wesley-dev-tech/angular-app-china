@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   Injector,
@@ -10,11 +11,13 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { ChinaApi } from '../../api/china-api';
 import type { Place } from '../../api/china.models';
+import { cityName } from '../../profile/profile';
 
 /** How long the field must be quiet before suggestions are asked (ms). */
 export const PLACES_DELAY = 250;
@@ -41,8 +44,10 @@ export function uniqueLabels(places: readonly Place[]): Place[] {
  * A city field with suggestions while you type, following the WAI-ARIA 1.2 combobox pattern
  * with a listbox popup. From 2 characters and 250 ms of quiet it asks GET /api/places (a call
  * still running is aborted) and shows at most 5 cities with their country. Arrow keys move,
- * Enter or a click chooses, Escape and Tab close. Choosing puts only the city name in the field;
- * typing any other city stays allowed. When the API fails there are simply no suggestions.
+ * Enter or a click chooses, Escape and Tab close. After a choice the field shows only the city
+ * name, while its value is the label ("Bergen, Nederland"), so the weather is that exact place;
+ * typing again makes the value the typed text. Typing any other city stays allowed. When the
+ * API fails there are simply no suggestions.
  * A Signal Forms control: `<app-city-field id="city" [formField]="fields.city" />`.
  */
 @Component({
@@ -66,6 +71,8 @@ export class CityField implements FormValueControl<string> {
   readonly touched = input(false);
   readonly invalid = input(false);
   readonly disabled = input(false);
+  /** From maxLength() in the field schema: also the maxlength of the input. */
+  readonly maxLength = input<number | undefined>(undefined);
   /** Emitted when the user leaves the field: Signal Forms marks it as touched. */
   readonly touch = output<void>();
 
@@ -101,8 +108,28 @@ export class CityField implements FormValueControl<string> {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private controller: AbortController | undefined;
 
+  /** What the input shows: the typed text, or the name of the place in the value. */
+  protected readonly text = signal('');
+  /** The last value this field set itself (typed or chosen). */
+  private own = '';
+
   constructor() {
     inject(DestroyRef).onDestroy(() => this.cancel());
+    // A value from outside (the form is cleared, a saved profile, a link): the input shows its
+    // name ("Bergen, Nederland" reads "Bergen"), with no suggestions for it, and a search that is
+    // still waiting or running stops.
+    effect(() => {
+      const value = this.value();
+      untracked(() => {
+        if (value === this.own) return;
+        this.own = value;
+        this.text.set(cityName(value));
+        this.cancel();
+        this.places.set([]);
+        this.status.set('');
+        this.close();
+      });
+    });
   }
 
   /** Signal Forms calls this to focus the field, e.g. the first field with an error on submit. */
@@ -115,7 +142,10 @@ export class CityField implements FormValueControl<string> {
   }
 
   protected onInput(event: Event): void {
+    // Typing replaces a chosen label: the value is the text again.
     const text = (event.target as HTMLInputElement).value;
+    this.own = text;
+    this.text.set(text);
     this.value.set(text);
     this.search(text);
   }
@@ -161,8 +191,11 @@ export class CityField implements FormValueControl<string> {
 
   protected choose(place: Place): void {
     this.cancel();
-    this.value.set(place.name);
+    // The field shows the name, the value is the label: the weather is then that exact place.
+    this.own = place.label;
+    this.text.set(place.name);
     this.field().nativeElement.value = place.name;
+    this.value.set(place.label);
     this.places.set([]);
     this.status.set('');
     this.close();

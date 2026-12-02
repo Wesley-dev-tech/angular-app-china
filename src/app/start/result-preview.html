@@ -30,7 +30,12 @@
       } @else if (weather.error(); as err) {
         <p class="error">{{ errorMessage(err) }}</p>
       } @else {
-        <p class="hint">Vul je stad in en je ziet hier het weer van nu.</p>
+        <!-- Empty: built like a filled tile, so nothing moves when it fills. -->
+        <span class="mark placeholder" aria-hidden="true"><fa-icon [icon]="faCloudSun" /></span>
+        <p class="text">
+          <span class="value">Je stad</span>
+          <span class="sub">Het weer van nu.</span>
+        </p>
       }
     </div>
   </section>
@@ -54,7 +59,11 @@
       } @else if (horoscope.error(); as err) {
         <p class="error">{{ errorMessage(err) }}</p>
       } @else {
-        <p class="hint">Kies je geboortedatum en je ziet hier je Chinese dier.</p>
+        <span class="mark placeholder" aria-hidden="true"><fa-icon [icon]="faDragon" /></span>
+        <p class="text">
+          <span class="value">Je dier</span>
+          <span class="sub">Uit je geboortedatum.</span>
+        </p>
       }
     </div>
   </section>
@@ -86,8 +95,12 @@
             <span class="sub desc">{{ short[part.key] }}</span>
           </p>
         } @else {
-          <p class="hint">
-            {{ kind === 'element' ? 'Het element' : 'Yin of yang' }} van je geboortejaar.
+          <span class="mark placeholder" aria-hidden="true">
+            <fa-icon [icon]="kind === 'element' ? faLeaf : faYinYang" />
+          </span>
+          <p class="text">
+            <span class="value">{{ kind === 'element' ? 'Je element' : 'Yin of yang' }}</span>
+            <span class="sub">Van je geboortejaar.</span>
           </p>
         }
       </div>

@@ -83,7 +83,7 @@ describe('StartPage, weather in the preview', () => {
     expect(api.weather).toHaveBeenCalledWith('Gent', expect.anything());
   });
 
-  it('puts only the city name of a chosen suggestion in the form, and asks its weather at once', async () => {
+  it('shows only the name of a chosen suggestion and asks the weather of that exact place at once', async () => {
     city.focus();
     type('Ak');
     await wait(PLACES_DELAY);
@@ -95,8 +95,7 @@ describe('StartPage, weather in the preview', () => {
     await wait(0);
 
     expect(city.value).toBe('Aken');
-    expect(api.weather).toHaveBeenCalledWith('Aken', expect.anything());
-    expect(api.weather).not.toHaveBeenCalledWith('Aken, Duitsland', expect.anything());
+    expect(api.weather).toHaveBeenCalledWith('Aken, Duitsland', expect.anything());
   });
 
   it('works as a plain field when the suggestions fail', async () => {
@@ -220,5 +219,154 @@ describe('StartPage, the twelve animals', () => {
     await open();
 
     expect(scroll).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * The form and Mijn geluk follow one saved profile (jsdom's own localStorage, cleared around
+ * every test).
+ */
+describe('StartPage, the saved profile, "Wissen", "Opnieuw" and "Naar de start"', () => {
+  const saved = { name: 'Wesley', birthDate: '1987-01-17', city: 'Bergen, Nederland' };
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '', component: StartPage }]),
+        {
+          provide: ChinaApi,
+          useValue: {
+            animals: vi.fn().mockResolvedValue([]),
+            // Answered (with an error) so the page gets stable; the preview is not under test.
+            weather: vi.fn().mockRejectedValue(new Error('offline')),
+            horoscope: vi.fn().mockRejectedValue(new Error('offline')),
+            places: vi.fn().mockResolvedValue([]),
+          },
+        },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    document.body.replaceChildren();
+  });
+
+  async function open(extras: NavigationExtras = {}) {
+    const harness = await RouterTestingHarness.create();
+    document.body.append(harness.fixture.nativeElement);
+    await TestBed.inject(Router).navigate(['/'], extras);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    const root = harness.routeNativeElement!;
+    const q = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
+    return {
+      harness,
+      root,
+      name: q<HTMLInputElement>('#name'),
+      city: q<HTMLInputElement>('#city'),
+      date: q<HTMLInputElement>('#birthDate'),
+      clear: q<HTMLButtonElement>('.clear'),
+      live: q<HTMLElement>('.form-head [aria-live="polite"]'),
+    };
+  }
+
+  function errors(root: HTMLElement): string[] {
+    return [...root.querySelectorAll('.field-error')]
+      .map((p) => p.textContent!.trim())
+      .filter(Boolean);
+  }
+
+  function invalid(root: HTMLElement): number {
+    return root.querySelectorAll('[aria-invalid="true"]').length;
+  }
+
+  it('opens empty on a first visit, without errors, without moving the focus; Wissen is off', async () => {
+    const { root, name, city, clear } = await open();
+
+    expect(name.value).toBe('');
+    expect(city.value).toBe('');
+    expect(errors(root)).toEqual([]);
+    expect(invalid(root)).toBe(0);
+    expect(document.activeElement).not.toBe(name);
+    expect(clear.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('opens filled with the saved profile after a reload, the city by its name', async () => {
+    localStorage.setItem('jiri.profile', JSON.stringify(saved));
+    const { name, city, date, clear } = await open();
+
+    expect(name.value).toBe('Wesley');
+    expect(city.value).toBe('Bergen');
+    expect(date.value).toBe('17-01-1987');
+    expect(document.activeElement).not.toBe(name);
+    expect(clear.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('Wissen: the form and the saved profile empty, no errors, the focus in Naam, announced', async () => {
+    localStorage.setItem('jiri.profile', JSON.stringify(saved));
+    const { harness, root, name, date, clear, live } = await open();
+    expect(date.value).toBe('17-01-1987');
+
+    // Errors first: Naam emptied and left, and a try to send.
+    name.value = '';
+    name.dispatchEvent(new Event('input'));
+    name.dispatchEvent(new FocusEvent('blur'));
+    harness.fixture.detectChanges();
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    expect(errors(root).length).toBeGreaterThan(0);
+
+    clear.focus();
+    clear.click();
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(name.value).toBe('');
+    expect(date.value).toBe('');
+    expect(root.querySelector<HTMLInputElement>('#city')!.value).toBe('');
+    expect(localStorage.getItem('jiri.profile')).toBeNull();
+    expect(errors(root)).toEqual([]);
+    expect(invalid(root)).toBe(0);
+    expect(document.activeElement).toBe(name);
+    expect(live.textContent?.trim()).toBe('Formulier gewist');
+    expect(clear.getAttribute('aria-disabled')).toBe('true');
+
+    // Typing again: the message goes, Wissen is back.
+    name.value = 'A';
+    name.dispatchEvent(new Event('input'));
+    harness.fixture.detectChanges();
+    expect(live.textContent?.trim()).toBe('');
+    expect(clear.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('Wissen on an empty form does nothing', async () => {
+    const { harness, clear, live } = await open();
+    clear.click();
+    harness.fixture.detectChanges();
+
+    expect(live.textContent?.trim()).toBe('');
+  });
+
+  it('Opnieuw: the saved profile removed, an empty form without errors, the focus in Naam', async () => {
+    localStorage.setItem('jiri.profile', JSON.stringify(saved));
+    const { root, name } = await open({ state: { fresh: true } });
+
+    expect(name.value).toBe('');
+    expect(localStorage.getItem('jiri.profile')).toBeNull();
+    expect(errors(root)).toEqual([]);
+    expect(invalid(root)).toBe(0);
+    expect(document.activeElement).toBe(name);
+  });
+
+  it('Naar de start: the focus in Naam, nothing cleared', async () => {
+    localStorage.setItem('jiri.profile', JSON.stringify(saved));
+    const { name } = await open({ state: { toForm: true } });
+
+    expect(document.activeElement).toBe(name);
+    expect(name.value).toBe('Wesley');
   });
 });

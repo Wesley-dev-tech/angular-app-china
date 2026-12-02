@@ -8,14 +8,16 @@
         <div class="head-text">
           <h1>Welkom, {{ p.name }}</h1>
           <p class="lead">
-            {{ age() }} jaar, geboren op {{ bornOn() }}, uit {{ p.city }}
+            {{ age() }} jaar, geboren op {{ bornOn() }}, uit {{ cityName(p.city) }}
             @if (age() === 0) {
               <span class="fresh">Een kersvers leven: alles ligt nog open.</span>
             }
           </p>
         </div>
         <div class="actions">
-          <a routerLink="/" class="btn btn-secondary">
+          <!-- Back to an empty start form ({ fresh: true }, see StartPage): the saved profile is
+               removed there, so this tab is empty too until the form is sent again. -->
+          <a routerLink="/" [state]="{ fresh: true }" class="btn btn-secondary">
             <fa-icon [icon]="faRotateLeft" /> Opnieuw
           </a>
           <!-- After copying, the label reads "Gekopieerd" for 2s: without an icon it fits the
@@ -122,7 +124,8 @@
       } @else {
         <p class="lead">Vul eerst je naam, geboortedatum en stad in.</p>
       }
-      <a routerLink="/" class="btn btn-primary">Naar de start</a>
+      <!-- Straight into the form: the card in view, the focus in Naam (see StartPage). -->
+      <a routerLink="/" [state]="{ toForm: true }" class="btn btn-primary">Naar de start</a>
     </section>
   </div>
 }

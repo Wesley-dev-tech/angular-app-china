@@ -76,15 +76,27 @@
   line-height: 1.2;
 }
 
-.sub,
-.hint {
+.sub {
   color: var(--text-2);
   font-size: 0.875rem;
 }
 
-.hint,
+/* Empty tiles keep one line, so they are as tall as filled ones. */
+.placeholder + .text .sub {
+  white-space: nowrap;
+}
+
 .error {
   margin: 0;
+}
+
+/* The seal of an empty tile: a quiet grey square with a line icon. */
+.placeholder {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 1.375rem;
 }
 
 

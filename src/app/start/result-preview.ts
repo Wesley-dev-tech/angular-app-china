@@ -1,4 +1,6 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCloudSun, faDragon, faLeaf, faYinYang } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import { AnimalPicture } from '../brand/animal-picture';
 import { WeatherIcon } from '../brand/weather-icon';
@@ -25,7 +27,7 @@ const SHORT: Record<ElementKey | ForceKey, string> = {
  */
 @Component({
   selector: 'app-result-preview',
-  imports: [AnimalPicture, WeatherIcon],
+  imports: [AnimalPicture, WeatherIcon, FaIconComponent],
   templateUrl: './result-preview.html',
   styleUrl: './result-preview.css',
 })
@@ -41,6 +43,11 @@ export class ResultPreview {
   protected readonly round = Math.round;
   /** The short line of an element or force. */
   protected readonly short = SHORT;
+  /** Quiet line icons on the empty seals (decorative: aria-hidden). */
+  protected readonly faCloudSun = faCloudSun;
+  protected readonly faDragon = faDragon;
+  protected readonly faLeaf = faLeaf;
+  protected readonly faYinYang = faYinYang;
 
   protected readonly horoscope = resource({
     params: () => this.birthDate() || undefined,

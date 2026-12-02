@@ -60,6 +60,15 @@ export function cityProblem(city: string): string | null {
   return null;
 }
 
+/**
+ * The city as people read it. After a suggestion was chosen, the profile (and the link) keeps
+ * its label, e.g. "Bergen, Nederland", so the weather is that exact place; everywhere the city
+ * is shown it reads "Bergen".
+ */
+export function cityName(city: string): string {
+  return city.split(',')[0]!.trim();
+}
+
 /** The profile from the query params of a link, or null when something is missing or wrong. */
 export function profileFromParams(
   params: { name?: string; birthDate?: string; city?: string },

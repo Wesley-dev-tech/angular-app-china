@@ -11,16 +11,18 @@ import {
   resource,
   signal,
   viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, maxLength, submit, validate } from '@angular/forms/signals';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, Scroll } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faArrowRight,
   faCakeCandles,
   faCloudSun,
   faDragon,
+  faEraser,
   faLocationDot,
   faLock,
   faUser,
@@ -45,9 +47,28 @@ import { CityField } from '../ui/city-field/city-field';
 import { DatePicker } from '../ui/date-picker/date-picker';
 import { chineseYear, CYCLE_ANCHOR, type CycleState, cycleYear } from '../zodiac/zodiac';
 import { ResultPreview } from './result-preview';
+import { StartDraft } from './start-draft';
 
 /** How long the city field must be quiet before the preview asks for its weather (ms). */
 export const CITY_DELAY = 500;
+
+/**
+ * Router state for the start page, from Mijn geluk:
+ * - `toForm` ("Naar de start" on its empty page): the form card in view at once, the focus in
+ *   Naam, ready to type. Nothing is cleared (a broken link may stand next to a saved profile).
+ * - `fresh` ("Opnieuw"): the same, after removing the saved profile, so the form and Mijn geluk
+ *   are both empty.
+ */
+export interface StartState {
+  toForm?: boolean;
+  fresh?: boolean;
+}
+
+function startState(state: unknown): StartState {
+  if (typeof state !== 'object' || state === null) return {};
+  const { toForm, fresh } = state as StartState;
+  return { toForm: toForm === true || fresh === true, fresh: fresh === true };
+}
 
 /** A validator result from a "problem" function: null when the value is fine. */
 const asError = (kind: string, message: string | null) => (message ? { kind, message } : null);
@@ -96,6 +117,7 @@ export class StartPage {
   protected readonly faLocationDot = faLocationDot;
   protected readonly faArrowRight = faArrowRight;
   protected readonly faLock = faLock;
+  protected readonly faEraser = faEraser;
 
   protected readonly brand = BRAND;
 
@@ -148,10 +170,27 @@ export class StartPage {
   protected readonly today = isoDay(new Date());
   protected readonly minDate = MIN_BIRTH_DATE;
 
-  /** "Opnieuw" comes back here: start from the last details, so one change is enough. */
-  private readonly model = signal<Profile>(
-    this.profiles.last() ?? { name: '', birthDate: '', city: '' },
-  );
+  /** "Opnieuw" or "Naar de start" on Mijn geluk (router state, see StartState). */
+  private readonly arrival = startState(this.router.currentNavigation()?.extras.state);
+
+  private readonly draft = inject(StartDraft);
+
+  /**
+   * The form follows the saved profile (StartDraft): filled with it after a reload or on the
+   * next visit, empty when there is none. "Opnieuw" removes it first.
+   */
+  private readonly model = this.startDraft(this.arrival.fresh === true);
+
+  private readonly formCard = viewChild<ElementRef<HTMLElement>>('formCard');
+
+  /** Nothing to clear (an empty form and no saved profile): "Wissen" is then unavailable. */
+  protected readonly isEmpty = computed(() => {
+    const { name, birthDate, city } = this.model();
+    return !name && !birthDate && !city && !this.profiles.last();
+  });
+
+  /** Read out politely after "Wissen". */
+  protected readonly clearedMessage = signal('');
 
   /** The birth date for the preview, as soon as it is valid. */
   protected readonly previewBirthDate = computed(() => {
@@ -194,6 +233,75 @@ export class StartPage {
       const timer = setTimeout(() => this.previewCity.set(city), CITY_DELAY);
       onCleanup(() => clearTimeout(timer));
     });
+
+    // "Opnieuw" or "Naar de start": the form card in view at once and the focus in Naam.
+    if (this.arrival.toForm) {
+      afterNextRender(() => this.showForm(), { injector: this.injector });
+      // After the navigation the router scrolls to the top (withInMemoryScrolling) on its Scroll
+      // event, after this listener: place the card again right after that.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const sub = this.router.events.subscribe((event) => {
+        if (!(event instanceof Scroll)) return;
+        sub.unsubscribe();
+        timer = setTimeout(() => this.placeForm());
+      });
+      this.destroyRef.onDestroy(() => {
+        sub.unsubscribe();
+        clearTimeout(timer);
+      });
+    }
+
+    // The "Formulier gewist" message goes as soon as something is filled in again.
+    effect(() => {
+      if (!this.isEmpty()) this.clearedMessage.set('');
+    });
+  }
+
+  private startDraft(fresh: boolean): WritableSignal<Profile> {
+    if (fresh) this.draft.clear();
+    return this.draft.profile;
+  }
+
+  private showForm(): void {
+    this.placeForm();
+    this.fields.name().focusBoundControl({ preventScroll: true });
+    // Once is enough: Back to this entry later, or a reload, does not empty the form or move
+    // the focus again.
+    const state = this.location.getState();
+    if (startState(state).toForm) {
+      const once = { ...(state as object), fresh: false, toForm: false };
+      this.location.replaceState(this.location.path(true), '', once);
+    }
+  }
+
+  /**
+   * Put the form card at the top of the screen (below the sticky top bar, by the scroll-padding),
+   * at once, but only when it is not fully in view already (as on a wide screen).
+   */
+  private placeForm(): void {
+    const card = this.formCard()?.nativeElement;
+    const view = card?.ownerDocument.defaultView;
+    if (!card || !view) return;
+    const root = view.getComputedStyle(card.ownerDocument.documentElement);
+    const top = parseFloat(root.scrollPaddingTop) || 0;
+    const bottom = view.innerHeight - (parseFloat(root.scrollPaddingBottom) || 0);
+    const box = card.getBoundingClientRect();
+    if (box.top >= top && box.bottom <= bottom) return;
+    card.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+  }
+
+  /**
+   * "Wissen": the saved profile is removed (so Mijn geluk is empty too), every field empty, no
+   * error messages, the focus back in Naam.
+   */
+  protected clear(): void {
+    if (this.isEmpty()) return;
+    this.draft.clear();
+    // Untouched again, so an empty form shows no errors.
+    this.fields().reset();
+    this.previewCity.set(undefined);
+    this.clearedMessage.set('Formulier gewist');
+    this.fields.name().focusBoundControl();
   }
 
   /**

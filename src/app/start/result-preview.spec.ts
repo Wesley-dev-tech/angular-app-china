@@ -74,11 +74,23 @@ describe('ResultPreview', () => {
     };
   });
 
-  it('explains every tile and calls nothing while the form is empty', async () => {
+  it('shows 4 empty tiles built like filled ones, one short line each, and calls nothing', async () => {
     const root = await render();
 
-    expect(text(root)).toContain('Vul je stad in en je ziet hier het weer van nu.');
-    expect(text(root)).toContain('Kies je geboortedatum en je ziet hier je Chinese dier.');
+    const tiles = [...root.querySelectorAll('.tile')];
+    expect(tiles).toHaveLength(4);
+    const parts = tiles.map((tile) => [
+      tile.querySelector('.tile-label')!.textContent!.trim(),
+      tile.querySelector('.value')!.textContent!.trim(),
+      [...tile.querySelectorAll('.sub')].map((s) => s.textContent!.trim()),
+      tile.querySelectorAll('.mark.placeholder fa-icon').length,
+    ]);
+    expect(parts).toEqual([
+      ['Het weer nu', 'Je stad', ['Het weer van nu.'], 1],
+      ['Jouw dier', 'Je dier', ['Uit je geboortedatum.'], 1],
+      ['Element', 'Je element', ['Van je geboortejaar.'], 1],
+      ['Kracht', 'Yin of yang', ['Van je geboortejaar.'], 1],
+    ]);
     expect(api.horoscope).not.toHaveBeenCalled();
     expect(api.weather).not.toHaveBeenCalled();
   });

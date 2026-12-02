@@ -14,11 +14,28 @@
     <app-result-preview [birthDate]="previewBirthDate()" [city]="previewCity()" />
   </section>
 
-  <form class="card form" novalidate (submit)="go($event)" aria-labelledby="form-title">
-    <p class="card-label">Begin hier</p>
+  <form
+    #formCard
+    class="card form"
+    novalidate
+    (submit)="go($event)"
+    aria-labelledby="form-title"
+  >
+    <!-- "Wissen" on the row of the label, on the right; title and help line below them. -->
     <div class="form-head">
+      <p class="card-label">Begin hier</p>
+      <button
+        type="button"
+        class="clear"
+        [attr.aria-disabled]="isEmpty() ? 'true' : null"
+        (click)="clear()"
+      >
+        <fa-icon [icon]="faEraser" />
+        Wissen
+      </button>
       <h2 id="form-title">Jouw gegevens</h2>
       <p class="form-help">Drie velden en je bent klaar.</p>
+      <p class="sr-only" aria-live="polite">{{ clearedMessage() }}</p>
     </div>
 
     @let name = fields.name();
@@ -32,7 +49,7 @@
         class="input"
         type="text"
         autocomplete="given-name"
-        placeholder="bv. Wesley"
+        placeholder="Je voornaam"
         [formField]="fields.name"
         [attr.aria-invalid]="name.touched() && name.invalid()"
         aria-describedby="name-error"
@@ -71,10 +88,11 @@
         <fa-icon class="label-icon" [icon]="faLocationDot" />
         Stad
       </label>
-      <!-- Suggestions while you type; a choice puts only the city name in the field. -->
+      <!-- Suggestions while you type. A choice shows only the city name; the form keeps its
+           label ("Bergen, Nederland") so the weather is that exact place. -->
       <app-city-field
         id="city"
-        placeholder="bv. Balen"
+        placeholder="Je woonplaats"
         describedBy="city-error"
         [formField]="fields.city"
         (commit)="commitCity()"

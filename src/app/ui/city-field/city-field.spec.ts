@@ -158,7 +158,7 @@ describe('CityField', () => {
     expect(bergenNo.querySelector('.option-country')!.textContent!.trim()).toBe('Noorwegen');
   });
 
-  it('moves with the arrows and chooses with Enter: only the city name goes in the form', async () => {
+  it('moves with the arrows and chooses with Enter: the field shows the name, the form gets the label', async () => {
     await openWith();
     const el = input();
 
@@ -184,7 +184,7 @@ describe('CityField', () => {
     fixture.detectChanges();
     expect(enter.defaultPrevented).toBe(true);
     expect(el.value).toBe('Bergen');
-    expect(fixture.componentInstance.model().city).toBe('Bergen');
+    expect(fixture.componentInstance.model().city).toBe('Bergen, Noorwegen');
     expect(fixture.componentInstance.commits()).toBe(1);
     expect(el.getAttribute('aria-expanded')).toBe('false');
     expect(el.hasAttribute('aria-activedescendant')).toBe(false);
@@ -199,8 +199,19 @@ describe('CityField', () => {
     options()[0].click();
     fixture.detectChanges();
     expect(input().value).toBe('Aken');
-    expect(fixture.componentInstance.model().city).toBe('Aken');
+    expect(fixture.componentInstance.model().city).toBe('Aken, Duitsland');
     expect(list().hidden).toBe(true);
+  });
+
+  it('drops the chosen label as soon as you type again', async () => {
+    await openWith('Ak');
+    options()[0].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.model().city).toBe('Aken, Duitsland');
+
+    type('Akens');
+    expect(input().value).toBe('Akens');
+    expect(fixture.componentInstance.model().city).toBe('Akens');
   });
 
   it('closes on Escape, and a second Escape keeps the text', async () => {
@@ -261,10 +272,29 @@ describe('CityField', () => {
     expect(root.querySelector('#city-error')!.textContent!.trim()).toBe('Vul je stad in.');
   });
 
-  it('shows a value set from outside, e.g. a saved profile', () => {
+  it('shows a value set from outside, e.g. a saved profile, with only the name of a label', () => {
     fixture.componentInstance.model.set({ city: 'Gent' });
     fixture.detectChanges();
     expect(input().value).toBe('Gent');
+
+    fixture.componentInstance.model.set({ city: 'Bergen, Nederland' });
+    fixture.detectChanges();
+    expect(input().value).toBe('Bergen');
+    expect(fixture.componentInstance.model().city).toBe('Bergen, Nederland');
+  });
+
+  it('closes the list and stops a waiting search when the form is cleared', async () => {
+    await openWith('Ber');
+    expect(list().hidden).toBe(false);
+    type('Berg');
+    fixture.componentInstance.model.set({ city: '' });
+    fixture.detectChanges();
+    await wait(PLACES_DELAY * 2);
+
+    expect(list().hidden).toBe(true);
+    expect(input().value).toBe('');
+    expect(places).toHaveBeenCalledTimes(1);
+    expect(status()).toBe('');
   });
 
   it('passes axe with the list open', async () => {

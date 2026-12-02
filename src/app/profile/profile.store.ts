@@ -6,8 +6,10 @@ const STORAGE_KEY = 'jiri.profile';
 const LEGACY_KEY = 'fuxin.profile';
 
 /**
- * The last profile that was looked up. It fills the start form again ("Opnieuw") and
- * lets the "Mijn geluk" tab go back to the last result. Kept in localStorage, on this device only.
+ * The profile that was sent last (or opened from a link). The start form and the "Mijn geluk" tab
+ * follow it: filled with it, or both empty when there is none. Kept in localStorage, on this
+ * device only, so it is still there after a reload or on the next visit; "Wissen" on the start
+ * and "Opnieuw" on Mijn geluk remove it.
  */
 @Service()
 export class ProfileStore {
@@ -20,6 +22,17 @@ export class ProfileStore {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
     } catch {
       // Private mode or storage full: remembering is a nicety, not a must.
+    }
+  }
+
+  /** Forget the profile, here and in localStorage (the old key too). */
+  clear(): void {
+    this._last.set(null);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_KEY);
+    } catch {
+      // Storage not available: there is nothing stored then either.
     }
   }
 }

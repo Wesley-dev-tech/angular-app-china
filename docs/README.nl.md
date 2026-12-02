@@ -42,8 +42,9 @@ zijn vier pagina's:
 
 Het resultaat staat volledig in de URL (`/horoscoop?name=...&birthDate=JJJJ-MM-DD&city=...`), dus je
 kunt een link gewoon delen. In `localStorage` (alleen op dit toestel) bewaart de app je laatste
-profiel onder `jiri.profile`, zodat de tab "Mijn lot" terug naar je laatste resultaat gaat (de
-oude sleutel `fuxin.profile` wordt nog gelezen).
+profiel onder `jiri.profile`, zodat het startformulier en de tab "Mijn geluk" ook na herladen je
+laatste gegevens en resultaat tonen (de oude sleutel `fuxin.profile` wordt nog gelezen). "Wissen"
+op de start en "Opnieuw" op Mijn geluk verwijderen dat profiel, zodat beide weer leeg zijn.
 
 ## Techniek
 

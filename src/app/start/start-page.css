@@ -43,18 +43,91 @@
   gap: var(--stack);
 }
 
+/* The head of the form card: the label with "Wissen" on the same row (on the right, centred on
+   the label), then the title and the help line over the full width. */
+.form-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--stack-sm);
+  row-gap: 4px;
+  align-items: center;
+}
+
 .form .card-label {
   margin: 0;
 }
 
-.form-head {
-  display: grid;
-  gap: 4px;
+.form-head h2 {
+  grid-column: 1 / -1;
+  margin-top: 8px;
 }
 
 .form-help {
+  grid-column: 1 / -1;
   color: var(--text-2);
   font-size: 0.9375rem;
+}
+
+/* "Wissen": a small text button in the style of the label. No border or fill at rest, a pale
+   tint on hover and focus. */
+.clear {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease);
+}
+
+.clear fa-icon {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+.clear:hover:not([aria-disabled='true']),
+.clear:focus-visible {
+  background: var(--primary-soft);
+}
+
+.clear:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Nothing to clear: grey, no hover. */
+.clear[aria-disabled='true'] {
+  color: var(--text-2);
+  cursor: default;
+}
+
+/* Touch screens: a hit area of at least 44 by 44px, without a bigger button. */
+@media (pointer: coarse) {
+  .clear::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clear {
+    transition: none;
+  }
 }
 
 .field {

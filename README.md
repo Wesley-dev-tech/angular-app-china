@@ -122,7 +122,9 @@ Why an API in between instead of calling Visual Crossing from the browser?
   `Intl` (ICU), so someone born before Chinese New Year gets the right animal.
 
 The browser keeps one thing in `localStorage`, on this device only: your last details
-(`jiri.profile`; the old key `fuxin.profile` is still read).
+(`jiri.profile`; the old key `fuxin.profile` is still read). The start form and the "Mijn geluk"
+tab always follow them, after a reload too. "Wissen" on the start and "Opnieuw" on Mijn geluk
+remove them, so both are empty again.
 
 ## Project structure
 

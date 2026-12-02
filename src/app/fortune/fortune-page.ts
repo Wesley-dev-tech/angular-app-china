@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faRotateLeft, faRotateRight, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
-import { ageOn, isoDay, profileFromParams } from '../profile/profile';
+import { ageOn, cityName, isoDay, profileFromParams } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
 import { SharePanel } from '../share/share-panel';
 import { ShareService } from '../share/share.service';
@@ -49,6 +49,8 @@ export class FortunePage {
   private readonly sharer = inject(ShareService);
 
   protected readonly faRotateLeft = faRotateLeft;
+  /** "Bergen, Nederland" (the exact place in the link) reads "Bergen". */
+  protected readonly cityName = cityName;
   protected readonly faRotateRight = faRotateRight;
   protected readonly faShareNodes = faShareNodes;
 
