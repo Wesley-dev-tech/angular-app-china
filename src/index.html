@@ -15,16 +15,19 @@
       property="og:description"
       content="Ontdek je Chinese dier, je element en het weer van nu."
     />
-    <!-- Link previews (Facebook, LinkedIn, WhatsApp): absolute https URLs, the image at least 200x200. -->
+    <!-- Link previews (Facebook, LinkedIn, WhatsApp): absolute https URLs; the image is 1200x630
+         (public/brand/jiri-og.svg, rendered by scripts/og-image.mjs), safe for a square crop too. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="JiRi" />
     <meta property="og:url" content="https://angular-app-china.vercel.app/" />
     <meta property="og:locale" content="nl_BE" />
-    <meta property="og:image" content="https://angular-app-china.vercel.app/brand/jiri-icon-512.png" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="Logo van JiRi" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://angular-app-china.vercel.app/brand/jiri-og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="JiRi: jouw weer en Chinese horoscoop" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://angular-app-china.vercel.app/brand/jiri-og.png" />
 
     <!-- Own favicon: the JiRi seal with the lucky coin (public/favicon.svg). -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
