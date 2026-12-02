@@ -41,6 +41,7 @@ import {
   profileParams,
 } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
+import { CityField } from '../ui/city-field/city-field';
 import { DatePicker } from '../ui/date-picker/date-picker';
 import { chineseYear, CYCLE_ANCHOR, type CycleState, cycleYear } from '../zodiac/zodiac';
 import { ResultPreview } from './result-preview';
@@ -61,6 +62,7 @@ const asError = (kind: string, message: string | null) => (message ? { kind, mes
     FormField,
     FaIconComponent,
     DatePicker,
+    CityField,
     FlipSeal,
     FlipTrigger,
     RouterLink,

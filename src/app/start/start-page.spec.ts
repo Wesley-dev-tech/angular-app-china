@@ -3,6 +3,7 @@ import { NavigationExtras, provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ChinaApi } from '../api/china-api';
 import type { Animal, AnimalKey } from '../api/china.models';
+import { PLACES_DELAY } from '../ui/city-field/city-field';
 import { CITY_DELAY, StartPage } from './start-page';
 
 describe('StartPage, weather in the preview', () => {
@@ -10,6 +11,7 @@ describe('StartPage, weather in the preview', () => {
     animals: ReturnType<typeof vi.fn>;
     weather: ReturnType<typeof vi.fn>;
     horoscope: ReturnType<typeof vi.fn>;
+    places: ReturnType<typeof vi.fn>;
   };
   let fixture: ComponentFixture<StartPage>;
   let city: HTMLInputElement;
@@ -19,6 +21,16 @@ describe('StartPage, weather in the preview', () => {
     vi.useFakeTimers();
     api = {
       animals: vi.fn().mockResolvedValue([]),
+      places: vi.fn().mockResolvedValue([
+        {
+          label: 'Aken, Duitsland',
+          name: 'Aken',
+          country: 'Duitsland',
+          countryCode: 'DE',
+          latitude: 50.78,
+          longitude: 6.08,
+        },
+      ]),
       // Never answers: the test is about when the weather is asked, not what it shows.
       weather: vi.fn().mockReturnValue(new Promise(() => undefined)),
       horoscope: vi.fn().mockReturnValue(new Promise(() => undefined)),
@@ -68,6 +80,31 @@ describe('StartPage, weather in the preview', () => {
     city.dispatchEvent(new Event('change'));
     await wait(0);
 
+    expect(api.weather).toHaveBeenCalledWith('Gent', expect.anything());
+  });
+
+  it('puts only the city name of a chosen suggestion in the form, and asks its weather at once', async () => {
+    city.focus();
+    type('Ak');
+    await wait(PLACES_DELAY);
+    const option = fixture.nativeElement.querySelector('[role="option"]') as HTMLElement;
+    expect(option.textContent).toContain('Duitsland');
+
+    option.click();
+    fixture.detectChanges();
+    await wait(0);
+
+    expect(city.value).toBe('Aken');
+    expect(api.weather).toHaveBeenCalledWith('Aken', expect.anything());
+    expect(api.weather).not.toHaveBeenCalledWith('Aken, Duitsland', expect.anything());
+  });
+
+  it('works as a plain field when the suggestions fail', async () => {
+    api.places.mockRejectedValue(new Error('404'));
+    type('Gent');
+    await wait(CITY_DELAY);
+
+    expect(fixture.nativeElement.querySelector('[role="option"]')).toBeNull();
     expect(api.weather).toHaveBeenCalledWith('Gent', expect.anything());
   });
 

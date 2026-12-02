@@ -1,0 +1,78 @@
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+/* The suggestions: under the field and as wide as it, over the content below (not in the
+   layout, so nothing moves). A soft shadow like the cards, no glow. */
+.list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: min(214px, 50dvh);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  list-style: none;
+  transition: opacity 0.15s var(--ease);
+}
+
+.list[hidden] {
+  display: none;
+}
+
+/* While new suggestions load, the old ones dim a little: no spinner, nothing moves. */
+:host(.is-loading) .list {
+  opacity: 0.6;
+}
+
+/* One option: 40px high, the city in bold and its country next to it (below it when the name
+   is long), so two cities with the same name can be told apart. */
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  column-gap: 8px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: var(--text);
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.option:hover,
+.option.is-active {
+  background: var(--primary-soft);
+}
+
+.option-name {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.option-country {
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+/* On the tint the country in full text colour keeps 4.5:1. */
+.option:hover .option-country,
+.option.is-active .option-country {
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list {
+    transition: none;
+  }
+}

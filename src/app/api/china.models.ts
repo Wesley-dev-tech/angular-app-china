@@ -126,6 +126,25 @@ export interface Weather {
   todayMax?: number;
 }
 
+/** One suggestion of GET /api/places?q=: a city with its country. */
+export interface Place {
+  /** "Naam, Land" in Dutch, e.g. "Aken, Duitsland". */
+  label: string;
+  /** The city, e.g. "Aken": what the city field gets after a choice. */
+  name: string;
+  /** The country in Dutch, e.g. "Duitsland". */
+  country: string;
+  /** ISO 3166-1 alpha-2, e.g. "DE". */
+  countryCode: string;
+  latitude: number;
+  longitude: number;
+}
+
+/** What GET /api/places returns: at most 5 places, none for fewer than 2 characters. */
+export interface PlacesResponse {
+  places: Place[];
+}
+
 /** Every error response has this body. */
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };

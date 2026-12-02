@@ -1,5 +1,14 @@
 import { Service } from '@angular/core';
-import type { Animal, AnimalKey, ApiErrorBody, Horoscope, Saying, Weather } from './china.models';
+import type {
+  Animal,
+  AnimalKey,
+  ApiErrorBody,
+  Horoscope,
+  Place,
+  PlacesResponse,
+  Saying,
+  Weather,
+} from './china.models';
 import { deal, newDeck, type SayingDeck } from './saying-deck';
 
 /** Same origin: `ng serve` proxies /api to the Express server (proxy.conf.json). */
@@ -29,6 +38,15 @@ export class ChinaApi {
 
   weather(city: string, signal?: AbortSignal): Promise<Weather> {
     return request<Weather>(`${BASE}/weather?${new URLSearchParams({ city })}`, signal);
+  }
+
+  /** Up to 5 cities that match what was typed (at least 2 characters), for suggestions. */
+  async places(q: string, signal?: AbortSignal): Promise<Place[]> {
+    const data = await request<PlacesResponse>(
+      `${BASE}/places?${new URLSearchParams({ q })}`,
+      signal,
+    );
+    return Array.isArray(data?.places) ? data.places.slice(0, 5) : [];
   }
 
   horoscope(birthDate: string, signal?: AbortSignal): Promise<Horoscope> {

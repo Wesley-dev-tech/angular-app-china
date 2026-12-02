@@ -71,16 +71,13 @@
         <fa-icon class="label-icon" [icon]="faLocationDot" />
         Stad
       </label>
-      <input
+      <!-- Suggestions while you type; a choice puts only the city name in the field. -->
+      <app-city-field
         id="city"
-        class="input"
-        type="text"
-        autocomplete="address-level2"
         placeholder="bv. Balen"
+        describedBy="city-error"
         [formField]="fields.city"
-        [attr.aria-invalid]="city.touched() && city.invalid()"
-        aria-describedby="city-error"
-        (change)="commitCity()"
+        (commit)="commitCity()"
       />
       <p id="city-error" class="error field-error" aria-live="polite">
         @if (city.touched() && city.invalid()) {

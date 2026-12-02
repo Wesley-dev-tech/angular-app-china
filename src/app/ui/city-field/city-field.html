@@ -1,0 +1,49 @@
+<input
+  #field
+  type="text"
+  class="input"
+  role="combobox"
+  aria-autocomplete="list"
+  [attr.id]="id() ?? null"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="listId"
+  [attr.aria-activedescendant]="activeId()"
+  [attr.aria-describedby]="describedBy() ?? null"
+  [attr.aria-invalid]="showInvalid() ? 'true' : null"
+  [attr.autocomplete]="autocomplete()"
+  [attr.placeholder]="placeholder() || null"
+  [value]="value()"
+  [disabled]="disabled()"
+  (input)="onInput($event)"
+  (keydown)="onKeydown($event)"
+  (change)="commit.emit()"
+/>
+
+<!-- The suggestions lie over the content below; a press does not take the focus away. -->
+<ul
+  #list
+  class="list"
+  role="listbox"
+  aria-label="Suggesties"
+  [id]="listId"
+  [attr.aria-busy]="loading()"
+  [hidden]="!open()"
+>
+  @for (place of places(); track $index) {
+    <li
+      role="option"
+      class="option"
+      [id]="optionId($index)"
+      [class.is-active]="$index === active()"
+      [attr.aria-selected]="$index === active()"
+      (pointerdown)="$event.preventDefault()"
+      (click)="choose(place)"
+    >
+      <span class="option-name">{{ place.name }}</span
+      ><span class="sr-only">,&nbsp;</span>
+      <span class="option-country">{{ place.country }}</span>
+    </li>
+  }
+</ul>
+
+<p class="sr-only" aria-live="polite">{{ status() }}</p>
