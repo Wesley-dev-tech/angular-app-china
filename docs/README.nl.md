@@ -8,11 +8,11 @@ yang van je geboortejaar en een spreuk over je dier.
 
 De app heeft drie pagina's, bereikbaar via de tabbalk onderaan:
 
-| Pagina     | Route         | Wat                                                                     |
-| ---------- | ------------- | ----------------------------------------------------------------------- |
-| Start      | `/`           | Formulier met naam, geboortedatum en stad                               |
-| Mijn lot   | `/horoscoop`  | Je resultaat: weer, dier, element, yin/yang en een spreuk               |
-| Dierenriem | `/dierenriem` | De twaalf dieren van de Chinese dierenriem                              |
+| Pagina     | Route         | Wat                                                       |
+| ---------- | ------------- | --------------------------------------------------------- |
+| Start      | `/`           | Formulier met naam, geboortedatum en stad                 |
+| Mijn lot   | `/horoscoop`  | Je resultaat: weer, dier, element, yin/yang en een spreuk |
+| Dierenriem | `/dierenriem` | De twaalf dieren van de Chinese dierenriem                |
 
 Het resultaat staat volledig in de URL (`/horoscoop?name=…&birthDate=JJJJ-MM-DD&city=…`), dus je
 kunt een link gewoon delen. Het laatste profiel wordt in `localStorage` bewaard (sleutel
@@ -85,30 +85,35 @@ met een fallback naar `index.html` voor alle niet-API-routes.
 
 ## Scripts
 
-| Script             | Wat                                                    |
-| ------------------ | ------------------------------------------------------ |
-| `npm start`        | Angular-ontwikkelserver op poort 4200 (met API-proxy)  |
-| `npm run build`    | Productiebuild naar `dist/china-app/`                  |
-| `npm test`         | Unit tests van de Angular-app (Vitest)                 |
-| `npm run api`      | Express-API in watch-modus, leest `server/.env`        |
-| `npm run test:api` | Tests van de API (`node --test`)                       |
+| Script             | Wat                                                   |
+| ------------------ | ----------------------------------------------------- |
+| `npm start`        | Angular-ontwikkelserver op poort 4200 (met API-proxy) |
+| `npm run build`    | Productiebuild naar `dist/china-app/`                 |
+| `npm test`         | Unit tests van de Angular-app (Vitest)                |
+| `npm run api`      | Express-API in watch-modus, leest `server/.env`       |
+| `npm run test:api` | Tests van de API (`node --test`)                      |
 
 ## REST-API
 
 Alle routes staan onder `/api` en zijn `GET`. Fouten hebben altijd dezelfde vorm:
 
 ```json
-{ "error": { "code": "VALIDATION_ERROR", "message": "\"city\" is verplicht en heeft minstens 2 tekens nodig." } }
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "\"city\" is verplicht en heeft minstens 2 tekens nodig."
+  }
+}
 ```
 
-| Route                          | Parameters                                                                | Antwoord                                        |
-| ------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------- |
-| `/api/health`                  | –                                                                         | `{ "status": "ok" }`                            |
-| `/api/weather`                 | `city`: 2–80 tekens, alleen letters, spaties en `, . ' -`                 | Huidig weer in die stad                         |
-| `/api/zodiac`                  | –                                                                         | De twaalf dieren                                |
-| `/api/zodiac/:animal`          | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | Eén dier                |
-| `/api/zodiac/:animal/saying`   | zoals hierboven                                                           | Willekeurige spreuk of eigenschap (niet gecachet) |
-| `/api/horoscope`               | `birthDate`: `JJJJ-MM-DD`, bestaande datum, vanaf 1900, niet in de toekomst | Dier, element, yin/yang en een spreuk         |
+| Route                        | Parameters                                                                                                      | Antwoord                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `/api/health`                | –                                                                                                               | `{ "status": "ok" }`                              |
+| `/api/weather`               | `city`: 2–80 tekens, alleen letters, spaties en `, . ' -`                                                       | Huidig weer in die stad                           |
+| `/api/zodiac`                | –                                                                                                               | De twaalf dieren                                  |
+| `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | Eén dier                                          |
+| `/api/zodiac/:animal/saying` | zoals hierboven                                                                                                 | Willekeurige spreuk of eigenschap (niet gecachet) |
+| `/api/horoscope`             | `birthDate`: `JJJJ-MM-DD`, bestaande datum, vanaf 1900, niet in de toekomst                                     | Dier, element, yin/yang en een spreuk             |
 
 Voorbeelden:
 
@@ -142,8 +147,8 @@ De app (Angular) en de API (Express) draaien samen op één Vercel-project: de A
 
 **Eenmalig instellen**
 
-1. Importeer de repository in Vercel (*Add New → Project*). Laat *Framework Preset* op **Other** staan; `vercel.json` regelt de rest.
-2. Voeg bij *Settings → Environment Variables* de variabele **`VISUAL_CROSSING_API_KEY`** toe (je sleutel van Visual Crossing), voor Production én Preview. Zonder sleutel werkt alles behalve het weer.
+1. Importeer de repository in Vercel (_Add New → Project_). Laat _Framework Preset_ op **Other** staan; `vercel.json` regelt de rest.
+2. Voeg bij _Settings → Environment Variables_ de variabele **`VISUAL_CROSSING_API_KEY`** toe (je sleutel van Visual Crossing), voor Production én Preview. Zonder sleutel werkt alles behalve het weer.
 3. Deploy. Elke push naar `main` geeft daarna een nieuwe productie-deploy, elke andere branch een preview.
 
 **Wat de build doet** (`npm run build:vercel`, zie `scripts/vercel-build.mjs`)

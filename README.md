@@ -49,29 +49,29 @@ _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 
 ## Tech stack
 
-| Layer    | Technology                                                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------------- |
-| Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes      |
-| Testing  | Vitest + jsdom (Angular), `node:test` (API)                                                                   |
-| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                            |
-| Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own      |
-| Hosting  | Vercel: the app as static files, the API as one function (Build Output API, bundled with esbuild)             |
-| Tooling  | TypeScript 6, Prettier                                                                                        |
+| Layer    | Technology                                                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------- |
+| Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes  |
+| Testing  | Vitest + jsdom (Angular), `node:test` (API)                                                              |
+| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                       |
+| Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own |
+| Hosting  | Vercel: the app as static files, the API as one function (Build Output API, bundled with esbuild)        |
+| Tooling  | TypeScript 6, Prettier                                                                                   |
 
 ## Signals, no RxJS
 
 All state and all asynchronous data in the frontend go through Angular signals:
 
-| Need                                     | API used                                                                                  |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------- |
-| State                                    | `signal`, `computed`                                                                      |
-| Fetching data                            | `resource()` with `fetch` and its `AbortSignal`, so stale requests are cancelled          |
-| Query params (name, birth date, city)    | `input()` via `withComponentInputBinding()`                                               |
-| The form                                 | Signal Forms: `form()`, `validate()`, `maxLength()`, `submit()` and `[formField]`         |
-| "New quote", reset for a new horoscope   | `linkedSignal`                                                                            |
-| The ticking clock                        | a `signal` set every whole second, cleaned up with `DestroyRef`                           |
-| Services                                 | `@Service()` (Angular 22) and `inject()`                                                  |
-| Templates                                | built-in control flow only: `@if`, `@for`, `@switch`, `@let`                              |
+| Need                                   | API used                                                                          |
+| -------------------------------------- | --------------------------------------------------------------------------------- |
+| State                                  | `signal`, `computed`                                                              |
+| Fetching data                          | `resource()` with `fetch` and its `AbortSignal`, so stale requests are cancelled  |
+| Query params (name, birth date, city)  | `input()` via `withComponentInputBinding()`                                       |
+| The form                               | Signal Forms: `form()`, `validate()`, `maxLength()`, `submit()` and `[formField]` |
+| "New quote", reset for a new horoscope | `linkedSignal`                                                                    |
+| The ticking clock                      | a `signal` set every whole second, cleaned up with `DestroyRef`                   |
+| Services                               | `@Service()` (Angular 22) and `inject()`                                          |
+| Templates                              | built-in control flow only: `@if`, `@for`, `@switch`, `@let`                      |
 
 There is no `import … from 'rxjs'`, `subscribe`, `HttpClient` or `NgModule` in the app code.
 `rxjs` is still listed in `package.json` only because Angular itself depends on it.
@@ -156,14 +156,14 @@ serves both the API and the built app (with an SPA fallback) on one port.
 
 ## Scripts
 
-| Script                 | What                                                          |
-| ---------------------- | ------------------------------------------------------------- |
-| `npm start`            | Angular dev server on port 4200 (with the API proxy)          |
-| `npm run build`        | Production build to `dist/china-app/`                         |
-| `npm test`             | Angular unit tests (Vitest)                                   |
-| `npm run api`          | Express API in watch mode, reads `server/.env`                |
-| `npm run test:api`     | API tests (`node:test`)                                       |
-| `npm run build:vercel` | Build for Vercel into `.vercel/output` (see below)            |
+| Script                 | What                                                 |
+| ---------------------- | ---------------------------------------------------- |
+| `npm start`            | Angular dev server on port 4200 (with the API proxy) |
+| `npm run build`        | Production build to `dist/china-app/`                |
+| `npm test`             | Angular unit tests (Vitest)                          |
+| `npm run api`          | Express API in watch mode, reads `server/.env`       |
+| `npm run test:api`     | API tests (`node:test`)                              |
+| `npm run build:vercel` | Build for Vercel into `.vercel/output` (see below)   |
 
 ## Tests
 
@@ -179,14 +179,14 @@ The API tests never call the real Visual Crossing, so they need no key.
 All routes are `GET` under `/api` and answer with JSON. Errors always have the shape
 `{ "error": { "code": "...", "message": "..." } }` (messages are in Dutch).
 
-| Path                         | Parameters                                                                     | Response                                         |
-| ---------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------ |
-| `/api/health`                |                                                                                | `200` `{ "status": "ok" }`                       |
-| `/api/weather`               | `city`: 2–80 characters, letters, spaces and `, . ' -` only                    | Current weather in that city                     |
-| `/api/zodiac`                |                                                                                | The twelve animals                               |
-| `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | One animal |
-| `/api/zodiac/:animal/saying` | as above                                                                       | A random quote or characteristic (never cached)  |
-| `/api/horoscope`             | `birthDate`: `YYYY-MM-DD`, a real date, from 1900, not in the future           | Animal, element, yin/yang and a saying           |
+| Path                         | Parameters                                                                                                      | Response                                        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `/api/health`                |                                                                                                                 | `200` `{ "status": "ok" }`                      |
+| `/api/weather`               | `city`: 2–80 characters, letters, spaces and `, . ' -` only                                                     | Current weather in that city                    |
+| `/api/zodiac`                |                                                                                                                 | The twelve animals                              |
+| `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | One animal                                      |
+| `/api/zodiac/:animal/saying` | as above                                                                                                        | A random quote or characteristic (never cached) |
+| `/api/horoscope`             | `birthDate`: `YYYY-MM-DD`, a real date, from 1900, not in the future                                            | Animal, element, yin/yang and a saying          |
 
 Examples:
 
