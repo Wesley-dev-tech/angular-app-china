@@ -302,6 +302,19 @@ describe('ZodiacPage', () => {
     expect(say.querySelector('.char')?.getAttribute('lang')).toBe('zh-Hans');
   });
 
+  it('puts the character of the element and the force in a badge before the name', async () => {
+    const { root } = await open('/dierenriem?dier=dog');
+    const names = [...root.querySelectorAll('app-zodiac-detail .fact-name')];
+    const parts = (name: Element | undefined) =>
+      [...(name?.children ?? [])].map((part) => part.textContent?.trim());
+
+    expect(names).toHaveLength(2);
+    expect(parts(names[0])).toEqual(['水', 'Water', 'shuǐ']);
+    expect(names[0]?.querySelector('.badge')?.getAttribute('data-element')).toBe('water');
+    expect(parts(names[1])).toEqual(['阳', 'Yang', 'yáng']);
+    expect(names[1]?.querySelector('.badge.force.yang')).not.toBeNull();
+  });
+
   it('"Ander dier kiezen" goes straight to the twelve animals on the start page', async () => {
     const { root } = await open('/dierenriem?dier=dog');
     const router = TestBed.inject(Router);

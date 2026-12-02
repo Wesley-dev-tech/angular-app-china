@@ -85,7 +85,7 @@ h2 {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  color: var(--text);
+  color: var(--text-2);
   white-space: nowrap;
 }
 
@@ -178,11 +178,15 @@ dd {
   min-width: 0;
 }
 
+/*
+ * The badge, the name and its pinyin on one centre line: 10px after the badge, 8px between name
+ * and pinyin. The badge sits flush with the icon of the heading above and the text below.
+ */
 .fact-name {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
+  gap: 8px;
 }
 
 .fact-name strong {
@@ -190,16 +194,17 @@ dd {
   font-size: 1.125rem;
 }
 
-/* Element and force as small square badges. */
+/* Element and force as small square badges, as tall as the line of the name next to them. */
 .badge {
   display: grid;
   place-items: center;
   flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
+  width: 28px;
+  height: 28px;
+  margin-right: 2px;
+  border-radius: 8px;
   font-family: var(--font-brush);
-  font-size: 1.3rem;
+  font-size: 1rem;
   line-height: 1;
 }
 
