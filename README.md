@@ -136,4 +136,21 @@ De app moet slagen voor alle AXE-controles en voldoet aan WCAG 2.1 AA:
 
 ## Deployen naar Vercel
 
-<!-- VERCEL -->
+De app (Angular) en de API (Express) draaien samen op één Vercel-project: de Angular-bestanden als statische site, de API als één Vercel Function onder `/api`.
+
+**Eenmalig instellen**
+
+1. Importeer de repository in Vercel (*Add New → Project*). Laat *Framework Preset* op **Other** staan; `vercel.json` regelt de rest.
+2. Voeg bij *Settings → Environment Variables* de variabele **`VISUAL_CROSSING_API_KEY`** toe (je sleutel van Visual Crossing), voor Production én Preview. Zonder sleutel werkt alles behalve het weer.
+3. Deploy. Elke push naar `main` geeft daarna een nieuwe productie-deploy, elke andere branch een preview.
+
+**Wat de build doet** (`npm run build:vercel`, zie `scripts/vercel-build.mjs`)
+
+- installeert de pakketten van de app én van `server/` (`npm ci` en `npm ci --prefix server --omit=dev`);
+- bouwt de Angular-app (`ng build`);
+- bundelt de API (`server/src/vercel.ts` + Express) met esbuild tot één bestand;
+- schrijft alles in `.vercel/output` (Vercels Build Output API): statische bestanden, de functie en de routering. `/api/...` gaat naar de functie, elk ander pad zonder bestand (bv. `/horoscoop`, `/dierenriem`) naar `index.html`, zodat de Angular-router het overneemt.
+
+Je kunt de build lokaal nabootsen met `npm run build:vercel` (of `node scripts/vercel-build.mjs --skip-ng` om alleen de API opnieuw te bundelen). Het resultaat staat in `.vercel/output` en wordt niet ingecheckt.
+
+Het weer van een stad wordt tien minuten in Vercels CDN bewaard, de lijst met dieren een dag; een nieuwe deploy leegt die cache.
