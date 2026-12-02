@@ -12,5 +12,11 @@ export const routes: Routes = [
     title: '福信 FuXin · Mijn lot',
     loadComponent: () => import('./fortune/fortune-page').then((m) => m.FortunePage),
   },
+  {
+    // ?dier=<key>: the chosen animal lives in the link, so it can be shared.
+    path: 'dierenriem',
+    title: '福信 FuXin · Dierenriem',
+    loadComponent: () => import('./zodiac/zodiac-page').then((m) => m.ZodiacPage),
+  },
   { path: '**', redirectTo: '' },
 ];

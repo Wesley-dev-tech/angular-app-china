@@ -1,0 +1,106 @@
+@let a = animal();
+<section class="card detail" aria-labelledby="detail-title">
+  <header class="head">
+    <app-animal-picture [animal]="a" [size]="88" />
+    <div class="titles">
+      <h2 id="detail-title" #heading tabindex="-1">
+        {{ a.name }} <span class="hanzi" lang="zh-Hans" aria-hidden="true">{{ a.hanzi }}</span>
+      </h2>
+      <p class="pinyin" aria-hidden="true">{{ a.pinyin }}</p>
+      <p class="order">Dier {{ a.order }} van 12</p>
+      @if (isCurrent()) {
+        <p class="now">Dier van dit jaar</p>
+      }
+    </div>
+  </header>
+
+  <dl class="facts">
+    <div class="fact">
+      <dt>Element</dt>
+      <dd>
+        <p class="fact-name">
+          <strong>{{ a.element.name }}</strong>
+          <span class="hanzi" lang="zh-Hans" aria-hidden="true">{{ a.element.hanzi }}</span>
+          <span class="pinyin" aria-hidden="true">{{ a.element.pinyin }}</span>
+        </p>
+        <p class="fact-text">{{ a.element.description }}</p>
+      </dd>
+    </div>
+
+    <div class="fact">
+      <dt>Kracht</dt>
+      <dd>
+        <p class="fact-name">
+          <strong>{{ a.force.name }}</strong>
+          <span class="hanzi" lang="zh-Hans" aria-hidden="true">{{ a.force.hanzi }}</span>
+          <span class="pinyin" aria-hidden="true">{{ a.force.pinyin }}</span>
+        </p>
+        <p class="fact-text">{{ a.force.description }}</p>
+      </dd>
+    </div>
+
+    <div class="fact">
+      <dt>Eigenschappen</dt>
+      <dd>
+        <ul class="chips">
+          @for (t of a.traits; track t) {
+            <li class="tag">{{ t }}</li>
+          }
+        </ul>
+      </dd>
+    </div>
+
+    <div class="fact">
+      <dt>Geluksgetallen</dt>
+      <dd>
+        <ul class="chips numbers">
+          @for (n of a.luckyNumbers; track n) {
+            <li>{{ n }}</li>
+          }
+        </ul>
+      </dd>
+    </div>
+
+    <div class="fact">
+      <dt>Jaren</dt>
+      <dd>
+        <ul class="chips years">
+          @for (y of years(); track y) {
+            <li [class.this-year]="y === year()">
+              {{ y }}
+              @if (y === year()) {
+                <span class="sr-only"> (dit jaar)</span>
+              }
+            </li>
+          }
+        </ul>
+      </dd>
+    </div>
+  </dl>
+
+  <div class="wisdom">
+    <h3>Wijsheid <span class="hanzi" lang="zh-Hans" aria-hidden="true">智慧</span></h3>
+
+    <div class="saying" [class.filled]="saying.status() !== 'idle'" aria-live="polite">
+      @if (saying.isLoading()) {
+        <p class="cell-note">Een wijsheid wordt geladen…</p>
+      } @else if (saying.hasValue()) {
+        @let s = saying.value();
+        <p class="kind">{{ s.kind === 'quote' ? 'Spreuk' : 'Eigenschap' }}</p>
+        <p class="text">{{ s.text }}</p>
+      } @else if (saying.error(); as err) {
+        <p class="error">{{ errorMessage(err) }}</p>
+      }
+    </div>
+    @if (saying.status() === 'idle') {
+      <p class="cell-note">Vraag een spreuk of eigenschap van dit dier.</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" (click)="nextSaying()">Nieuwe wijsheid</button>
+      <button type="button" class="btn btn-secondary" (click)="back.emit()">
+        Ander dier kiezen
+      </button>
+    </div>
+  </div>
+</section>
