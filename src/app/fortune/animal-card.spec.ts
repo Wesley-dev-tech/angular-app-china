@@ -90,6 +90,14 @@ describe('AnimalCard', () => {
     expect(year).toContain('het jaar van de Vuur-Tijger');
   });
 
+  it('names the seal with the article of the animal', async () => {
+    const root = await render(2026);
+
+    expect(root.querySelector('app-animal-picture')?.getAttribute('aria-label')).toBe(
+      'Zegel van het Paard (马, mǎ)',
+    );
+  });
+
   it('has no coloured dots', async () => {
     const root = await render(2026);
 

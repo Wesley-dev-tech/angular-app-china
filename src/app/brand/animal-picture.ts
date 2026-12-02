@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import type { Animal } from '../api/china.models';
+import { article } from '../zodiac/zodiac';
 
 /**
  * The picture of a zodiac animal: a seal (印章) like the JiRi logo, a flat square in the primary
@@ -56,7 +57,9 @@ export class AnimalPicture {
     return typeof size === 'number' ? `${size}px` : size;
   });
 
-  protected readonly label = computed(
-    () => `Zegel van de ${this.animal().name} (${this.animal().hanzi}, ${this.animal().pinyin})`,
-  );
+  /** "Zegel van het Paard (马, mǎ)", "Zegel van de Tijger (虎, hǔ)": the article per animal. */
+  protected readonly label = computed(() => {
+    const a = this.animal();
+    return `Zegel van ${article(a.key)} ${a.name} (${a.hanzi}, ${a.pinyin})`;
+  });
 }

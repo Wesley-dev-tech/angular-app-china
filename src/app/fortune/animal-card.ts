@@ -3,7 +3,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCakeCandles } from '@fortawesome/free-solid-svg-icons';
 import type { Horoscope } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
-import { article } from '../zodiac/zodiac-page';
+import { article } from '../zodiac/zodiac';
 
 /** `n` modulo `m`, also correct for negative numbers. */
 const mod = (n: number, m: number) => ((n % m) + m) % m;
