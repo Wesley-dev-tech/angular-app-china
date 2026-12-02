@@ -1,97 +1,177 @@
-import { Component, computed, input } from '@angular/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import {
-  faCloud,
-  faCloudBolt,
-  faCloudMoon,
-  faCloudShowersHeavy,
-  faCloudSun,
-  faMoon,
-  faSmog,
-  faSnowflake,
-  faSun,
-  faWind,
-} from '@fortawesome/free-solid-svg-icons';
+import { Component, input } from '@angular/core';
 import type { WeatherKind } from '../api/china.models';
 
-/** The Font Awesome icon for every kind of weather. */
-const ICONS: Record<WeatherKind, IconDefinition> = {
-  sunny: faSun,
-  'clear-night': faMoon,
-  'partly-cloudy': faCloudSun,
-  'partly-cloudy-night': faCloudMoon,
-  cloudy: faCloud,
-  rain: faCloudShowersHeavy,
-  snow: faSnowflake,
-  fog: faSmog,
-  wind: faWind,
-  storm: faCloudBolt,
-};
-
 /**
- * A weather icon (Font Awesome) on a soft rounded tile, coloured with the house-style tokens.
- * The label next to it carries the meaning, so the icon is decorative for screen readers.
- * It moves a little (the sun turns, clouds float); with "reduce motion" on it stands still
- * (styles.css).
+ * An animated weather icon, drawn by hand in SVG and moved with CSS: the sun turns, clouds
+ * drift, rain falls, snow sways, fog slides, wind blows and lightning flashes. It sits on a soft
+ * rounded tile in the house-style colours (gold by day, ink at night, jade for rain and snow).
  *
- * Contrast (graphics, 3:1): gold has too little contrast on a light tile, so gold shapes get a
- * thin --gold-ink outline; at night the tile is dark ink with a gold moon (8:1).
+ * The label next to it carries the meaning, so the drawing is decorative for screen readers.
+ * With "reduce motion" on, it stands still (styles.css).
  */
 @Component({
   selector: 'app-weather-icon',
-  imports: [FaIconComponent],
   host: {
     'aria-hidden': 'true',
     '[attr.data-kind]': 'kind()',
     '[style.--size]': 'size() + "px"',
   },
-  template: `<fa-icon class="glyph" [icon]="icon()" />`,
+  template: `
+    <svg viewBox="0 0 64 64" focusable="false">
+      <defs>
+        <path
+          id="wi-cloud"
+          d="M19 50h27a10 10 0 0 0 1.5-19.9A14 14 0 0 0 20.6 27 11.5 11.5 0 0 0 19 50z"
+        />
+        <path
+          id="wi-rays"
+          d="M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M13.6 50.4l4.2-4.2M46.2 17.8l4.2-4.2"
+        />
+      </defs>
+
+      @switch (kind()) {
+        @case ('sunny') {
+          <g class="spin"><use href="#wi-rays" class="ray" /></g>
+          <circle cx="32" cy="32" r="12" class="sun" />
+        }
+        @case ('clear-night') {
+          <path class="moon" d="M38 12a20 20 0 1 0 14 34A17 17 0 0 1 38 12z" />
+          <path class="star twinkle" d="m14 14 1.5 3.5L19 19l-3.5 1.5L14 24l-1.5-3.5L9 19l3.5-1.5z" />
+          <path class="star twinkle late" d="m52 8 1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" />
+        }
+        @case ('partly-cloudy') {
+          <g transform="translate(-8 -8) scale(.8)">
+            <g class="spin"><use href="#wi-rays" class="ray" /></g>
+            <circle cx="32" cy="32" r="12" class="sun" />
+          </g>
+          <use href="#wi-cloud" class="cloud drift" transform="translate(4 2)" />
+        }
+        @case ('partly-cloudy-night') {
+          <path class="moon" d="M30 6a14 14 0 1 0 10 24A12 12 0 0 1 30 6z" />
+          <use href="#wi-cloud" class="cloud drift" transform="translate(4 2)" />
+        }
+        @case ('cloudy') {
+          <use href="#wi-cloud" class="cloud back drift-slow" transform="translate(-8 -10) scale(.9)" />
+          <use href="#wi-cloud" class="cloud drift" transform="translate(4 2)" />
+        }
+        @case ('rain') {
+          <use href="#wi-cloud" class="cloud" transform="translate(0 -8)" />
+          <path class="drop" d="M22 48l-3 8" />
+          <path class="drop late" d="M32 48l-3 8" />
+          <path class="drop later" d="M42 48l-3 8" />
+        }
+        @case ('snow') {
+          <use href="#wi-cloud" class="cloud" transform="translate(0 -8)" />
+          <circle class="flake" cx="22" cy="50" r="2.6" />
+          <circle class="flake late" cx="32" cy="50" r="2.6" />
+          <circle class="flake later" cx="42" cy="50" r="2.6" />
+        }
+        @case ('fog') {
+          <use href="#wi-cloud" class="cloud back" transform="translate(0 -12)" />
+          <path class="mist" d="M10 44h36" />
+          <path class="mist late" d="M18 51h38" />
+          <path class="mist" d="M8 58h30" />
+        }
+        @case ('wind') {
+          <path class="gust" d="M6 24h30a7 7 0 1 0-7-7" />
+          <path class="gust late" d="M6 34h44a7 7 0 1 1-7 7" />
+          <path class="gust later" d="M6 44h20" />
+        }
+        @case ('storm') {
+          <use href="#wi-cloud" class="cloud dark" transform="translate(0 -10)" />
+          <path class="bolt" d="M34 38l-8 12h7l-4 11 11-15h-7l4-8z" />
+          <path class="drop" d="M18 46l-3 8" />
+          <path class="drop late" d="M46 46l-3 8" />
+        }
+      }
+    </svg>
+  `,
   styles: `
     :host {
       --tile: var(--surface-2);
-      --tone: var(--ink-2);
-      --outline: transparent;
       display: inline-grid;
       place-items: center;
       width: var(--size);
       height: var(--size);
       border-radius: calc(var(--size) * 0.28);
       background: var(--tile);
-      color: var(--tone);
     }
-    .glyph {
-      display: block;
-      font-size: calc(var(--size) * 0.5);
-      line-height: 1;
-      /* Inherited by the icon's <path>: a crisp outline under the fill. */
-      stroke: var(--outline);
-      stroke-width: 28px;
-      stroke-linejoin: round;
-      paint-order: stroke;
-      animation: float 4s var(--ease) infinite alternate;
-    }
-
-    :host([data-kind='sunny']) { --tile: var(--gold-soft); --tone: var(--gold); --outline: var(--gold-ink); }
-    :host([data-kind='sunny']) .glyph { animation: spin 24s linear infinite; }
-    :host([data-kind='partly-cloudy']) { --tile: var(--gold-soft); --tone: var(--gold); --outline: var(--gold-ink); }
+    :host([data-kind='sunny']),
+    :host([data-kind='partly-cloudy']) { --tile: var(--gold-soft); }
     :host([data-kind='clear-night']),
-    :host([data-kind='partly-cloudy-night']) { --tile: var(--ink); --tone: var(--gold); }
-    :host([data-kind='cloudy']) { --tone: var(--el-metal); }
+    :host([data-kind='partly-cloudy-night']) { --tile: var(--ink); }
     :host([data-kind='rain']),
-    :host([data-kind='snow']) { --tone: var(--el-water); }
-    :host([data-kind='fog']) { --tone: var(--ink-2); }
-    :host([data-kind='wind']) { --tile: var(--jade-soft); --tone: var(--jade); }
-    :host([data-kind='storm']) { --tone: var(--ink-2); }
+    :host([data-kind='snow']),
+    :host([data-kind='storm']) { --tile: var(--jade-soft); }
 
-    @keyframes float { from { translate: 0 -2px; } to { translate: 0 2px; } }
+    svg { width: 72%; height: 72%; overflow: visible; }
+
+    /* Gold has too little contrast on a light tile: a thin gold-ink edge keeps it crisp. */
+    .sun { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1.5; }
+    .ray { fill: none; stroke: var(--gold); stroke-width: 3.5; stroke-linecap: round; }
+    .moon, .star { fill: var(--gold); }
+    .cloud { fill: var(--surface); stroke: var(--field-border); stroke-width: 2; }
+    .cloud.back { fill: var(--surface-2); }
+    .cloud.dark { fill: var(--el-metal); stroke: var(--ink); }
+    :host([data-kind='partly-cloudy-night']) .cloud { stroke: var(--surface-2); }
+    .drop { stroke: var(--el-water); stroke-width: 3; stroke-linecap: round; }
+    .flake { fill: var(--surface); stroke: var(--el-water); stroke-width: 1.5; }
+    .mist { stroke: var(--ink-2); stroke-width: 4; stroke-linecap: round; }
+    .gust {
+      fill: none;
+      stroke: var(--ink-2);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-dasharray: 70 30;
+    }
+    .bolt { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1; stroke-linejoin: round; }
+
+    .spin, .drift, .drift-slow, .twinkle, .drop, .flake, .mist, .gust, .bolt {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .spin { animation: spin 12s linear infinite; }
+    .drift { animation: drift 5s ease-in-out infinite alternate; }
+    .drift-slow { animation: drift 8s ease-in-out infinite alternate-reverse; }
+    .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+    .drop { animation: fall 1s linear infinite; }
+    .flake { animation: snow 3s linear infinite; }
+    .mist { animation: slide 4s ease-in-out infinite alternate; }
+    .gust { animation: gust 2.2s linear infinite; }
+    .bolt { animation: flash 3s steps(1) infinite; }
+    .late { animation-delay: -0.4s; }
+    .later { animation-delay: -0.8s; }
+    .flake.late { animation-delay: -1s; }
+    .flake.later { animation-delay: -2s; }
+    .twinkle.late { animation-delay: -1.2s; }
+    .mist.late { animation-delay: -2s; }
+
     @keyframes spin { to { rotate: 360deg; } }
+    @keyframes drift { from { translate: -2px 0; } to { translate: 3px 0; } }
+    @keyframes twinkle { 50% { opacity: 0.25; scale: 0.7; } }
+    @keyframes fall {
+      from { translate: 0 -6px; opacity: 0; }
+      30% { opacity: 1; }
+      to { translate: -2px 8px; opacity: 0; }
+    }
+    @keyframes snow {
+      from { translate: 0 -6px; opacity: 0; }
+      30% { opacity: 1; }
+      50% { translate: 2px 2px; }
+      to { translate: -2px 10px; opacity: 0; }
+    }
+    @keyframes slide { from { translate: -4px 0; } to { translate: 4px 0; } }
+    @keyframes gust { to { stroke-dashoffset: -100; } }
+    @keyframes flash {
+      0%, 100% { opacity: 1; }
+      8% { opacity: 0.2; }
+      12% { opacity: 1; }
+      16% { opacity: 0.3; }
+    }
   `,
 })
 export class WeatherIcon {
   readonly kind = input.required<WeatherKind>();
-  /** Width and height in px. */
-  readonly size = input(88);
-
-  protected readonly icon = computed(() => ICONS[this.kind()]);
+  /** Width and height of the tile in px. */
+  readonly size = input(72);
 }
