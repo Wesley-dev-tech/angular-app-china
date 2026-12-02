@@ -1,0 +1,128 @@
+<div class="page">
+  <header class="page-head">
+    <p class="eyebrow"><fa-icon [icon]="faPalette" /> Stijlen</p>
+    <h1>Kies een kleurenpalet</h1>
+    <p class="lead">
+      Deze paletten zijn trending op coolors.co, aangevuld met ons eigen Lak &amp; Goud. Kies er één
+      en de hele app neemt meteen die kleuren over. Je keuze wordt op dit toestel onthouden. Elk
+      palet is bijgestuurd zodat alles leesbaar blijft (WCAG AA).
+    </p>
+  </header>
+
+  @let now = current();
+  <section class="current card" aria-labelledby="current-title">
+    <div class="current-text">
+      <h2 id="current-title" class="section-title">Huidig palet</h2>
+      <p class="current-name">{{ now.theme.name }}</p>
+    </div>
+    <ul class="dots" role="list" aria-label="Kleuren van {{ now.theme.name }}">
+      @for (colour of now.theme.palette; track $index) {
+        <li class="dot" [style.background-color]="colour">
+          <span class="sr-only">{{ colour }}</span>
+        </li>
+      }
+    </ul>
+    <a class="ext-link" [href]="now.url" target="_blank" rel="noopener noreferrer">
+      Bekijk op coolors.co
+      <fa-icon [icon]="faExternal" />
+      <span class="sr-only">(opent in nieuw tabblad)</span>
+    </a>
+  </section>
+
+  <section class="all" aria-labelledby="all-title">
+    <h2 id="all-title" class="section-title">Alle paletten</h2>
+
+    <ul class="grid" role="list">
+      @for (card of cards(); track card.theme.id) {
+        @let active = activeId() === card.theme.id;
+        <li class="theme card" [class.is-active]="active" [attr.data-theme]="card.theme.id">
+          <!-- A live mini version of the app in this palette: decorative, so hidden and inert. -->
+          <div class="preview" aria-hidden="true" inert [style]="card.style">
+            <div class="pv-header">
+              <app-logo [size]="22" />
+              <span class="pv-nav">
+                <span class="pv-pill is-on">Start</span>
+                <span class="pv-pill">Mijn lot</span>
+                <span class="pv-pill">Dierenriem</span>
+              </span>
+            </div>
+            <div class="pv-body">
+              <div class="pv-card">
+                <div class="pv-title">
+                  <span class="pv-heading">Paard <span lang="zh-Hans">马</span></span>
+                  <span class="pv-badge">Vuur</span>
+                </div>
+                <span class="pv-text">Een dag vol energie en goede vrienden.</span>
+                <span class="pv-actions">
+                  <span class="btn btn-primary pv-btn">Bekijk</span>
+                  <span class="btn btn-secondary pv-btn">Delen</span>
+                </span>
+                <span class="tag pv-tag">Geluksgetal 7</span>
+              </div>
+              <div class="pv-stat">
+                <fa-icon class="pv-sun" [icon]="faSun" />
+                <span class="pv-temp">18°</span>
+                <span class="pv-city">Peking</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="theme-head">
+            <h3 [id]="'theme-' + card.theme.id">{{ card.theme.name }}</h3>
+            <span class="badges">
+              @if (card.theme.scheme === 'dark') {
+                <span class="tag tag-secondary"><fa-icon [icon]="faMoon" /> Donker thema</span>
+              }
+              @if (active) {
+                <span class="tag"><fa-icon [icon]="faCheck" /> Actief</span>
+              }
+            </span>
+          </div>
+          <p class="mood">{{ card.theme.mood }}</p>
+
+          <ul class="swatches" role="list" aria-label="Kleuren op coolors.co">
+            @for (colour of card.theme.palette; track $index) {
+              <li class="swatch">
+                <span class="chip" [style.background-color]="colour"></span>
+                <span class="hex">{{ colour }}</span>
+              </li>
+            }
+          </ul>
+
+          <ul class="checks" role="list" aria-label="Contrast">
+            <li class="check">Tekst {{ card.textRatio }}</li>
+            <li class="check">Knop {{ card.buttonRatio }}</li>
+            @if (card.passes) {
+              <li class="check check-ok">
+                <fa-icon [icon]="faCheck" /> <span class="sr-only">Voldoet aan WCAG</span> AA
+              </li>
+            }
+          </ul>
+
+          <div class="actions">
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="!active"
+              [class.btn-secondary]="active"
+              [attr.aria-pressed]="active"
+              (click)="apply(card.theme)"
+            >
+              @if (active) {
+                <fa-icon [icon]="faCheck" />
+              }
+              Toepassen<span class="sr-only">: {{ card.theme.name }}</span>
+            </button>
+            <a class="ext-link" [href]="card.url" target="_blank" rel="noopener noreferrer">
+              Bekijk op coolors.co<span class="sr-only">: {{ card.theme.name }}</span>
+              <fa-icon [icon]="faExternal" />
+              <span class="sr-only">(opent in nieuw tabblad)</span>
+            </a>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <p class="sr-only" role="status">{{ announcement() }}</p>
+</div>

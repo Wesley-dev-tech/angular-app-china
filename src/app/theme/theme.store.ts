@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { DEFAULT_THEME, Theme, themeById, ThemeId, THEMES, themeVars } from './themes';
 
-const STORAGE_KEY = 'fuxin.theme';
+const STORAGE_KEY = 'jiri.theme';
 
 /**
  * The colour theme of the whole app. Choosing one sets its CSS custom properties on <html>, so
@@ -13,7 +13,15 @@ const STORAGE_KEY = 'fuxin.theme';
 export class ThemeStore {
   private readonly document = inject(DOCUMENT);
 
-  private readonly _id = signal<ThemeId>(themeById(read())?.id ?? DEFAULT_THEME);
+  /**
+   * `?thema=<id>` in the address previews a theme in this tab only (handy to compare palettes
+   * side by side in several tabs); it is not remembered. Otherwise the saved choice applies.
+   */
+  private readonly preview = themeById(
+    new URLSearchParams(this.document.location?.search ?? '').get('thema'),
+  )?.id;
+
+  private readonly _id = signal<ThemeId>(this.preview ?? themeById(read())?.id ?? DEFAULT_THEME);
   readonly id = this._id.asReadonly();
   readonly theme = computed<Theme>(() => themeById(this._id())!);
   readonly themes = THEMES;
@@ -41,9 +49,7 @@ export class ThemeStore {
       this.applied.push(name);
     }
     root.dataset['theme'] = theme.id;
-    this.document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme.base.bg);
+    this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.base.bg);
   }
 }
 

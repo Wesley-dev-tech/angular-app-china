@@ -12,7 +12,11 @@ function toRgb(hex: string): Rgb {
 
 function toHex([r, g, b]: Rgb): string {
   return `#${[r, g, b]
-    .map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0'))
+    .map((v) =>
+      Math.round(Math.min(255, Math.max(0, v)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
     .join('')}`;
 }
 

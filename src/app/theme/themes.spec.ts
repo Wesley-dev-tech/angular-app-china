@@ -29,7 +29,9 @@ describe('themes', () => {
       const v = themeVars(theme);
       const backgrounds = [v['--bg']!, v['--surface']!, v['--surface-2']!];
       const atLeast = (fg: string, bgs: string[], ratio: number) =>
-        bgs.forEach((bg) => expect(contrast(v[fg]!, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(ratio));
+        bgs.forEach((bg) =>
+          expect(contrast(v[fg]!, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(ratio),
+        );
 
       it('has readable text on every background', () => {
         atLeast('--text', backgrounds, 4.5);
