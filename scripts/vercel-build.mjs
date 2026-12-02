@@ -40,10 +40,15 @@ const FUNCTION_RUNTIME = 'nodejs24.x';
 
 /** Files from the Angular build with a content hash in their name: safe to cache forever. */
 const HASHED_ASSET =
-  '^/(?:(?:main|chunk|polyfills|styles|scripts|worker)-[A-Za-z0-9]{8}\\.(?:js|css)|media/.+)$';
+  '^/(?:(?:main|chunk|polyfills|styles|scripts|worker)-[A-Za-z0-9_-]{8}\\.(?:js|css)|media/.+)$';
 
 /** Angular service worker files (ngsw-config.json): always revalidated, never cached. */
 const SERVICE_WORKER_FILES = '^/(?:ngsw-worker\\.js|ngsw\\.json|safety-worker\\.js|worker-basic\\.min\\.js)$';
+
+/** The app shell: the entry page and the manifest, so an installed app never starts from an old copy. */
+const APP_SHELL_FILES = '^/(?:index\\.html|site\\.webmanifest)?$';
+
+const NO_CACHE = { 'Cache-Control': 'no-cache' };
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -65,18 +70,15 @@ const ROUTES = [
     continue: true,
   },
   // PWA: the service worker and its manifest must never be cached, or app updates stall.
-  {
-    src: SERVICE_WORKER_FILES,
-    headers: { 'Cache-Control': 'no-cache' },
-    continue: true,
-  },
+  { src: SERVICE_WORKER_FILES, headers: NO_CACHE, continue: true },
+  { src: APP_SHELL_FILES, headers: NO_CACHE, continue: true },
   // The whole API is one Express app, so one function. Before the filesystem check:
   // an /api URL never falls back to index.html (an unknown one gets the API's JSON 404).
   { src: '^/api(?:/.*)?$', dest: '/api' },
   { handle: 'filesystem' },
   // SPA fallback for the Angular routes (/, /horoscoop, /dierenriem and so on). A path that
   // looks like a file (has an extension) and does not exist stays a real 404.
-  { src: '^/(?!.*\\.[A-Za-z0-9]+$).*$', dest: '/index.html' },
+  { src: '^/(?!.*\\.[A-Za-z0-9]+$).*$', dest: '/index.html', headers: NO_CACHE },
 ];
 
 const step = (message) => console.log(`\n[vercel-build] ${message}`);

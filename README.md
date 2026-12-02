@@ -282,8 +282,19 @@ address bar) and on mobile (Android: _Install app_; iOS Safari: _Share_, then _A
     first time they are used.
   - `/api/weather` uses _freshness_: the network first (5 s timeout), the cached answer when
     offline, for at most one hour. Every other `/api` call: the same, for at most 7 days.
-- **Updates**: the Vercel build sends `ngsw-worker.js`, `ngsw.json` and `safety-worker.js` with
-  `Cache-Control: no-cache`, so a new deploy reaches installed apps on their next visit.
+- **Updates**: the Vercel build sends `ngsw-worker.js`, `ngsw.json`, `safety-worker.js`,
+  `index.html` and `site.webmanifest` with `Cache-Control: no-cache`, so the browser always asks
+  the server for the newest version.
+
+**Automatic updates of the installed app.** You never need to reinstall JiRi after a deploy.
+[`src/app/pwa/app-updates.ts`](src/app/pwa/app-updates.ts) asks the service worker for a new
+version when the app starts, every time it comes back to the foreground, when the device is
+online again and every 15 minutes while it is open. A downloaded version is switched to on its
+own, at a moment that costs nothing: right away when it is ready within 3 seconds after the start
+(before you did anything), otherwise when the app goes to the background or at the next tap on a
+tab or link (that page then loads with the new version). Text you typed but did not send yet is
+never thrown away by an update, and the saved profile stays. The manifest keeps a fixed `id`
+(`/`), so the home screen icon stays the same app.
 
 Try it locally: `ng build`, then serve `dist/china-app/browser` with any static server that
 falls back to `index.html` (a service worker needs `localhost` or HTTPS).

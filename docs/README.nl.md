@@ -222,9 +222,20 @@ beginscherm_).
     lettertypes worden bewaard zodra ze voor het eerst nodig zijn.
   - `/api/weather` gebruikt _freshness_: eerst het netwerk (5 s wachten), offline het bewaarde
     antwoord, hoogstens een uur oud. Elke andere `/api`-aanroep: hetzelfde, hoogstens 7 dagen.
-- **Updates**: de Vercel-build stuurt `ngsw-worker.js`, `ngsw.json` en `safety-worker.js` mee
-  met `Cache-Control: no-cache`, zodat een nieuwe deploy geïnstalleerde apps bij het volgende
-  bezoek bereikt.
+- **Updates**: de Vercel-build stuurt `ngsw-worker.js`, `ngsw.json`, `safety-worker.js`,
+  `index.html` en `site.webmanifest` mee met `Cache-Control: no-cache`, zodat de browser altijd
+  bij de server naar de nieuwste versie vraagt.
+
+**Automatische updates van de geïnstalleerde app.** Na een deploy hoef je JiRi nooit opnieuw te
+installeren. [`src/app/pwa/app-updates.ts`](../src/app/pwa/app-updates.ts) vraagt de service
+worker om een nieuwe versie bij het starten, telkens als de app weer op de voorgrond komt, als het
+toestel weer online is en elke 15 minuten zolang de app open staat. Een binnengehaalde versie
+neemt de app zelf in gebruik, op een moment dat niets kost: meteen als ze binnen 3 seconden na de
+start klaar is (voor je iets gedaan hebt), anders zodra de app naar de achtergrond gaat of bij de
+volgende tik op een tab of link (die pagina laadt dan met de nieuwe versie). Tekst die je typte
+maar nog niet verstuurde, gaat door een update nooit verloren, en het bewaarde profiel blijft
+staan. Het manifest houdt een vaste `id` (`/`), zodat het icoon op je beginscherm dezelfde app
+blijft.
 
 Lokaal proberen: `ng build`, en serveer daarna `dist/china-app/browser` met een statische server
 die terugvalt op `index.html` (een service worker heeft `localhost` of HTTPS nodig).
