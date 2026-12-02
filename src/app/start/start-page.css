@@ -99,33 +99,20 @@
   transform: translateX(3px);
 }
 
-/* ── what is in the result: a title and one line, then three equal cards ── */
+/* ── what is in the result: one card like "De twaalf dieren", its label on top and three equal
+   tiles inside, with the same rim and corners as the animal tiles ── */
 .features {
-  display: grid;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
 }
 
-/* Title and line on one baseline from 768px, stacked on phones. */
-.features-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-}
-
-.features-title {
-  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-}
-
-.features-intro {
-  color: var(--text-2);
-  font-size: 0.9375rem;
+.features .card-label {
+  margin: 0;
 }
 
 .features-list {
   display: grid;
-  gap: var(--gap);
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -133,6 +120,13 @@
 
 .feature {
   min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.feature .card-label {
+  margin-bottom: 10px;
 }
 
 .feature-title {
