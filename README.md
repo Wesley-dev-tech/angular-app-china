@@ -46,6 +46,8 @@ _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 - **WeChat look**: light grey background, white list cells, chat bubbles, a tab bar, WeChat green
   and Chinese characters (with pinyin) as design elements. Responsive from small phones up.
 - Fully **Dutch UI** (`nl-BE` formatting for dates and times).
+- Its own house style (colours, type, Chinese characters, icons), documented in the
+  [brand guide](docs/huisstijl.md).
 
 ## Tech stack
 
