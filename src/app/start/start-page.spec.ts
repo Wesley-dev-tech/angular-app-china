@@ -282,6 +282,36 @@ describe('StartPage, the saved profile, "Wissen", "Opnieuw" and "Naar de start"'
     return root.querySelectorAll('[aria-invalid="true"]').length;
   }
 
+  it('puts the title first, then the form, then the intro with the preview (DOM and Tab order)', async () => {
+    const { root } = await open();
+    const start = root.querySelector('.start')!;
+    const order = [...start.children].map((el) =>
+      el.classList.contains('hero-head')
+        ? 'title'
+        : el.matches('form')
+          ? 'form'
+          : el.classList.contains('hero')
+            ? 'hero'
+            : null,
+    );
+    expect(order.filter(Boolean)).toEqual(['title', 'form', 'hero']);
+    // The head card holds the title and the intro; the preview card only the preview.
+    expect(start.querySelector('h1')?.closest('.hero-head')).not.toBeNull();
+    expect(start.querySelector('.lead')?.closest('.hero-head')).not.toBeNull();
+    expect(start.querySelector('app-result-preview')?.closest('.hero')).not.toBeNull();
+    expect(start.querySelector('.hero .lead')).toBeNull();
+
+    // The first headings: the h1, then the form.
+    const headings = [...start.querySelectorAll('h1, h2')].map((h) => h.textContent!.trim());
+    expect(headings.slice(0, 2)).toEqual(['Jouw weer en Chinese horoscoop', 'Jouw gegevens']);
+
+    // The first stop for Tab is in the form card.
+    const focusable = start.querySelector<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), [tabindex="0"]',
+    );
+    expect(focusable?.closest('form')).not.toBeNull();
+  });
+
   it('opens empty on a first visit, without errors, without moving the focus; Wissen is off', async () => {
     const { root, name, city, clear } = await open();
 

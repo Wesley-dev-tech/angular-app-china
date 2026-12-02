@@ -1,5 +1,11 @@
+<!--
+  Order in the page (also the reading and Tab order): the head card (title and intro), the form,
+  then the preview. Phones and small desktops show three cards in that order; from 1280px the
+  head and the preview join into one hero card on the left (see start-page.css), the form on the
+  right.
+-->
 <div class="page start">
-  <section class="card hero" aria-labelledby="start-title">
+  <div class="card hero-head">
     <p class="card-label hero-label">
       <span class="label-hanzi brush" lang="zh-Hans" aria-hidden="true">{{ brand.hanzi }}</span>
       Geluksdag
@@ -9,10 +15,7 @@
       Vul je naam, geboortedatum en stad in. Je krijgt het weer van nu, je Chinese dier, je element
       en een wijsheid die bij je past.
     </p>
-
-    <!-- A preview of your result, filled in from the form while you type. -->
-    <app-result-preview [birthDate]="previewBirthDate()" [city]="previewCity()" />
-  </section>
+  </div>
 
   <form
     #formCard
@@ -117,6 +120,11 @@
       </button>
     </div>
   </form>
+
+  <div class="card hero">
+    <!-- A preview of your result, filled in from the form while you type. -->
+    <app-result-preview [birthDate]="previewBirthDate()" [city]="previewCity()" />
+  </div>
 
   <!-- What the result page shows: a title says what these three tiles are about. -->
   <section class="card features" aria-labelledby="features-title">
