@@ -31,6 +31,7 @@ import {
 import { ChinaApi } from '../api/china-api';
 import { BRAND } from '../brand/brand';
 import { FlipSeal, FlipTrigger } from '../brand/flip-seal';
+import { NoLongPress } from '../ui/no-long-press/no-long-press';
 import {
   birthDateProblem,
   cityProblem,
@@ -86,6 +87,7 @@ const asError = (kind: string, message: string | null) => (message ? { kind, mes
     CityField,
     FlipSeal,
     FlipTrigger,
+    NoLongPress,
     RouterLink,
     ResultPreview,
   ],

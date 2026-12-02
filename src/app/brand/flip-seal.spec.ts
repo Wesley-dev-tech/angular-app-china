@@ -28,9 +28,13 @@ class Host {
 }
 
 /** A pointer event as the browser sends it; the test DOM has no PointerEvent of its own. */
-function pointer(type: string, pointerType = 'mouse'): Event {
+function pointer(type: string, pointerType = 'mouse', x = 0): Event {
   const event = new Event(type);
-  Object.defineProperty(event, 'pointerType', { value: pointerType });
+  Object.defineProperties(event, {
+    pointerType: { value: pointerType },
+    clientX: { value: x },
+    clientY: { value: 0 },
+  });
   return event;
 }
 
@@ -86,6 +90,7 @@ describe('FlipSeal', () => {
     // A finger also sends pointerenter and pointerleave: those do not decide here.
     tile.dispatchEvent(pointer('pointerenter', 'touch'));
     tile.dispatchEvent(pointer('pointerdown', 'touch'));
+    tile.dispatchEvent(pointer('pointerup', 'touch'));
     tile.dispatchEvent(pointer('pointerleave', 'touch'));
     fixture.detectChanges();
     expect(seal.classList).toContain('flipped');
@@ -96,6 +101,30 @@ describe('FlipSeal', () => {
 
     vi.advanceTimersByTime(100);
     fixture.detectChanges();
+    expect(seal.classList).not.toContain('flipped');
+  });
+
+  it('does not turn over when a finger rests on the tile (a long press)', async () => {
+    const { fixture, tile, seal } = await render();
+    vi.useFakeTimers();
+
+    tile.dispatchEvent(pointer('pointerdown', 'touch'));
+    vi.advanceTimersByTime(800);
+    fixture.detectChanges();
+    expect(seal.classList).not.toContain('flipped');
+
+    tile.dispatchEvent(pointer('pointerup', 'touch'));
+    fixture.detectChanges();
+    expect(seal.classList).not.toContain('flipped');
+  });
+
+  it('does not turn over when a swipe starts on the tile', async () => {
+    const { fixture, tile, seal } = await render();
+
+    tile.dispatchEvent(pointer('pointerdown', 'touch', 0));
+    tile.dispatchEvent(pointer('pointerup', 'touch', -90));
+    fixture.detectChanges();
+
     expect(seal.classList).not.toContain('flipped');
   });
 

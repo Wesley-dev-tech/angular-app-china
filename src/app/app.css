@@ -353,9 +353,10 @@
     }
   }
 
-  /* A sideways swipe over the page is ours (it goes to the next tab); scrolling up and down and
-     zooming stay with the browser. */
-  main {
+  /* A sideways swipe over the page or along the bar is ours (it goes to another tab); scrolling
+     up and down and zooming stay with the browser. */
+  main,
+  .main-nav {
     touch-action: pan-y pinch-zoom;
   }
 }

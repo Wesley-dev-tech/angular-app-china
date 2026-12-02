@@ -161,12 +161,14 @@
           @let a = c.animal;
           @let now = c.year === currentYear();
           <li>
-            <!-- Pointing at a tile turns its seal over, as on Dierenriem. -->
+            <!-- Pointing at a tile turns its seal over, as on Dierenriem; resting a finger on it
+                 does nothing. -->
             <a
               class="cycle-item"
               [class.is-now]="now"
               [attr.data-animal]="a.key"
               appFlipTrigger
+              appNoLongPress
               routerLink="/dierenriem"
               [queryParams]="{ dier: a.key }"
             >

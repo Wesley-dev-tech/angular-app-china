@@ -40,16 +40,26 @@ const OPEN_PANEL = [
   '[role="combobox"][aria-expanded="true"]',
 ].join(', ');
 
+/** After a swipe the finger lifts; the click the browser may still send then is swallowed. */
+const SWALLOW_CLICK_MS = 600;
+
 type Phase = 'idle' | 'pending' | 'horizontal' | 'ignored';
 
+/** `page`: swipe over the page, the next tab comes in from the right (swipe left for it).
+ *  `bar`: drag along the tab bar, the indicator follows the finger (drag right for the next). */
+export type SwipeMode = 'page' | 'bar';
+
 /**
- * Swipe sideways over the page to go to the previous or next tab of the bottom tab bar
- * (phones only, touch only). An extra: every tab stays one tap away (WCAG 2.5.1).
+ * Swipe sideways to go to the previous or next tab of the bottom tab bar (phones only, touch
+ * only). An extra: every tab stays one tap away (WCAG 2.5.1).
  *
- * Vertical scrolling is left to the browser: the direction is decided after the first
- * SWIPE_DECIDE_PX and a vertical gesture is ignored to the end. The host needs
- * `touch-action: pan-y pinch-zoom`, so the browser itself does nothing sideways. The listeners
- * are passive; nothing is ever prevented.
+ * Built on touch events, not pointer events: the browser ends pointer events (pointercancel) as
+ * soon as it claims a touch for itself, for instance on a link or a button, while touch events
+ * run to the end. Vertical scrolling is left to the browser: the direction is decided after the
+ * first SWIPE_DECIDE_PX and a vertical gesture is ignored to the end. The host needs
+ * `touch-action: pan-y pinch-zoom`, so the browser itself does nothing sideways. The touch
+ * listeners are passive; only the click that may follow a swipe is stopped, so a swipe that
+ * starts on a tile or a tab never opens it.
  *
  * `progress()` is how far the finger has dragged towards the next tab (positive) or the previous
  * one (negative), in tabs, for the indicator in the tab bar.
@@ -65,35 +75,37 @@ type Phase = 'idle' | 'pending' | 'horizontal' | 'ignored';
 export class SwipeTabs {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-  /** Is there a tab to the left (swipe right) or to the right (swipe left)? */
+  readonly swipeMode = input<SwipeMode>('page');
+  /** The number of tabs (for `bar`: the indicator moves one tab per tab width). */
+  readonly tabCount = input(3);
+  /** Is there a tab before (on the left) and after (on the right) the current one? */
   readonly canSwipePrevious = input(false);
   readonly canSwipeNext = input(false);
 
-  /** 1: go to the next tab (on the right), -1: the previous one (on the left). */
-  readonly swipeTab = output<1 | -1>();
+  /** How many tabs to move: 1 is the next tab (on the right), -1 the previous one. */
+  readonly swipeTab = output<number>();
 
   private readonly dx = signal(0);
   private readonly settling = signal(false);
   private readonly calm = signal(false);
   private phase: Phase = 'idle';
-  private pointerId = -1;
+  private touchId: number | null = null;
   private startX = 0;
   private startY = 0;
   private startTime = 0;
+  private swallowClickUntil = 0;
 
-  /** True while a finger drags the page sideways. */
+  /** True while a finger drags sideways. */
   readonly dragging = signal(false);
 
-  /** The sideways drag in tabs (one screen width is one tab), towards an existing tab only. */
+  /** The drag in tabs, towards the next tab (positive) or the previous one (negative). */
   readonly progress = computed(() => {
     if (!this.dragging() || this.calm()) return 0;
-    const dx = this.allowed(this.dx());
-    const width = this.host.clientWidth || 1;
-    return Math.max(-1, Math.min(1, -dx / width));
+    return this.tabs(this.allowed(this.dx()));
   });
 
   protected readonly transform = computed(() => {
-    if (!this.dragging() || this.calm()) return null;
+    if (this.swipeMode() !== 'page' || !this.dragging() || this.calm()) return null;
     const shift = this.allowed(this.dx()) / 4;
     const px = Math.max(-SWIPE_MAX_SHIFT_PX, Math.min(SWIPE_MAX_SHIFT_PX, shift));
     return px === 0 ? null : `translateX(${px}px)`;
@@ -105,38 +117,46 @@ export class SwipeTabs {
   );
 
   constructor() {
-    const options: AddEventListenerOptions = { passive: true };
-    const listeners: [string, (event: PointerEvent) => void][] = [
-      ['pointerdown', (e) => this.down(e)],
-      ['pointermove', (e) => this.move(e)],
-      ['pointerup', (e) => this.up(e)],
-      ['pointercancel', (e) => this.cancel(e)],
+    const passive: AddEventListenerOptions = { passive: true };
+    const listeners: [string, EventListener, AddEventListenerOptions][] = [
+      ['touchstart', (e) => this.start(e as TouchEvent), passive],
+      ['touchmove', (e) => this.move(e as TouchEvent), passive],
+      ['touchend', (e) => this.end(e as TouchEvent), passive],
+      ['touchcancel', () => this.reset(true), passive],
+      ['click', (e) => this.click(e), { capture: true }],
     ];
-    for (const [type, listener] of listeners) {
-      this.host.addEventListener(type, listener as EventListener, options);
+    for (const [type, listener, options] of listeners) {
+      this.host.addEventListener(type, listener, options);
     }
     inject(DestroyRef).onDestroy(() => {
-      for (const [type, listener] of listeners) {
-        this.host.removeEventListener(type, listener as EventListener, options);
+      for (const [type, listener, options] of listeners) {
+        this.host.removeEventListener(type, listener, options);
       }
     });
   }
 
-  private down(event: PointerEvent): void {
-    if (event.pointerType !== 'touch' || !event.isPrimary || this.phase !== 'idle') return;
+  private start(event: TouchEvent): void {
+    if (event.touches.length > 1) {
+      // A second finger (zoom): not a swipe.
+      if (this.phase !== 'idle') this.reset(true);
+      return;
+    }
+    const touch = event.changedTouches[0];
+    if (!touch || this.phase !== 'idle') return;
     if (!this.matches(PHONE) || this.blocked(event.target)) return;
     this.phase = 'pending';
-    this.pointerId = event.pointerId;
-    this.startX = event.clientX;
-    this.startY = event.clientY;
+    this.touchId = touch.identifier;
+    this.startX = touch.clientX;
+    this.startY = touch.clientY;
     this.startTime = event.timeStamp;
     this.settling.set(false);
   }
 
-  private move(event: PointerEvent): void {
-    if (event.pointerId !== this.pointerId) return;
-    const dx = event.clientX - this.startX;
-    const dy = event.clientY - this.startY;
+  private move(event: TouchEvent): void {
+    const touch = this.ours(event.changedTouches);
+    if (!touch) return;
+    const dx = touch.clientX - this.startX;
+    const dy = touch.clientY - this.startY;
     if (this.phase === 'pending') {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_DECIDE_PX) return;
       if (Math.abs(dx) <= Math.abs(dy)) {
@@ -151,36 +171,71 @@ export class SwipeTabs {
     if (this.phase === 'horizontal') this.dx.set(dx);
   }
 
-  private up(event: PointerEvent): void {
-    if (event.pointerId !== this.pointerId) return;
+  private end(event: TouchEvent): void {
+    const touch = this.ours(event.changedTouches);
+    if (!touch) return;
     const horizontal = this.phase === 'horizontal';
-    const dx = event.clientX - this.startX;
-    const dy = event.clientY - this.startY;
+    const dx = touch.clientX - this.startX;
+    const dy = touch.clientY - this.startY;
     const ms = Math.max(1, event.timeStamp - this.startTime);
-    const direction = dx < 0 ? 1 : -1;
-    const go = horizontal && isSwipe(dx, dy, ms) && this.allowed(dx) !== 0;
-    this.reset(!go);
-    if (go) this.swipeTab.emit(direction);
+    const steps = horizontal ? this.steps(dx, dy, ms) : 0;
+    this.reset(steps === 0);
+    if (horizontal) this.swallowClickUntil = Date.now() + SWALLOW_CLICK_MS;
+    if (steps !== 0) this.swipeTab.emit(steps);
   }
 
-  private cancel(event: PointerEvent): void {
-    if (event.pointerId === this.pointerId) this.reset(true);
+  /** How many tabs a finished drag moves (0: none, it springs back). */
+  private steps(dx: number, dy: number, ms: number): number {
+    const allowed = this.allowed(dx);
+    if (allowed === 0) return 0;
+    const flick = isSwipe(dx, dy, ms) ? Math.sign(this.tabs(allowed)) : 0;
+    if (this.swipeMode() === 'page') return flick;
+    // The bar: to the tab the indicator is nearest to, or the neighbour after a flick.
+    return Math.round(this.tabs(allowed)) || flick;
+  }
+
+  /** A drag in px as tabs towards the next tab. */
+  private tabs(dx: number): number {
+    if (this.swipeMode() === 'bar') {
+      const tab = this.host.clientWidth / Math.max(1, this.tabCount()) || 1;
+      return dx / tab;
+    }
+    const width = this.host.clientWidth || 1;
+    return Math.max(-1, Math.min(1, -dx / width));
+  }
+
+  /** The click that follows a swipe does not open the tile or the tab under the finger. */
+  private click(event: Event): void {
+    if (Date.now() >= this.swallowClickUntil) return;
+    this.swallowClickUntil = 0;
+    event.preventDefault();
+    event.stopImmediatePropagation();
   }
 
   /** Back to rest; after a short swipe the page springs back into place. */
   private reset(springBack: boolean): void {
     this.settling.set(springBack && this.transform() !== null);
     this.phase = 'idle';
-    this.pointerId = -1;
+    this.touchId = null;
     this.dragging.set(false);
     this.dx.set(0);
   }
 
   /** The drag, or 0 towards a side without a tab (no wrapping around). */
   private allowed(dx: number): number {
-    if (dx < 0 && !this.canSwipeNext()) return 0;
-    if (dx > 0 && !this.canSwipePrevious()) return 0;
+    const towardsNext = this.swipeMode() === 'bar' ? dx > 0 : dx < 0;
+    if (dx !== 0 && towardsNext && !this.canSwipeNext()) return 0;
+    if (dx !== 0 && !towardsNext && !this.canSwipePrevious()) return 0;
     return dx;
+  }
+
+  private ours(touches: TouchList): Touch | undefined {
+    if (this.touchId === null) return undefined;
+    for (let i = 0; i < touches.length; i++) {
+      const touch = touches[i];
+      if (touch && touch.identifier === this.touchId) return touch;
+    }
+    return undefined;
   }
 
   private blocked(target: EventTarget | null): boolean {

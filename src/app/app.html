@@ -9,16 +9,25 @@
     </a>
 
     <!-- One menu: pills in the header from 768px, a fixed tab bar at the bottom below that.
-         On phones one piece of glass marks the current tab and slides along (also during a swipe). -->
+         On phones one pill marks the current tab and slides along (also during a swipe); it
+         follows a finger dragged along the bar. -->
     <nav
+      #barSwipe="swipeTabs"
       class="main-nav"
       aria-label="Hoofdmenu"
       [class.is-swiping]="swiping()"
       [style.--tab-pos]="indicatorPosition()"
+      appSwipeTabs
+      swipeMode="bar"
+      [tabCount]="tabCount"
+      [canSwipePrevious]="activeTab() > 0"
+      [canSwipeNext]="activeTab() >= 0 && activeTab() < tabCount - 1"
+      (swipeTab)="swipeTo($event)"
     >
       <span class="nav-indicator" [class.is-hidden]="activeTab() < 0" aria-hidden="true"></span>
       <a
         #tab
+        appNoLongPress
         routerLink="/"
         routerLinkActive="active"
         [routerLinkActiveOptions]="homeMatch"
@@ -30,6 +39,7 @@
       </a>
       <a
         #tab
+        appNoLongPress
         routerLink="/horoscoop"
         [queryParams]="lastProfile()"
         routerLinkActive="active"
@@ -42,6 +52,7 @@
       </a>
       <a
         #tab
+        appNoLongPress
         routerLink="/dierenriem"
         routerLinkActive="active"
         [routerLinkActiveOptions]="tabMatch"
@@ -57,6 +68,7 @@
 
 <!-- On phones a sideways swipe over the page goes to the neighbouring tab (an extra to a tap). -->
 <main
+  #pageSwipe="swipeTabs"
   id="inhoud"
   tabindex="-1"
   appSwipeTabs

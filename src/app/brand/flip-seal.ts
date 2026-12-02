@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import type { Animal } from '../api/china.models';
+import { LONG_PRESS_MS, PRESS_SLOP_PX } from '../ui/no-long-press/no-long-press';
 import { AnimalPicture } from './animal-picture';
 
 /** How long a tapped seal stays turned over: the turn (0.45s) plus about 1.4s to look at it. */
@@ -17,8 +18,9 @@ export const TOUCH_SHOW_MS = 1850;
 /**
  * Put this on the element that turns a seal over: a tile, a link or a button with an
  * `<app-flip-seal>` inside. A mouse over it or keyboard focus on it (:focus-visible) turns the
- * seal until the mouse leaves or the focus goes; a finger turns it for a moment and it turns
- * back by itself (touch screens have no hover). The element gets the class `flipped` meanwhile.
+ * seal until the mouse leaves or the focus goes; a tap of a finger turns it for a moment and it
+ * turns back by itself (touch screens have no hover). A finger that swipes or rests (a long press)
+ * turns nothing. The element gets the class `flipped` meanwhile.
  */
 @Directive({
   selector: '[appFlipTrigger]',
@@ -26,7 +28,8 @@ export const TOUCH_SHOW_MS = 1850;
     '[class.flipped]': 'flipped()',
     '(pointerenter)': 'pointerOver($event, true)',
     '(pointerleave)': 'pointerOver($event, false)',
-    '(pointerdown)': 'tap($event)',
+    '(pointerdown)': 'press($event)',
+    '(pointerup)': 'tap($event)',
     '(focus)': 'focused.set(visibleFocus())',
     '(blur)': 'focused.set(false)',
   },
@@ -38,6 +41,7 @@ export class FlipTrigger {
   protected readonly focused = signal(false);
   private readonly tapped = signal(false);
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private pressed: { x: number; y: number; time: number } | null = null;
 
   /** Whether the seal inside shows its back. */
   readonly flipped = computed(() => this.hovered() || this.focused() || this.tapped());
@@ -46,15 +50,27 @@ export class FlipTrigger {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
-  /** A mouse or pen; a finger is handled on pointerdown (it also sends enter and leave). */
+  /** A mouse or pen; a finger is handled on pointerdown and pointerup (it also sends enter and leave). */
   protected pointerOver(event: PointerEvent, over: boolean): void {
     if (event.pointerType !== 'touch') {
       this.hovered.set(over);
     }
   }
 
+  protected press(event: PointerEvent): void {
+    this.pressed = event.pointerType === 'touch' ? { ...point(event), time: Date.now() } : null;
+  }
+
+  /** Only a short tap that stayed in place: not a swipe, not a finger that rested. */
   protected tap(event: PointerEvent): void {
-    if (event.pointerType !== 'touch') {
+    const press = this.pressed;
+    this.pressed = null;
+    if (event.pointerType !== 'touch' || !press) {
+      return;
+    }
+    const { x, y } = point(event);
+    const long = Date.now() - press.time >= LONG_PRESS_MS;
+    if (long || Math.hypot(x - press.x, y - press.y) > PRESS_SLOP_PX) {
       return;
     }
     clearTimeout(this.timer);
@@ -70,6 +86,10 @@ export class FlipTrigger {
       return false;
     }
   }
+}
+
+function point(event: PointerEvent): { x: number; y: number } {
+  return { x: event.clientX ?? 0, y: event.clientY ?? 0 };
 }
 
 /**

@@ -1,23 +1,25 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, RouterLink } from '@angular/router';
 import { App } from './app';
 import { BRAND } from './brand/brand';
 import { Profile } from './profile/profile';
 import { ProfileStore } from './profile/profile.store';
 
-@Component({ template: '<p class="page">Page</p>' })
+/** A page with a tile that opens Dierenriem, like the twelve animals on the start page. */
+@Component({
+  imports: [RouterLink],
+  template: '<p class="page">Page</p><a class="tile" routerLink="/dierenriem">Tile</a>',
+})
 class Page {}
 
-/** The test DOM has no PointerEvent: an Event with the fields the swipe reads. */
-function pointer(type: string, x: number, time: number, pointerType = 'touch'): Event {
-  const event = new Event(type, { bubbles: true });
+/** A touch event as a phone sends it (the test DOM has no Touch of its own). */
+function touch(type: string, x: number, time: number): Event {
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  const point = { identifier: 1, clientX: x, clientY: 0 };
   Object.defineProperties(event, {
-    pointerType: { value: pointerType },
-    pointerId: { value: 1 },
-    isPrimary: { value: true },
-    clientX: { value: x },
-    clientY: { value: 0 },
+    touches: { value: type === 'touchend' ? [] : [point] },
+    changedTouches: { value: [point] },
     timeStamp: { value: time },
   });
   return event;
@@ -164,12 +166,12 @@ describe('App', () => {
       fixture: { whenStable(): Promise<unknown> },
       target: Element,
       dx: number,
-      pointerType = 'touch',
+      ms = 200,
     ): Promise<void> {
-      target.dispatchEvent(pointer('pointerdown', 0, 1000, pointerType));
-      target.dispatchEvent(pointer('pointermove', dx / 4, 1050, pointerType));
-      target.dispatchEvent(pointer('pointermove', dx, 1150, pointerType));
-      target.dispatchEvent(pointer('pointerup', dx, 1200, pointerType));
+      target.dispatchEvent(touch('touchstart', 0, 1000));
+      target.dispatchEvent(touch('touchmove', dx / 4, 1000 + ms / 4));
+      target.dispatchEvent(touch('touchmove', dx, 1000 + ms / 2));
+      target.dispatchEvent(touch('touchend', dx, 1000 + ms));
       await fixture.whenStable();
     }
 
@@ -219,11 +221,50 @@ describe('App', () => {
       const { fixture, router, main } = await open('/horoscoop');
 
       await swipe(fixture, main, -20);
-      await swipe(fixture, main, -90, 'mouse');
+      // A mouse sends no touch events.
+      main.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 0 }));
+      main.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: -90 }));
+      main.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: -90 }));
+      await fixture.whenStable();
       phone = false;
       await swipe(fixture, main, -90);
 
       expect(router.url).toBe('/horoscoop');
+    });
+
+    it('swipes from a tile without opening it', async () => {
+      const { fixture, router, main } = await open('/');
+      const tile = main.querySelector<HTMLAnchorElement>('a.tile')!;
+
+      await swipe(fixture, tile, -90);
+      // The click a browser may send when the finger lifts.
+      tile.click();
+      await fixture.whenStable();
+
+      expect(router.url).toBe('/horoscoop');
+    });
+
+    it('goes to the tab the pill is dragged to along the bar, without opening the tab under the finger', async () => {
+      const { fixture, router, root } = await open('/');
+      const nav = root.querySelector<HTMLElement>('nav.main-nav')!;
+      Object.defineProperty(nav, 'clientWidth', { value: 360 });
+      const start = tabLinks(root)[0]!;
+
+      await swipe(fixture, start, 130, 900);
+      start.click();
+      await fixture.whenStable();
+
+      expect(router.url).toBe('/horoscoop');
+      expect(indicatorAt(root)).toBe('1');
+    });
+
+    it('still opens a tab with a tap', async () => {
+      const { fixture, router, root } = await open('/');
+
+      tabLinks(root)[2]!.click();
+      await fixture.whenStable();
+
+      expect(router.url).toBe('/dierenriem');
     });
   });
 });

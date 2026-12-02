@@ -11,11 +11,12 @@ import { faDragon, faHouse, faScroll } from '@fortawesome/free-solid-svg-icons';
 import { BRAND } from './brand/brand';
 import { Logo } from './brand/logo';
 import { ProfileStore } from './profile/profile.store';
+import { NoLongPress } from './ui/no-long-press/no-long-press';
 import { SwipeTabs } from './ui/swipe-tabs/swipe-tabs';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FaIconComponent, Logo, SwipeTabs],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FaIconComponent, Logo, SwipeTabs, NoLongPress],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -45,7 +46,9 @@ export class App {
 
   /** The tab links in menu order: a swipe follows exactly the same links as a tap. */
   private readonly tabs = viewChildren('tab', { read: RouterLink });
-  private readonly swipe = viewChild(SwipeTabs);
+  /** Swiping over the page and along the tab bar. */
+  private readonly pageSwipe = viewChild<SwipeTabs>('pageSwipe');
+  private readonly barSwipe = viewChild<SwipeTabs>('barSwipe');
 
   /** The index of the current page's tab (-1: none), as routerLinkActive sees it. */
   protected readonly activeTab = signal(-1);
@@ -56,10 +59,13 @@ export class App {
   protected readonly tabCount = 3;
 
   /** Where the indicator in the tab bar stands, in tabs; it follows a swipe in progress. */
-  protected readonly indicatorPosition = computed(
-    () => (this.swipeTarget() ?? this.activeTab()) + (this.swipe()?.progress() ?? 0),
+  protected readonly indicatorPosition = computed(() => {
+    const drag = (this.pageSwipe()?.progress() ?? 0) + (this.barSwipe()?.progress() ?? 0);
+    return clamp((this.swipeTarget() ?? this.activeTab()) + drag, 0, this.tabCount - 1);
+  });
+  protected readonly swiping = computed(
+    () => !!(this.pageSwipe()?.dragging() || this.barSwipe()?.dragging()),
   );
-  protected readonly swiping = computed(() => this.swipe()?.dragging() ?? false);
 
   /** For the copyright line in the footer. */
   protected readonly year = new Date().getFullYear();
@@ -69,13 +75,17 @@ export class App {
     else if (this.activeTab() === index) this.activeTab.set(-1);
   }
 
-  /** A swipe over the page: the same navigation as a tap on the neighbouring tab. */
-  protected swipeTo(direction: 1 | -1): void {
+  /** A swipe: the same navigation as a tap on the tab it lands on. */
+  protected swipeTo(steps: number): void {
     const current = this.activeTab();
-    const target = current + direction;
+    const target = clamp(current + steps, 0, this.tabCount - 1);
     const tree = this.tabs()[target]?.urlTree;
-    if (current < 0 || !tree) return;
+    if (current < 0 || target === current || !tree) return;
     this.swipeTarget.set(target);
     void this.router.navigateByUrl(tree).finally(() => this.swipeTarget.set(null));
   }
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }

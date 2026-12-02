@@ -1,43 +1,40 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { isSwipe, SwipeTabs } from './swipe-tabs';
+import { isSwipe, SwipeMode, SwipeTabs } from './swipe-tabs';
 
 @Component({
   imports: [SwipeTabs],
   template: `
     <main
       appSwipeTabs
+      [swipeMode]="mode()"
       [canSwipePrevious]="previous()"
       [canSwipeNext]="next()"
       (swipeTab)="swipes.push($event)"
     >
       <p class="text">Some text</p>
+      <button type="button" class="tile" (click)="clicks = clicks + 1">Tile</button>
       <input class="field" />
       <div class="scroller" style="overflow-x: auto"><span class="cell">wide</span></div>
     </main>
   `,
 })
 class Host {
+  readonly mode = signal<SwipeMode>('page');
   readonly previous = signal(true);
   readonly next = signal(true);
-  readonly swipes: (1 | -1)[] = [];
+  readonly swipes: number[] = [];
+  clicks = 0;
 }
 
-/** The test DOM has no PointerEvent: an Event with the fields the directive reads. */
-function pointer(
-  type: string,
-  x: number,
-  y: number,
-  time: number,
-  pointerType = 'touch',
-): Event {
+/** A touch event as a phone sends it (the test DOM has no Touch of its own). */
+function touch(type: string, x: number, y: number, time: number, fingers = 1): Event {
   const event = new Event(type, { bubbles: true });
+  const point = { identifier: 1, clientX: x, clientY: y };
+  const down = type === 'touchend' || type === 'touchcancel' ? [] : [point];
   Object.defineProperties(event, {
-    pointerType: { value: pointerType },
-    pointerId: { value: 1 },
-    isPrimary: { value: true },
-    clientX: { value: x },
-    clientY: { value: y },
+    touches: { value: fingers > 1 ? [point, { ...point, identifier: 2 }] : down },
+    changedTouches: { value: [point] },
     timeStamp: { value: time },
   });
   return event;
@@ -64,20 +61,14 @@ describe('SwipeTabs', () => {
     return { fixture, host: fixture.componentInstance, root, main, directive };
   }
 
-  /** A gesture from (0, 0) via the given points, the last one is where the finger lifts. */
-  function swipe(
-    target: Element,
-    points: [number, number][],
-    ms = 200,
-    pointerType = 'touch',
-  ): void {
-    target.dispatchEvent(pointer('pointerdown', 0, 0, 1000, pointerType));
+  /** A gesture from (0, 0) via the given points; the last one is where the finger lifts. */
+  function swipe(target: Element, points: [number, number][], ms = 200): void {
+    target.dispatchEvent(touch('touchstart', 0, 0, 1000));
     points.forEach(([x, y], i) => {
-      const time = 1000 + (ms * (i + 1)) / points.length;
-      target.dispatchEvent(pointer('pointermove', x, y, time, pointerType));
+      target.dispatchEvent(touch('touchmove', x, y, 1000 + (ms * (i + 1)) / points.length));
     });
     const [x, y] = points[points.length - 1]!;
-    target.dispatchEvent(pointer('pointerup', x, y, 1000 + ms, pointerType));
+    target.dispatchEvent(touch('touchend', x, y, 1000 + ms));
   }
 
   it('goes to the next tab on a swipe to the left', () => {
@@ -104,13 +95,30 @@ describe('SwipeTabs', () => {
     expect(host.swipes).toEqual([1]);
   });
 
-  it('leaves vertical scrolling alone', () => {
-    const { host, main } = setup();
+  it('swipes from a tile, and the click that follows does not open the tile', () => {
+    const { host, root } = setup();
+    const tile = root.querySelector<HTMLButtonElement>('.tile')!;
+
+    swipe(tile, [[-20, 0], [-90, 0]]);
+    tile.click();
+
+    expect(host.swipes).toEqual([1]);
+    expect(host.clicks).toBe(0);
+
+    // A tap afterwards opens it as before.
+    tile.click();
+    expect(host.clicks).toBe(1);
+  });
+
+  it('leaves vertical scrolling alone, and a tap on a tile still works', () => {
+    const { host, root, main } = setup();
 
     // Decided as vertical after 10px; the sideways move that follows no longer counts.
     swipe(main, [[2, 14], [-90, 30]]);
+    root.querySelector<HTMLButtonElement>('.tile')!.click();
 
     expect(host.swipes).toEqual([]);
+    expect(host.clicks).toBe(1);
   });
 
   it('does nothing on a short or slow swipe', () => {
@@ -161,11 +169,25 @@ describe('SwipeTabs', () => {
     expect(host.swipes).toEqual([]);
   });
 
-  it('ignores the mouse and the pen', () => {
+  it('ignores the mouse and the pen (they send no touch events)', () => {
+    const { host, main } = setup();
+    const mouse = (type: string, x: number) =>
+      main.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x }));
+
+    mouse('pointerdown', 0);
+    mouse('pointermove', -90);
+    mouse('pointerup', -90);
+
+    expect(host.swipes).toEqual([]);
+  });
+
+  it('stops when a second finger comes (zoom)', () => {
     const { host, main } = setup();
 
-    swipe(main, [[-20, 0], [-90, 0]], 200, 'mouse');
-    swipe(main, [[-20, 0], [-90, 0]], 200, 'pen');
+    main.dispatchEvent(touch('touchstart', 0, 0, 1000));
+    main.dispatchEvent(touch('touchmove', -30, 0, 1050));
+    main.dispatchEvent(touch('touchstart', -30, 0, 1060, 2));
+    main.dispatchEvent(touch('touchend', -90, 0, 1150));
 
     expect(host.swipes).toEqual([]);
   });
@@ -183,34 +205,87 @@ describe('SwipeTabs', () => {
     const { fixture, main, directive } = setup();
     Object.defineProperty(main, 'clientWidth', { value: 400 });
 
-    main.dispatchEvent(pointer('pointerdown', 0, 0, 1000));
-    main.dispatchEvent(pointer('pointermove', -100, 0, 1100));
+    main.dispatchEvent(touch('touchstart', 0, 0, 1000));
+    main.dispatchEvent(touch('touchmove', -100, 0, 1100));
     fixture.detectChanges();
 
     expect(directive.dragging()).toBe(true);
     expect(directive.progress()).toBeCloseTo(0.25);
     expect(main.style.transform).toBe('translateX(-24px)');
 
-    main.dispatchEvent(pointer('pointercancel', -100, 0, 1200));
+    main.dispatchEvent(touch('touchcancel', -100, 0, 1200));
     fixture.detectChanges();
 
     expect(directive.progress()).toBe(0);
     expect(main.style.transform).toBe('');
   });
 
-  it('does not move anything with reduced motion', () => {
+  it('does not move anything with reduced motion, but still changes tab', () => {
     reducedMotion = true;
     const { fixture, host, main, directive } = setup();
 
-    main.dispatchEvent(pointer('pointerdown', 0, 0, 1000));
-    main.dispatchEvent(pointer('pointermove', -90, 0, 1100));
+    main.dispatchEvent(touch('touchstart', 0, 0, 1000));
+    main.dispatchEvent(touch('touchmove', -90, 0, 1100));
     fixture.detectChanges();
 
     expect(directive.progress()).toBe(0);
     expect(main.style.transform).toBe('');
 
-    main.dispatchEvent(pointer('pointerup', -90, 0, 1150));
+    main.dispatchEvent(touch('touchend', -90, 0, 1150));
     expect(host.swipes).toEqual([1]);
+  });
+
+  describe('along the tab bar', () => {
+    function bar() {
+      const setupResult = setup();
+      setupResult.host.mode.set('bar');
+      setupResult.fixture.detectChanges();
+      // Three tabs of 120px.
+      Object.defineProperty(setupResult.main, 'clientWidth', { value: 360 });
+      return setupResult;
+    }
+
+    it('lets the indicator follow the finger, one tab per tab width', () => {
+      const { fixture, main, directive } = bar();
+
+      main.dispatchEvent(touch('touchstart', 0, 0, 1000));
+      main.dispatchEvent(touch('touchmove', 60, 0, 1100));
+      fixture.detectChanges();
+
+      expect(directive.progress()).toBeCloseTo(0.5);
+      // The bar itself never moves.
+      expect(main.style.transform).toBe('');
+    });
+
+    it('goes to the tab the indicator is nearest to when the finger lifts', () => {
+      const { host, main } = bar();
+
+      swipe(main, [[40, 0], [250, 0]], 900);
+      swipe(main, [[-20, 0], [-130, 0]], 900);
+
+      expect(host.swipes).toEqual([2, -1]);
+    });
+
+    it('goes to the neighbour on a flick, and springs back on a short slow drag', () => {
+      const { host, main } = bar();
+
+      swipe(main, [[20, 0], [50, 0]], 80);
+      swipe(main, [[20, 0], [40, 0]], 900);
+
+      expect(host.swipes).toEqual([1]);
+    });
+
+    it('does not open the tab under the finger after a drag', () => {
+      const { host, root, main } = bar();
+      const tile = root.querySelector<HTMLButtonElement>('.tile')!;
+
+      swipe(tile, [[20, 0], [130, 0]], 900);
+      tile.click();
+
+      expect(host.swipes).toEqual([1]);
+      expect(host.clicks).toBe(0);
+      expect(main.style.transform).toBe('');
+    });
   });
 
   it('decides a swipe by distance, direction and speed', () => {
