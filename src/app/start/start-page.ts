@@ -22,6 +22,7 @@ import {
   faCloudSun,
   faDragon,
   faLocationDot,
+  faLock,
   faUser,
   faYinYang,
 } from '@fortawesome/free-solid-svg-icons';
@@ -92,6 +93,7 @@ export class StartPage {
   protected readonly faCakeCandles = faCakeCandles;
   protected readonly faLocationDot = faLocationDot;
   protected readonly faArrowRight = faArrowRight;
+  protected readonly faLock = faLock;
 
   protected readonly brand = BRAND;
 

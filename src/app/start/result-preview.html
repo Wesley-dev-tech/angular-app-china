@@ -30,7 +30,7 @@
     </div>
   </section>
 
-  <!-- Your animal: element of the birth year and the animal, as on Mijn lot. -->
+  <!-- Your animal: element of the birth year and the animal, as on Mijn geluk. -->
   <section class="tile" aria-labelledby="pv-animal">
     <h3 id="pv-animal" class="tile-label">Jouw dier</h3>
     <div class="tile-body" aria-live="polite" [attr.aria-busy]="horoscope.isLoading()">
@@ -43,11 +43,14 @@
         <span class="mark" aria-hidden="true"><app-animal-picture [animal]="h.animal" [size]="56" /></span>
         <p class="text">
           <span class="value">{{ h.element.name }}-{{ h.animal.name }}</span>
-          <span class="sub"
+          <!-- Two lines: the Chinese year, then its translation (left out on the narrowest
+               screens, where the title above already says it). -->
+          <span class="sub year"
             >Chinees jaar {{ h.chineseYear }}:&ngsp;<span class="keep"
-              ><span class="hanzi" lang="zh-Hans">{{ h.yearName }}</span>,</span
-            >&ngsp;<span class="phrase"
-              >het&nbsp;jaar van {{ article(h.animal.key) }}&ngsp;<span class="keep"
+              ><span class="hanzi" lang="zh-Hans">{{ h.yearName }}</span
+              ><span class="then">,</span></span
+            ><span class="phrase"
+              >&ngsp;jaar van {{ article(h.animal.key) }}&ngsp;<span class="keep"
                 >{{ h.element.name }}-{{ h.animal.name }}</span
               ></span
             ></span
@@ -85,7 +88,7 @@
           >
           <p class="text">
             <span class="value">{{ part.name }}</span>
-            <span class="sub desc">{{ part.description }}</span>
+            <span class="sub desc">{{ short[part.key] }}</span>
           </p>
         } @else {
           <p class="hint">

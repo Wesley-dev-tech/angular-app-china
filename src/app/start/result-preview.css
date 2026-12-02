@@ -15,8 +15,7 @@
   margin: 0;
 }
 
-/* Two by two from 560px, one column on phones. Each row as tall as its content; when the hero
-   is taller (next to a tall form), the rows share the spare height. */
+/* The four tiles: one column, two by two from 768px (see the end of this file). */
 .grid {
   display: grid;
   flex: 1;
@@ -97,11 +96,10 @@
   white-space: nowrap;
 }
 
-/* Wider tiles: "jaar van de Vuur-Tijger" moves to the next line as a whole. */
-@media (min-width: 560px) {
-  .phrase {
-    display: inline-block;
-  }
+/* The year sentence in two lines, like the other tiles: "Chinees jaar 1986: 火虎年," and below
+   it "jaar van de Vuur-Tijger". */
+.phrase {
+  display: block;
 }
 
 /* Element and force: the same badges as on Mijn geluk. */
@@ -164,16 +162,21 @@
   width: 45%;
 }
 
-/* Two by two from 360px. */
-@media (min-width: 360px) {
+/* Every tile is built the same: the seal on the left, the title and at most two short lines
+   centred on it. All four tiles are equally tall. Two by two from 768px; below that the tiles
+   stand under each other, so the text keeps enough room for two lines next to the seal. */
+.grid {
+  grid-auto-rows: 1fr;
+}
+
+@media (min-width: 768px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Phones: the preview stays short, so the form follows soon. The mark above the value, and the
-   long description of element and force is left for Mijn geluk. No frame of its own here: a box
-   in a box in a card leaves too little room, so the tiles sit straight in the hero card. */
+/* Phones: no frame of its own here (a box in a box in a card leaves too little room), so the
+   tiles sit straight in the hero card. */
 @media (max-width: 559.98px) {
   :host {
     padding: 0;
@@ -186,27 +189,32 @@
     padding: 14px;
   }
 
-  .desc {
-    display: none;
-  }
-
   .value {
     font-size: 1.125rem;
   }
 }
 
-@media (min-width: 360px) and (max-width: 559.98px) {
-  .tile-body {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+/* The narrowest phones: a little tighter, and the year sentence keeps only its first line (the
+   title above already says "Vuur-Tijger"), so it still fits in two lines. */
+@media (max-width: 359.98px) {
+  .tile {
+    padding: 12px;
   }
-}
 
-/* Wide desktops: the hero shares its row with the form, so the preview stays as compact as on
-   phones and the long description of element and force is left for Mijn geluk. */
-@media (min-width: 1280px) {
-  .desc {
+  .tile-body {
+    gap: 12px;
+  }
+
+  .value {
+    font-size: 1rem;
+  }
+
+  .sub {
+    font-size: 0.8125rem;
+  }
+
+  .phrase,
+  .then {
     display: none;
   }
 }

@@ -92,15 +92,15 @@ describe('ResultPreview', () => {
     expect(text(root)).toContain('Voelt als 3°, wind 15 km/u');
   });
 
-  it('shows the animal, element and force of the birth year, as on Mijn lot', async () => {
+  it('shows the animal, element and force of the birth year, as on Mijn geluk', async () => {
     const root = await render('1987-01-17');
 
     expect(api.horoscope).toHaveBeenCalledWith('1987-01-17', expect.anything());
     expect(text(root)).toContain('Vuur-Tijger');
-    expect(text(root)).toContain('Chinees jaar 1986: 火虎年, het jaar van de Vuur-Tijger');
+    expect(text(root)).toContain('Chinees jaar 1986: 火虎年, jaar van de Vuur-Tijger');
     expect(root.querySelector('.sub .hanzi[lang="zh-Hans"]')?.textContent).toBe('火虎年');
-    expect(text(root)).toContain('Vuur staat voor passie.');
-    expect(text(root)).toContain('Yang is de actieve kracht.');
+    expect(text(root)).toContain('Passie, moed en energie.');
+    expect(text(root)).toContain('Actief en ondernemend.');
     expect(root.querySelector('[data-element="fire"]')).not.toBeNull();
     expect(text(root)).not.toContain('Hout');
   });
@@ -115,7 +115,7 @@ describe('ResultPreview', () => {
     });
     const root = await render('1990-05-12');
 
-    expect(text(root)).toContain('Chinees jaar 1990: 金马年, het jaar van het Metaal-Paard');
+    expect(text(root)).toContain('Chinees jaar 1990: 金马年, jaar van het Metaal-Paard');
   });
 
   it('says so when the city is not found', async () => {

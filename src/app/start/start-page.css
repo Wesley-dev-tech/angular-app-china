@@ -37,7 +37,7 @@
 }
 
 
-/* Form card: compact fields and button of the app size (48px), 8px from label to field and
+/* Form card: compact fields and button of the app size (40px), 8px from label to field and
    16px between the groups. */
 .form {
   gap: var(--stack);
@@ -77,6 +77,33 @@
 /* The live region stays rendered (so it is announced), but takes no space while empty. */
 .field-error:not(:empty) {
   margin-top: 6px;
+}
+
+/* Above the button: where your details stay. A quiet tile with the same rim and corners as the
+   tiles of the other cards, the lock in the same square as the feature icons. */
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.privacy-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 0.875rem;
 }
 
 /* The button right under the last field, as far from it as the fields are from each other. */
@@ -280,9 +307,9 @@
   }
 }
 
-/* Wide desktops: one 12-column grid, hero 8 + form 4, the same height. The hero is compact (the
-   preview leaves the long descriptions to Mijn geluk), so the form needs only a few pixels more
-   between its groups; they are shared evenly, never one band. */
+/* Wide desktops: one 12-column grid, hero 8 + form 4, the same height. The hero shows the whole
+   preview, descriptions included, so it is the taller card; the form shares the extra height
+   evenly between its five parts, never one band. */
 @media (min-width: 1280px) {
   .start {
     grid-template-columns: repeat(12, minmax(0, 1fr));

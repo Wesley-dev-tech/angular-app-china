@@ -2,12 +2,27 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import { AnimalPicture } from '../brand/animal-picture';
 import { WeatherIcon } from '../brand/weather-icon';
+import type { ElementKey, ForceKey } from '../api/china.models';
 import { article } from '../zodiac/zodiac';
+
+/**
+ * One short line per element and force for the preview tiles: it fits next to the seal in at most
+ * two lines on every screen that shows it. The full description is on Mijn geluk.
+ */
+const SHORT: Record<ElementKey | ForceKey, string> = {
+  wood: 'Groei en vrijgevigheid.',
+  fire: 'Passie, moed en energie.',
+  earth: 'Geduld, rust en zorg.',
+  metal: 'Wilskracht en discipline.',
+  water: 'Wijsheid en intuïtie.',
+  yin: 'Rustig en bedachtzaam.',
+  yang: 'Actief en ondernemend.',
+};
 
 /**
  * Next to the form: a preview of your result, filled in while you type. The weather of the city
  * and the animal, element and force of the birth date come from the same API answers as on
- * Mijn lot, so the preview and the result always agree.
+ * Mijn geluk, so the preview and the result always agree.
  */
 @Component({
   selector: 'app-result-preview',
@@ -27,6 +42,8 @@ export class ResultPreview {
   protected readonly round = Math.round;
   /** "de" or "het" for the animal: "het jaar van het Metaal-Paard". */
   protected readonly article = article;
+  /** The short line of an element or force. */
+  protected readonly short = SHORT;
 
   protected readonly horoscope = resource({
     params: () => this.birthDate() || undefined,
