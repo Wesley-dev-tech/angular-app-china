@@ -2,6 +2,7 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import { AnimalPicture } from '../brand/animal-picture';
 import { WeatherIcon } from '../brand/weather-icon';
+import { article } from '../zodiac/zodiac-page';
 
 /**
  * Next to the form: a preview of your result, filled in while you type. The weather of the city
@@ -24,6 +25,8 @@ export class ResultPreview {
 
   protected readonly errorMessage = errorMessage;
   protected readonly round = Math.round;
+  /** "de" or "het" for the animal: "het jaar van het Metaal-Paard". */
+  protected readonly article = article;
 
   protected readonly horoscope = resource({
     params: () => this.birthDate() || undefined,

@@ -97,12 +97,25 @@ describe('ResultPreview', () => {
 
     expect(api.horoscope).toHaveBeenCalledWith('1987-01-17', expect.anything());
     expect(text(root)).toContain('Vuur-Tijger');
-    expect(text(root)).toContain('Chinees jaar 1986 · 火虎年, jaar van de Vuur-Tijger');
+    expect(text(root)).toContain('Chinees jaar 1986: 火虎年, het jaar van de Vuur-Tijger');
     expect(root.querySelector('.sub .hanzi[lang="zh-Hans"]')?.textContent).toBe('火虎年');
     expect(text(root)).toContain('Vuur staat voor passie.');
     expect(text(root)).toContain('Yang is de actieve kracht.');
     expect(root.querySelector('[data-element="fire"]')).not.toBeNull();
     expect(text(root)).not.toContain('Hout');
+  });
+
+  it('uses "het" for a het-animal in the translation of the year', async () => {
+    api.horoscope.mockResolvedValue({
+      ...tiger,
+      chineseYear: 1990,
+      animal: { ...tiger.animal, key: 'horse', name: 'Paard', hanzi: '马' },
+      element: part('metal', 'Metaal', '金', ''),
+      yearName: '金马年',
+    });
+    const root = await render('1990-05-12');
+
+    expect(text(root)).toContain('Chinees jaar 1990: 金马年, het jaar van het Metaal-Paard');
   });
 
   it('says so when the city is not found', async () => {

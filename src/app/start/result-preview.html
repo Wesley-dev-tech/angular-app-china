@@ -44,10 +44,12 @@
         <p class="text">
           <span class="value">{{ h.element.name }}-{{ h.animal.name }}</span>
           <span class="sub"
-            >Chinees jaar {{ h.chineseYear }}&nbsp;·&ngsp;<span class="keep"
+            >Chinees jaar {{ h.chineseYear }}:&ngsp;<span class="keep"
               ><span class="hanzi" lang="zh-Hans">{{ h.yearName }}</span>,</span
             >&ngsp;<span class="phrase"
-              >jaar van de <span class="keep">{{ h.element.name }}-{{ h.animal.name }}</span></span
+              >het&nbsp;jaar van {{ article(h.animal.key) }}&ngsp;<span class="keep"
+                >{{ h.element.name }}-{{ h.animal.name }}</span
+              ></span
             ></span
           >
         </p>
