@@ -37,19 +37,28 @@ type CopyState = 'idle' | 'copied' | 'failed';
       </div>
 
       <div class="card-actions">
-        @if (canShare) {
-          <button type="button" class="btn btn-primary" (click)="share()">
-            <fa-icon [icon]="faShareNodes" /> Delen...
+        <div class="main">
+          @if (canShare) {
+            <button type="button" class="btn btn-primary" (click)="share()">
+              <fa-icon [icon]="faShareNodes" /> Delen
+            </button>
+          }
+          <!-- Without the share sheet, copying the link is the main action. -->
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="!canShare"
+            [class.btn-secondary]="canShare"
+            (click)="copy()"
+          >
+            <fa-icon [icon]="faLink" /> Link kopiëren
           </button>
-        }
-        <button type="button" class="btn btn-secondary" (click)="copy()">
-          <fa-icon [icon]="faLink" /> Link kopiëren
-        </button>
+        </div>
 
         <ul class="networks" aria-label="Delen via">
           <li>
             <a
-              class="btn btn-secondary net"
+              class="btn btn-secondary"
               [href]="links().whatsapp"
               target="_blank"
               rel="noopener noreferrer"
@@ -60,7 +69,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
           </li>
           <li>
             <a
-              class="btn btn-secondary net"
+              class="btn btn-secondary"
               [href]="links().facebook"
               target="_blank"
               rel="noopener noreferrer"
@@ -71,7 +80,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
           </li>
           <li>
             <a
-              class="btn btn-secondary net"
+              class="btn btn-secondary"
               [href]="links().x"
               target="_blank"
               rel="noopener noreferrer"
@@ -112,9 +121,9 @@ type CopyState = 'idle' | 'copied' | 'failed';
       min-width: 0;
       container-type: inline-size;
     }
-    /* Narrow: a flex column (from .card), the buttons pinned to the bottom. */
+    /* Narrow: a flex column (from .card): the text, then the buttons, pinned to the bottom. */
     .share {
-      gap: 12px;
+      gap: 20px;
       height: 100%;
     }
     .intro {
@@ -130,52 +139,50 @@ type CopyState = 'idle' | 'copied' | 'failed';
       font-size: 0.9375rem;
       max-width: 60ch;
     }
+    /* The buttons: one grid of rows, all 48px high and 8px apart. Phones: one column. */
     .card-actions {
+      display: grid;
       gap: 8px;
-      padding-top: 8px;
+      padding-top: 0;
+      min-width: 0;
     }
-    .card-actions > .btn {
-      flex: 1 1 auto;
+    .main,
+    .networks {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
     }
     .networks {
-      display: flex;
-      flex: 1 1 100%;
-      flex-wrap: wrap;
-      gap: 8px;
       margin: 0;
       padding: 0;
       list-style: none;
     }
     .networks li {
       display: grid;
-      flex: 1 1 auto;
+      min-width: 0;
     }
-    .btn {
-      gap: 8px;
-    }
-    .net {
-      padding: 0 12px;
-    }
-    /* From a third of the desktop grid on: the three networks on one row. */
-    @container (min-width: 20rem) {
+    /* Wide enough for three network buttons with their full names (from 32rem, so tablets and
+       up): "Delen" and "Link kopiëren" side by side, the three networks below them in three
+       equal columns. */
+    @container (min-width: 32rem) {
+      .main {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+      }
       .networks {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-        gap: 6px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
-    /* Wide: the text on the left, the buttons on the right, on one line. */
-    @container (min-width: 46rem) {
+    /* Wide: the text on the left, the buttons on the right, centred on one line. */
+    @container (min-width: 54rem) {
       .share {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) 30rem;
         align-items: center;
-        gap: 12px 32px;
+        gap: 16px 40px;
       }
       .card-actions {
         margin-top: 0;
-        padding-top: 0;
-        max-width: 30rem;
       }
       .status,
       .manual {
@@ -194,7 +201,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
       display: none;
     }
     .manual {
-      min-height: 44px;
+      min-height: 48px;
       font-size: 0.875rem;
     }
   `,
