@@ -283,7 +283,7 @@ main {
 }
 
 /* ── footer: one row on the page container: logo | meaning of the name ... copyright. Every item
-   is centred on the same axis with one line height; below 900px it stacks, left aligned. ── */
+   is on the same baseline as the wordmark; below 1120px it stacks, left aligned. ── */
 .site-footer {
   width: 100%;
   border-top: 1px solid var(--line);
@@ -317,7 +317,13 @@ main {
   line-height: 1;
 }
 
-@media (min-width: 900px) {
+/* The logo never shrinks (its wordmark would break onto two lines). */
+.footer-inner app-logo {
+  flex: none;
+}
+
+/* One row from 1120px: the widest that the three parts need on one line (1103px). */
+@media (min-width: 1120px) {
   .footer-inner {
     flex-direction: row;
     align-items: center;
@@ -326,7 +332,18 @@ main {
     padding-block: 0;
   }
 
-  /* A thin divider between the logo and the text, as tall as the line. */
+  /*
+   * One baseline for the whole row: the text sits on the baseline of "吉日 JiRi" in the logo.
+   * Both lines become as tall as the logo (28px) and stay centred; 7.5px above and 0.5px below
+   * put their baseline 7.5px under the centre, exactly where the wordmark's baseline is.
+   */
+  .tagline,
+  .copyright {
+    padding-block: 7.5px 0.5px;
+    white-space: nowrap;
+  }
+
+  /* A thin divider between the logo and the text, as tall as the logo. */
   .tagline {
     padding-left: 20px;
     border-left: 1px solid var(--line);
@@ -334,7 +351,6 @@ main {
 
   .copyright {
     margin-left: auto;
-    white-space: nowrap;
   }
 }
 
