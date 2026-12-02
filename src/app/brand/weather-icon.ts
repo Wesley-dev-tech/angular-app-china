@@ -4,7 +4,13 @@ import type { WeatherKind } from '../api/china.models';
 /**
  * An animated weather icon, drawn by hand in SVG and moved with CSS: the sun turns, clouds
  * drift, rain falls, snow sways, fog slides, wind blows and lightning flashes. It sits on a soft
- * rounded tile in the house-style colours (gold by day, ink at night, jade for rain and snow).
+ * rounded tile in the colours of the active theme (accent by day, secondary at night).
+ *
+ * Every colour is a role token, so the drawing works on light and dark themes alike. Each
+ * shape keeps an edge of at least 3:1 against its tile and the card: sun, moon and bolt are
+ * --accent with an --accent-ink outline, clouds have a --field-border outline, fog and wind are
+ * --text-2, and rain and snow use the water element mixed with --text (darker on light themes,
+ * lighter on dark ones).
  *
  * The label next to it carries the meaning, so the drawing is decorative for screen readers.
  * With "reduce motion" on, it stands still (styles.css).
@@ -36,7 +42,10 @@ import type { WeatherKind } from '../api/china.models';
         }
         @case ('clear-night') {
           <path class="moon" d="M38 12a20 20 0 1 0 14 34A17 17 0 0 1 38 12z" />
-          <path class="star twinkle" d="m14 14 1.5 3.5L19 19l-3.5 1.5L14 24l-1.5-3.5L9 19l3.5-1.5z" />
+          <path
+            class="star twinkle"
+            d="m14 14 1.5 3.5L19 19l-3.5 1.5L14 24l-1.5-3.5L9 19l3.5-1.5z"
+          />
           <path class="star twinkle late" d="m52 8 1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" />
         }
         @case ('partly-cloudy') {
@@ -51,7 +60,11 @@ import type { WeatherKind } from '../api/china.models';
           <use href="#wi-cloud" class="cloud drift" transform="translate(4 2)" />
         }
         @case ('cloudy') {
-          <use href="#wi-cloud" class="cloud back drift-slow" transform="translate(-8 -10) scale(.9)" />
+          <use
+            href="#wi-cloud"
+            class="cloud back drift-slow"
+            transform="translate(-8 -10) scale(.9)"
+          />
           <use href="#wi-cloud" class="cloud drift" transform="translate(4 2)" />
         }
         @case ('rain') {
@@ -89,84 +102,220 @@ import type { WeatherKind } from '../api/china.models';
   styles: `
     :host {
       --tile: var(--surface-2);
+      /* Rain and snow: the water element, pulled towards the text colour of the theme. */
+      --sky-water: color-mix(in srgb, var(--el-water), var(--text) 35%);
       display: inline-grid;
       place-items: center;
+      flex: none;
       width: var(--size);
       height: var(--size);
       border-radius: calc(var(--size) * 0.28);
       background: var(--tile);
     }
     :host([data-kind='sunny']),
-    :host([data-kind='partly-cloudy']) { --tile: var(--gold-soft); }
+    :host([data-kind='partly-cloudy']) {
+      --tile: var(--accent-soft);
+    }
     :host([data-kind='clear-night']),
-    :host([data-kind='partly-cloudy-night']) { --tile: var(--ink); }
-    :host([data-kind='rain']),
-    :host([data-kind='snow']),
-    :host([data-kind='storm']) { --tile: var(--jade-soft); }
+    :host([data-kind='partly-cloudy-night']) {
+      --tile: var(--secondary-soft);
+    }
 
-    svg { width: 72%; height: 72%; overflow: visible; }
+    svg {
+      width: 72%;
+      height: 72%;
+      overflow: visible;
+    }
 
-    /* Gold has too little contrast on a light tile: a thin gold-ink edge keeps it crisp. */
-    .sun { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1.5; }
-    .ray { fill: none; stroke: var(--gold); stroke-width: 3.5; stroke-linecap: round; }
-    .moon, .star { fill: var(--gold); }
-    .cloud { fill: var(--surface); stroke: var(--field-border); stroke-width: 2; }
-    .cloud.back { fill: var(--surface-2); }
-    .cloud.dark { fill: var(--el-metal); stroke: var(--ink); }
-    :host([data-kind='partly-cloudy-night']) .cloud { stroke: var(--surface-2); }
-    .drop { stroke: var(--el-water); stroke-width: 3; stroke-linecap: round; }
-    .flake { fill: var(--surface); stroke: var(--el-water); stroke-width: 1.5; }
-    .mist { stroke: var(--ink-2); stroke-width: 4; stroke-linecap: round; }
+    .sun,
+    .moon {
+      fill: var(--accent);
+      stroke: var(--accent-ink);
+      stroke-width: 1.5;
+    }
+    .ray {
+      fill: none;
+      stroke: var(--accent-ink);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+    }
+    .star {
+      fill: var(--accent-ink);
+    }
+    .cloud {
+      fill: var(--surface);
+      stroke: var(--field-border);
+      stroke-width: 2;
+    }
+    .cloud.back {
+      fill: var(--surface-2);
+    }
+    .cloud.dark {
+      fill: var(--field-border);
+      stroke: var(--text-2);
+    }
+    .drop {
+      stroke: var(--sky-water);
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+    .flake {
+      fill: var(--surface);
+      stroke: var(--sky-water);
+      stroke-width: 1.5;
+    }
+    .mist {
+      stroke: var(--text-2);
+      stroke-width: 4;
+      stroke-linecap: round;
+    }
     .gust {
       fill: none;
-      stroke: var(--ink-2);
+      stroke: var(--text-2);
       stroke-width: 3.5;
       stroke-linecap: round;
       stroke-dasharray: 70 30;
     }
-    .bolt { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1; stroke-linejoin: round; }
+    .bolt {
+      fill: var(--accent);
+      stroke: var(--accent-ink);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
 
-    .spin, .drift, .drift-slow, .twinkle, .drop, .flake, .mist, .gust, .bolt {
+    .spin,
+    .drift,
+    .drift-slow,
+    .twinkle,
+    .drop,
+    .flake,
+    .mist,
+    .gust,
+    .bolt {
       transform-box: fill-box;
       transform-origin: center;
     }
-    .spin { animation: spin 12s linear infinite; }
-    .drift { animation: drift 5s ease-in-out infinite alternate; }
-    .drift-slow { animation: drift 8s ease-in-out infinite alternate-reverse; }
-    .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
-    .drop { animation: fall 1s linear infinite; }
-    .flake { animation: snow 3s linear infinite; }
-    .mist { animation: slide 4s ease-in-out infinite alternate; }
-    .gust { animation: gust 2.2s linear infinite; }
-    .bolt { animation: flash 3s steps(1) infinite; }
-    .late { animation-delay: -0.4s; }
-    .later { animation-delay: -0.8s; }
-    .flake.late { animation-delay: -1s; }
-    .flake.later { animation-delay: -2s; }
-    .twinkle.late { animation-delay: -1.2s; }
-    .mist.late { animation-delay: -2s; }
+    .spin {
+      animation: spin 12s linear infinite;
+    }
+    .drift {
+      animation: drift 5s ease-in-out infinite alternate;
+    }
+    .drift-slow {
+      animation: drift 8s ease-in-out infinite alternate-reverse;
+    }
+    .twinkle {
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+    .drop {
+      animation: fall 1s linear infinite;
+    }
+    .flake {
+      animation: snow 3s linear infinite;
+    }
+    .mist {
+      animation: slide 4s ease-in-out infinite alternate;
+    }
+    .gust {
+      animation: gust 2.2s linear infinite;
+    }
+    .bolt {
+      animation: flash 3s steps(1) infinite;
+    }
+    .late {
+      animation-delay: -0.4s;
+    }
+    .later {
+      animation-delay: -0.8s;
+    }
+    .flake.late {
+      animation-delay: -1s;
+    }
+    .flake.later {
+      animation-delay: -2s;
+    }
+    .twinkle.late {
+      animation-delay: -1.2s;
+    }
+    .mist.late {
+      animation-delay: -2s;
+    }
 
-    @keyframes spin { to { rotate: 360deg; } }
-    @keyframes drift { from { translate: -2px 0; } to { translate: 3px 0; } }
-    @keyframes twinkle { 50% { opacity: 0.25; scale: 0.7; } }
+    @keyframes spin {
+      to {
+        rotate: 360deg;
+      }
+    }
+    @keyframes drift {
+      from {
+        translate: -2px 0;
+      }
+      to {
+        translate: 3px 0;
+      }
+    }
+    @keyframes twinkle {
+      50% {
+        opacity: 0.25;
+        scale: 0.7;
+      }
+    }
     @keyframes fall {
-      from { translate: 0 -6px; opacity: 0; }
-      30% { opacity: 1; }
-      to { translate: -2px 8px; opacity: 0; }
+      from {
+        translate: 0 -6px;
+        opacity: 0;
+      }
+      30% {
+        opacity: 1;
+      }
+      to {
+        translate: -2px 8px;
+        opacity: 0;
+      }
     }
     @keyframes snow {
-      from { translate: 0 -6px; opacity: 0; }
-      30% { opacity: 1; }
-      50% { translate: 2px 2px; }
-      to { translate: -2px 10px; opacity: 0; }
+      from {
+        translate: 0 -6px;
+        opacity: 0;
+      }
+      30% {
+        opacity: 1;
+      }
+      50% {
+        translate: 2px 2px;
+      }
+      to {
+        translate: -2px 10px;
+        opacity: 0;
+      }
     }
-    @keyframes slide { from { translate: -4px 0; } to { translate: 4px 0; } }
-    @keyframes gust { to { stroke-dashoffset: -100; } }
+    @keyframes slide {
+      from {
+        translate: -4px 0;
+      }
+      to {
+        translate: 4px 0;
+      }
+    }
+    @keyframes gust {
+      to {
+        stroke-dashoffset: -100;
+      }
+    }
     @keyframes flash {
-      0%, 100% { opacity: 1; }
-      8% { opacity: 0.2; }
-      12% { opacity: 1; }
-      16% { opacity: 0.3; }
+      0%,
+      100% {
+        opacity: 1;
+      }
+      8% {
+        opacity: 0.2;
+      }
+      12% {
+        opacity: 1;
+      }
+      16% {
+        opacity: 0.3;
+      }
     }
   `,
 })

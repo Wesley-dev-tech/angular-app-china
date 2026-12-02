@@ -1,7 +1,7 @@
-import { Component, computed, effect, inject, input, resource } from '@angular/core';
+import { Component, computed, effect, inject, input, resource, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faRotateRight } from '@fortawesome/free-solid-svg-icons';
+import { faRotateLeft, faRotateRight, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import { ageOn, isoDay, profileFromParams } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
@@ -14,12 +14,21 @@ import { WeatherCard } from './weather-card';
 const longDate = new Intl.DateTimeFormat('nl-BE', { dateStyle: 'long', timeZone: 'UTC' });
 
 /**
- * Screen 2: the weather and time in the city, a welcome, and the Chinese zodiac of the birth
- * date. Everything comes from the query params, so the link of this page can be shared.
+ * Screen 2, a dashboard: the weather and time in the city, the Chinese zodiac animal of the
+ * birth date, a wisdom, the element and force of the year, and a way to share it all.
+ * Everything comes from the query params, so the link of this page can be shared.
  */
 @Component({
   selector: 'app-fortune-page',
-  imports: [RouterLink, FaIconComponent, WeatherCard, AnimalCard, SayingBubble, ElementForce, SharePanel],
+  imports: [
+    RouterLink,
+    FaIconComponent,
+    WeatherCard,
+    AnimalCard,
+    SayingBubble,
+    ElementForce,
+    SharePanel,
+  ],
   templateUrl: './fortune-page.html',
   styleUrl: './fortune-page.css',
 })
@@ -27,12 +36,16 @@ export class FortunePage {
   private readonly api = inject(ChinaApi);
   private readonly profiles = inject(ProfileStore);
 
+  protected readonly faRotateLeft = faRotateLeft;
   protected readonly faRotateRight = faRotateRight;
+  protected readonly faShareNodes = faShareNodes;
 
   // Query params (withComponentInputBinding): ?name=…&birthDate=…&city=…
   readonly name = input<string>();
   readonly birthDate = input<string>();
   readonly city = input<string>();
+
+  private readonly sharePanel = viewChild(SharePanel);
 
   private readonly today = isoDay(new Date());
 
@@ -57,7 +70,6 @@ export class FortunePage {
   );
   protected readonly problem = computed(() => errorMessage(this.horoscope.error()));
 
-  protected readonly birthYear = computed(() => Number(this.profile()?.birthDate.slice(0, 4)));
   protected readonly age = computed(() => {
     const p = this.profile();
     return p ? ageOn(p.birthDate, this.today) : 0;
@@ -66,7 +78,6 @@ export class FortunePage {
     const p = this.profile();
     return p ? longDate.format(new Date(`${p.birthDate}T00:00:00Z`)) : '';
   });
-  protected readonly initial = computed(() => this.profile()?.name.charAt(0).toUpperCase() ?? '');
 
   /** The first line of a shared message. */
   protected readonly headline = computed(() => {
@@ -82,5 +93,10 @@ export class FortunePage {
       const p = this.profile();
       if (p) this.profiles.remember(p);
     });
+  }
+
+  /** "Delen" in the page head: scroll to the share card and move the focus there. */
+  protected toShare(): void {
+    this.sharePanel()?.reveal();
   }
 }

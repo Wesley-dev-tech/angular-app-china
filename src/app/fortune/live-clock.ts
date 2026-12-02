@@ -21,30 +21,43 @@ import { faClock } from '@fortawesome/free-regular-svg-icons';
     <p class="lunar" lang="zh-Hans">{{ lunar() }}</p>
   `,
   styles: `
-    :host { display: grid; gap: 4px; }
+    :host {
+      display: grid;
+      gap: 2px;
+    }
     .time {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      font-size: 2.5rem;
+      font-size: 1.375rem;
       font-weight: 700;
-      line-height: 1.1;
+      line-height: 1.2;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
     }
-    .clock { font-size: 1.25rem; color: var(--red); }
+    .clock {
+      font-size: 1rem;
+      color: var(--primary-ink);
+    }
     .zone {
       padding: 2px 8px;
       border-radius: var(--radius-pill);
       background: var(--surface-2);
-      color: var(--ink-2);
-      font-size: 0.8125rem;
+      color: var(--text-2);
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0;
     }
-    .date { font-weight: 600; }
-    .lunar { color: var(--ink-2); font-size: 0.875rem; }
+    .date {
+      color: var(--text-2);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .lunar {
+      color: var(--text-2);
+      font-size: 0.8125rem;
+    }
   `,
 })
 export class LiveClock {

@@ -1,7 +1,7 @@
 import { shareLinks } from './share-links';
 
 describe('shareLinks', () => {
-  const url = 'https://fuxin.example/horoscoop?name=Wesley&birthDate=1990-05-12&city=Balen';
+  const url = 'https://app.example/horoscoop?name=Wesley&birthDate=1990-05-12&city=Balen';
   const links = shareLinks('Ik ben een Paard 🐴 & jij?', url);
 
   it('puts text and link in WhatsApp', () => {

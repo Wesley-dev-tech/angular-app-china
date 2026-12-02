@@ -11,7 +11,7 @@ import { ChinaApi, errorMessage } from '../api/china-api';
 import { WeatherIcon } from '../brand/weather-icon';
 import { LiveClock } from './live-clock';
 
-/** Top of screen 2: the time and the weather in the city, right now. */
+/** Dashboard card: the time and the weather in the city, right now. */
 @Component({
   selector: 'app-weather-card',
   imports: [WeatherIcon, LiveClock, FaIconComponent],
@@ -19,44 +19,55 @@ import { LiveClock } from './live-clock';
     <section class="card weather" aria-labelledby="weather-title">
       <h2 id="weather-title" class="sr-only">Weer en tijd in {{ city() }}</h2>
       <div class="top">
-        <app-live-clock [timeZone]="timeZone()" />
-
-        @if (current(); as w) {
-          <div class="now">
-            <app-weather-icon [kind]="w.kind" [size]="72" />
-            <p class="temp">{{ round(w.temperature) }}°</p>
-          </div>
-        } @else if (weather.isLoading()) {
-          <div class="now"><span class="skeleton icon-skeleton"></span></div>
-        }
+        <p class="place">
+          <fa-icon class="pin" [icon]="faLocationDot" />
+          <span>{{ current()?.city ?? city() }}</span>
+        </p>
+        <app-live-clock class="clock" [timeZone]="timeZone()" />
       </div>
 
       <div class="body" aria-live="polite">
         @if (current(); as w) {
-          <div class="where">
-            <p class="place">
-              <fa-icon class="pin" [icon]="faLocationDot" />{{ w.city }}
-            </p>
-            <p class="label">
-              {{ w.label }} <span class="hanzi" lang="zh-Hans">{{ w.hanzi }}</span>
-            </p>
+          <div class="now">
+            <div class="reading">
+              <p class="temp">{{ round(w.temperature) }}°</p>
+              <p class="label">
+                {{ w.label }} <span class="hanzi" lang="zh-Hans">{{ w.hanzi }}</span>
+              </p>
+            </div>
+            <app-weather-icon [kind]="w.kind" [size]="104" />
           </div>
-          <ul class="details">
+          <ul class="stats">
             <li>
-              <fa-icon [icon]="faTemperatureHalf" />
-              <span lang="zh-Hans" aria-hidden="true">体感</span> Voelt als {{ round(w.feelsLike) }}°
+              <fa-icon class="stat-icon" [icon]="faTemperatureHalf" />
+              <span class="stat-label">Voelt als</span>
+              <span class="stat-value">{{ round(w.feelsLike) }}°</span>
             </li>
             <li>
-              <fa-icon [icon]="faDroplet" />
-              <span lang="zh-Hans" aria-hidden="true">湿度</span> Vochtigheid {{ round(w.humidity) }}%
+              <fa-icon class="stat-icon" [icon]="faDroplet" />
+              <span class="stat-label">Vochtigheid</span>
+              <span class="stat-value">{{ round(w.humidity) }}%</span>
             </li>
             <li>
-              <fa-icon [icon]="faWind" />
-              <span lang="zh-Hans" aria-hidden="true">风</span> Wind {{ round(w.windSpeed) }} km/u
+              <fa-icon class="stat-icon" [icon]="faWind" />
+              <span class="stat-label">Wind</span>
+              <span class="stat-value">{{ round(w.windSpeed) }} km/u</span>
             </li>
           </ul>
         } @else if (weather.isLoading()) {
-          <p class="place">Het weer in {{ city() }} ophalen…</p>
+          <div class="now" aria-hidden="true">
+            <div class="reading">
+              <span class="skeleton sk-temp"></span>
+              <span class="skeleton sk-label"></span>
+            </div>
+            <span class="skeleton sk-icon"></span>
+          </div>
+          <p class="loading-text">Het weer in {{ city() }} ophalen…</p>
+          <div class="stats" aria-hidden="true">
+            <span class="skeleton sk-stat"></span>
+            <span class="skeleton sk-stat"></span>
+            <span class="skeleton sk-stat"></span>
+          </div>
         } @else if (weather.error()) {
           <p class="error" role="alert">{{ problem() }}</p>
           <button type="button" class="btn btn-secondary retry" (click)="weather.reload()">
@@ -68,63 +79,128 @@ import { LiveClock } from './live-clock';
     </section>
   `,
   styles: `
+    :host {
+      display: grid;
+      min-width: 0;
+    }
     .weather {
-      position: relative;
       display: grid;
-      gap: 16px;
-      overflow: hidden;
+      align-content: start;
+      gap: 20px;
     }
-    /* A thin lacquer-and-gold band on top: the house style, without noise. */
-    .weather::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 auto;
-      height: 4px;
-      background: linear-gradient(90deg, var(--red) 0 70%, var(--gold) 70%);
-    }
-    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
-    .now { display: grid; justify-items: center; gap: 8px; flex: none; }
-    .temp {
-      font-family: var(--font-display);
-      font-size: 2.5rem;
-      font-weight: 700;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
-    .icon-skeleton { display: block; width: 72px; height: 72px; border-radius: 20px; }
-    .body {
-      display: grid;
-      gap: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
-    }
-    .where { display: grid; gap: 4px; }
-    .place { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-    .pin { color: var(--red); }
-    .label { color: var(--ink-2); }
-    .label .hanzi { margin-left: 4px; color: var(--ink); font-size: 1.125rem; }
-    .details {
+    .top {
       display: flex;
       flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px 16px;
+    }
+    .place {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .pin {
+      flex: none;
+      color: var(--primary-ink);
+    }
+    .clock {
+      min-width: 0;
+    }
+    .body {
+      display: grid;
+      gap: 20px;
+    }
+    .now {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .reading {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+    .temp {
+      font-family: var(--font-display);
+      font-size: clamp(3.25rem, 2.6rem + 2.4vw, 4.25rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .label {
+      color: var(--text-2);
+      font-weight: 600;
+    }
+    .label .hanzi {
+      margin-left: 4px;
+      color: var(--text);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
       gap: 8px;
       margin: 0;
       padding: 0;
       list-style: none;
-      font-size: 0.875rem;
-      color: var(--ink-2);
     }
-    .details li {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 32px;
-      padding: 4px 12px;
-      border-radius: var(--radius-pill);
+    .stats li {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: var(--radius);
       background: var(--surface-2);
     }
-    .details fa-icon { color: var(--red); }
-    .details span { color: var(--ink); }
-    .retry { justify-self: start; gap: 8px; }
+    .stat-icon {
+      color: var(--accent-ink);
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      color: var(--text-2);
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+    }
+    .stat-value {
+      font-weight: 700;
+      font-size: 1.0625rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .loading-text {
+      color: var(--text-2);
+      font-weight: 600;
+    }
+    .skeleton {
+      display: block;
+    }
+    .sk-temp {
+      width: 120px;
+      height: 60px;
+    }
+    .sk-label {
+      width: 140px;
+      max-width: 100%;
+      height: 16px;
+    }
+    .sk-icon {
+      width: 104px;
+      height: 104px;
+      border-radius: 29px;
+    }
+    .sk-stat {
+      height: 76px;
+      border-radius: var(--radius);
+    }
+    .retry {
+      justify-self: start;
+      gap: 8px;
+    }
   `,
 })
 export class WeatherCard {

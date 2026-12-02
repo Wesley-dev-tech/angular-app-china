@@ -1,82 +1,241 @@
-.toolbar {
+/* ── page head: greeting on the left, actions on the right (below it on small screens) ── */
+.head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px 32px;
 }
 
-.title {
-  display: grid;
-  gap: 4px;
+.head .page-head {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.eyebrow .brush {
+  font-size: 1.375rem;
   line-height: 1;
-}
-
-.title .brush {
-  font-size: 2rem;
-  color: var(--red);
-}
-
-.again {
-  flex: none;
-  gap: 8px;
+  letter-spacing: 0;
 }
 
 h1 {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
-.bubble {
+.fresh {
+  display: block;
+  margin-top: 4px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.actions .btn {
+  gap: 8px;
+}
+
+/* ── the dashboard: a bento grid ──────────────────────────────────────────────────────
+ * Mobile: one column in DOM order (weather, animal, wisdom, element, share).
+ * Tablet: 6 + 6. Desktop: 12 columns, the animal as the hero on the left (7), weather and
+ * wisdom stacked on the right (5), element and force side by side, share across the width.
+ */
+.bento {
+  --bento-gap: 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bento-gap);
+  align-items: stretch;
+}
+
+.bento > * {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .bento {
+    --bento-gap: 24px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .tile-animal {
+    grid-column: 1 / span 6;
+    grid-row: 1 / span 2;
+  }
+
+  .tile-weather {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+  }
+
+  .tile-wisdom {
+    grid-column: 7 / span 6;
+    grid-row: 2;
+  }
+
+  .tile-element,
+  .tile-share {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tile-animal {
+    grid-column: 1 / span 7;
+  }
+
+  .tile-weather,
+  .tile-wisdom {
+    grid-column: 8 / span 5;
+  }
+}
+
+/* ── loading: skeletons in the shapes of the cards ───────────────────────────────────── */
+.loading {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.loading-text {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.skeleton {
+  display: block;
+}
+
+.sk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.sk-picture {
+  width: clamp(112px, 18vw, 168px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.sk-lines {
+  display: grid;
+  flex: 1 1 8rem;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sk-line {
+  height: 14px;
+  width: 100%;
+}
+
+.sk-short {
+  width: 40%;
+}
+
+.sk-wide {
+  width: 75%;
+}
+
+.sk-title {
+  height: 40px;
+  width: 70%;
+}
+
+.sk-quote {
+  height: 24px;
+}
+
+.sk-chips {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.bubble.wide {
-  flex: 1;
-  max-width: 560px;
-  padding: 16px;
+.sk-chip {
+  width: 84px;
+  height: 28px;
+  border-radius: var(--radius-pill);
 }
 
-.retry {
-  justify-self: start;
+.sk-button {
+  width: 180px;
+  max-width: 100%;
+  height: 44px;
+  border-radius: var(--radius-pill);
+}
+
+.sk-pair {
+  display: grid;
+  gap: var(--bento-gap);
+}
+
+@media (min-width: 768px) {
+  .sk-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sk-element {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.sk-badge {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius);
+}
+
+/* ── the horoscope could not be loaded ──────────────────────────────────────────────── */
+.problem {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 12px;
+}
+
+.problem .btn {
   gap: 8px;
 }
 
-.typing {
-  color: var(--ink-2);
-}
-
+/* ── empty state: no (good) details in the link ─────────────────────────────────────── */
 .empty {
+  max-width: calc(560px + 2 * var(--gutter));
+  padding-top: clamp(32px, 8vw, 96px);
+}
+
+.empty-card {
+  display: grid;
   justify-items: center;
   gap: 16px;
   text-align: center;
-  padding-top: 48px;
-  max-width: 420px;
+  padding: clamp(28px, 5vw, 48px);
 }
 
-.empty-hanzi {
+.empty-card h1 {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+}
+
+.seal {
   display: grid;
   place-items: center;
   width: 80px;
   height: 80px;
   border-radius: var(--radius);
-  background: var(--red);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 3rem;
   line-height: 1;
   box-shadow:
-    inset 0 0 0 4px var(--red),
-    inset 0 0 0 6px var(--gold),
+    inset 0 0 0 4px var(--primary),
+    inset 0 0 0 6px var(--accent),
     var(--shadow);
-}
-
-.empty h1 {
-  font-size: 1.5rem;
-}
-
-.empty p {
-  color: var(--ink-2);
 }

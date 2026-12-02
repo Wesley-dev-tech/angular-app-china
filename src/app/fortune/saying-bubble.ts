@@ -5,60 +5,73 @@ import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey, Saying } from '../api/china.models';
 
 /**
- * A random quote or characteristic of the animal, as a chat message. "Nieuwe quote" asks the
- * API for another one; a new horoscope starts again from the saying that came with it.
+ * Dashboard card: a random quote or characteristic of the animal, set large. "Nieuwe wijsheid"
+ * asks the API for another one; a new horoscope starts again from the saying that came with it.
  */
 @Component({
   selector: 'app-saying-bubble',
   imports: [FaIconComponent],
   template: `
-    <div class="msg">
-      <span class="avatar" lang="zh-Hans" aria-hidden="true">签</span>
-      <div class="bubble">
-        <p class="kind">
-          @if (saying().kind === 'quote') {
-            <fa-icon [icon]="faQuoteLeft" />
-            <span lang="zh-Hans" aria-hidden="true">箴言</span> Wijsheid
-          } @else {
-            <fa-icon [icon]="faStar" />
-            <span lang="zh-Hans" aria-hidden="true">特点</span> Eigenschap
-          }
-        </p>
+    <section class="card wisdom" aria-labelledby="wisdom-title">
+      <h2 id="wisdom-title" class="section-title">
+        {{ saying().kind === 'quote' ? 'Wijsheid voor jou' : 'Eigenschap van je dier' }}
+      </h2>
+      <div class="quote">
+        <fa-icon class="mark" [icon]="saying().kind === 'quote' ? faQuoteLeft : faStar" />
         <p class="text" aria-live="polite">{{ saying().text }}</p>
-        @if (next.error()) {
-          <p class="error" role="alert">{{ problem() }}</p>
-        }
-        <button
-          type="button"
-          class="btn btn-secondary again"
-          [disabled]="next.isLoading()"
-          (click)="more()"
-        >
-          <fa-icon [icon]="faRotateRight" [animation]="next.isLoading() ? 'spin' : undefined" />
-          {{ next.isLoading() ? 'Even schudden…' : 'Nieuwe quote' }}
-          <span lang="zh-Hans" aria-hidden="true">换一句</span>
-        </button>
       </div>
-    </div>
+      @if (next.error()) {
+        <p class="error" role="alert">{{ problem() }}</p>
+      }
+      <button
+        type="button"
+        class="btn btn-secondary again"
+        [attr.aria-disabled]="next.isLoading()"
+        (click)="more()"
+      >
+        <fa-icon [icon]="faRotateRight" [animation]="next.isLoading() ? 'spin' : undefined" />
+        {{ next.isLoading() ? 'Even schudden…' : 'Nieuwe wijsheid' }}
+      </button>
+    </section>
   `,
   styles: `
-    .bubble { display: grid; gap: 8px; justify-items: start; }
-    .kind {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--red);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    :host {
+      display: grid;
+      min-width: 0;
+    }
+    .wisdom {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      justify-items: start;
+      gap: 16px;
+    }
+    .quote {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+    .mark {
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--accent-ink);
     }
     .text {
       font-family: var(--font-display);
-      font-size: 1.0625rem;
-      line-height: 1.5;
+      font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
     }
-    .again { min-height: 44px; padding: 0 16px; font-size: 0.9375rem; gap: 8px; }
+    .again {
+      gap: 8px;
+    }
+    /* aria-disabled instead of disabled: the button keeps the keyboard focus while it loads. */
+    .again[aria-disabled='true'] {
+      cursor: progress;
+      opacity: 0.7;
+    }
   `,
 })
 export class SayingBubble {
@@ -72,7 +85,7 @@ export class SayingBubble {
   /** The saying that came with the horoscope. */
   readonly initial = input.required<Saying>();
 
-  /** How many times "Nieuwe quote" was pressed for this horoscope: back to 0 for a new one. */
+  /** How many times "Nieuwe wijsheid" was pressed for this horoscope: back to 0 for a new one. */
   private readonly asked = linkedSignal({ source: this.initial, computation: () => 0 });
 
   protected readonly next = resource({
@@ -90,6 +103,7 @@ export class SayingBubble {
   protected readonly problem = computed(() => errorMessage(this.next.error()));
 
   protected more(): void {
+    if (this.next.isLoading()) return;
     this.asked.update((n) => n + 1);
   }
 }

@@ -1,92 +1,95 @@
 @if (profile(); as p) {
   <div class="page">
-    <div class="toolbar">
-      <p class="title" aria-hidden="true">
-        <span class="brush" lang="zh-Hans">今日运势</span>
-        <span class="pinyin">jīnrì yùnshì · je lot van vandaag</span>
-      </p>
-      <a routerLink="/" class="btn btn-secondary again">
-        <fa-icon [icon]="faRotateRight" /> Opnieuw <span lang="zh-Hans" aria-hidden="true">再来</span>
-      </a>
-    </div>
-
-    <app-weather-card [city]="p.city" />
-
-    <section class="chat" aria-labelledby="welcome">
-      <p class="time-pill">{{ bornOn() }}</p>
-
-      <div class="msg mine">
-        <span class="avatar me" aria-hidden="true">{{ initial() }}</span>
-        <p class="bubble">
-          <span class="sr-only">Jij: </span>Ik ben {{ p.name }}, geboren op {{ bornOn() }}, en ik
-          woon in {{ p.city }}.
+    <header class="head">
+      <div class="page-head">
+        <p class="eyebrow">
+          <span class="brush" lang="zh-Hans" aria-hidden="true">运</span> Jouw geluksbericht
+        </p>
+        <h1>Welkom, {{ p.name }}</h1>
+        <p class="lead">
+          {{ age() }} jaar · geboren {{ bornOn() }} · {{ p.city }}
+          @if (age() === 0) {
+            <span class="fresh">Een kersvers leven: alles ligt nog open.</span>
+          }
         </p>
       </div>
-
-      <div class="msg">
-        <span class="avatar" lang="zh-Hans" aria-hidden="true">福</span>
-        <div class="bubble">
-          <h1 id="welcome">
-            <span lang="zh-Hans" aria-hidden="true">欢迎</span>
-            Welkom {{ p.name }} ({{ birthYear() }})
-          </h1>
-          <p>
-            Je bent <strong>{{ age() }} jaar</strong>.
-            @if (age() === 0) {
-              Een kersvers leven: alles ligt nog open.
-            }
-          </p>
-        </div>
+      <div class="actions">
+        <a routerLink="/" class="btn btn-secondary"> <fa-icon [icon]="faRotateLeft" /> Opnieuw </a>
+        <button type="button" class="btn btn-primary" (click)="toShare()">
+          <fa-icon [icon]="faShareNodes" /> Delen
+        </button>
       </div>
+    </header>
+
+    <div class="bento">
+      <app-weather-card class="tile-weather" [city]="p.city" />
 
       @if (current(); as h) {
-        <div class="msg">
-          <span class="avatar" lang="zh-Hans" aria-hidden="true">肖</span>
-          <div class="bubble wide">
-            <app-animal-card [horoscope]="h" />
+        <app-animal-card class="tile-animal" [horoscope]="h" />
+        <app-saying-bubble class="tile-wisdom" [animal]="h.animal.key" [initial]="h.saying" />
+        <app-element-force class="tile-element" [horoscope]="h" />
+      } @else if (horoscope.isLoading()) {
+        <div class="card tile-animal loading" aria-busy="true">
+          <div class="sk-head">
+            <span class="skeleton sk-picture"></span>
+            <div class="sk-lines">
+              <span class="skeleton sk-line sk-short"></span>
+              <span class="skeleton sk-line sk-title"></span>
+              <span class="skeleton sk-line sk-short"></span>
+            </div>
+          </div>
+          <p class="loading-text">Je dier opzoeken<span aria-hidden="true">…</span></p>
+          <span class="skeleton sk-line"></span>
+          <span class="skeleton sk-line sk-wide"></span>
+          <div class="sk-chips" aria-hidden="true">
+            <span class="skeleton sk-chip"></span>
+            <span class="skeleton sk-chip"></span>
+            <span class="skeleton sk-chip"></span>
           </div>
         </div>
-        <app-saying-bubble [animal]="h.animal.key" [initial]="h.saying" />
-      } @else if (horoscope.isLoading()) {
-        <div class="msg" aria-busy="true">
-          <span class="avatar" lang="zh-Hans" aria-hidden="true">肖</span>
-          <div class="bubble wide">
-            <p class="typing">Je dier opzoeken<span aria-hidden="true">…</span></p>
-          </div>
+        <div class="card tile-wisdom loading" aria-hidden="true">
+          <span class="skeleton sk-line sk-short"></span>
+          <span class="skeleton sk-line sk-quote"></span>
+          <span class="skeleton sk-line sk-quote sk-wide"></span>
+          <span class="skeleton sk-button"></span>
+        </div>
+        <div class="tile-element sk-pair" aria-hidden="true">
+          @for (tile of [1, 2]; track tile) {
+            <div class="card loading sk-element">
+              <span class="skeleton sk-badge"></span>
+              <div class="sk-lines">
+                <span class="skeleton sk-line sk-short"></span>
+                <span class="skeleton sk-line sk-title"></span>
+                <span class="skeleton sk-line"></span>
+              </div>
+            </div>
+          }
         </div>
       } @else if (horoscope.error()) {
-        <div class="msg">
-          <span class="avatar" lang="zh-Hans" aria-hidden="true">肖</span>
-          <div class="bubble">
-            <p class="error" role="alert">{{ problem() }}</p>
-            <button type="button" class="btn btn-secondary retry" (click)="horoscope.reload()">
-              <fa-icon [icon]="faRotateRight" />
-              Opnieuw proberen
-            </button>
-          </div>
-        </div>
+        <section class="card tile-animal problem" aria-labelledby="horoscope-problem">
+          <h2 id="horoscope-problem">Je dier kon niet geladen worden</h2>
+          <p class="error" role="alert">{{ problem() }}</p>
+          <button type="button" class="btn btn-secondary" (click)="horoscope.reload()">
+            <fa-icon [icon]="faRotateRight" />
+            Opnieuw proberen
+          </button>
+        </section>
       }
-    </section>
 
-    @if (current(); as h) {
-      <app-element-force [horoscope]="h" />
-    }
-
-    <app-share-panel [profile]="p" [headline]="headline()" />
-
-    <a routerLink="/" class="btn btn-primary btn-block">
-      Opnieuw <span lang="zh-Hans" aria-hidden="true">再来一次</span>
-    </a>
+      <app-share-panel class="tile-share" [profile]="p" [headline]="headline()" />
+    </div>
   </div>
 } @else {
   <div class="page empty">
-    <p class="empty-hanzi brush" lang="zh-Hans" aria-hidden="true">运</p>
-    <h1>Nog geen geluksbericht</h1>
-    @if (brokenLink()) {
-      <p>Deze link is niet volledig of klopt niet. Vul je gegevens zelf in.</p>
-    } @else {
-      <p>Vul eerst je naam, geboortedatum en stad in.</p>
-    }
-    <a routerLink="/" class="btn btn-primary">Naar de start</a>
+    <section class="card empty-card" aria-labelledby="empty-title">
+      <span class="seal brush" lang="zh-Hans" aria-hidden="true">运</span>
+      <h1 id="empty-title">Nog geen geluksbericht</h1>
+      @if (brokenLink()) {
+        <p class="lead">Deze link is niet volledig of klopt niet. Vul je gegevens zelf in.</p>
+      } @else {
+        <p class="lead">Vul eerst je naam, geboortedatum en stad in.</p>
+      }
+      <a routerLink="/" class="btn btn-primary">Naar de start</a>
+    </section>
   </div>
 }
