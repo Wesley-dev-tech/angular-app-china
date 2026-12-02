@@ -1,6 +1,11 @@
 import { Component, computed, input } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCakeCandles } from '@fortawesome/free-solid-svg-icons';
+import {
+  faCakeCandles,
+  faCalendarDays,
+  faHashtag,
+  faTags,
+} from '@fortawesome/free-solid-svg-icons';
 import type { Horoscope } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
 import { article } from '../zodiac/zodiac';
@@ -51,7 +56,11 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
         <app-animal-picture class="picture" [animal]="h.animal" size="clamp(64px, 16cqi, 128px)" />
         <div class="names">
           <h2 id="animal-title" class="name">{{ h.animal.name }}</h2>
-          <p class="pinyin">{{ h.animal.pinyin }}</p>
+          <!-- The character before its pinyin, as on Dierenriem; both only to look at, the name
+               is in the heading. -->
+          <span class="pinyin" lang="zh-Latn-pinyin" aria-hidden="true"
+            ><span class="char" lang="zh-Hans">{{ h.animal.hanzi }}</span> {{ h.animal.pinyin }}</span
+          >
         </div>
         <p class="year">
           Geboren in het jaar van {{ article() }}
@@ -101,21 +110,21 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
           <dt>Vast element van je dier</dt>
           <dd class="value">
             {{ h.animal.element.name }}
-            <span class="unit" lang="zh-Hans">{{ h.animal.element.hanzi }}</span>
           </dd>
         </div>
         <div class="fact">
           <dt>Vaste kracht van je dier</dt>
           <dd class="value">
             {{ h.animal.force.name }}
-            <span class="unit" lang="zh-Hans">{{ h.animal.force.hanzi }}</span>
           </dd>
         </div>
       </dl>
 
       <div class="lists">
         <div class="group years">
-          <h3 id="years-title" class="section-title">Jaren van je dier</h3>
+          <h3 id="years-title" class="section-title">
+            <span class="group-icon"><fa-icon [icon]="faCalendarDays" /></span>Jaren van je dier
+          </h3>
           <ul class="year-grid" aria-labelledby="years-title">
             @for (year of years(); track year) {
               <li
@@ -138,7 +147,9 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
           </ul>
         </div>
         <div class="group traits">
-          <h3 id="traits-title" class="section-title">Eigenschappen</h3>
+          <h3 id="traits-title" class="section-title">
+            <span class="group-icon"><fa-icon [icon]="faTags" /></span>Eigenschappen
+          </h3>
           <ul class="trait-grid" aria-labelledby="traits-title">
             @for (trait of h.animal.traits; track trait) {
               <li class="tag">{{ trait }}</li>
@@ -146,7 +157,9 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
           </ul>
         </div>
         <div class="group lucky">
-          <h3 id="lucky-title" class="section-title">Geluksgetallen</h3>
+          <h3 id="lucky-title" class="section-title">
+            <span class="group-icon"><fa-icon [icon]="faHashtag" /></span>Geluksgetallen
+          </h3>
           <ul class="numbers" aria-labelledby="lucky-title">
             @for (n of h.animal.luckyNumbers; track $index) {
               <li class="number">{{ n }}</li>
@@ -204,8 +217,21 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
       letter-spacing: -0.03em;
       overflow-wrap: anywhere;
     }
+    /* The character of the animal, then its pinyin: the same size and colour, centred on one
+       line with 6px between them (a gap, not a space that the hanzi font would swallow). */
     .pinyin {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
       font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+    .char {
+      font-family: var(--font-hanzi);
+      font-size: 1em;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 1;
     }
     .year {
       grid-area: year;
@@ -316,12 +342,9 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
       font-weight: 600;
       color: var(--text-2);
     }
-    .unit[lang] {
-      font-family: var(--font-hanzi);
-    }
 
     /* Years, traits and lucky numbers. Each list is a grid with equal cells, so every row is
-       full. Narrow: one under the other, the lucky numbers on the line of their heading.
+       full. Narrow: one box under the other (see the end of these styles).
        From 600px the years in one row of eight, from 560px the traits in one row of four, and
        from 760px traits and lucky numbers side by side. */
     .lists {
@@ -443,6 +466,71 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
+
+    /* The icon in front of each heading only shows on a narrow card. */
+    .group-icon {
+      display: none;
+    }
+
+    /* Narrow card (below 760px): every list in a box of its own, like the fact boxes on the
+       zodiac page. A small icon in a square and the heading, the list below it, left aligned,
+       the boxes one under the other with --stack-sm between them. The lucky numbers share the
+       width of their box in equal cells. The wide card keeps the layout above. */
+    @container (max-width: 759.98px) {
+      .lists {
+        gap: var(--stack-sm);
+      }
+      .group {
+        gap: var(--stack-sm);
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .lucky {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 32px;
+      }
+      .group-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-sm);
+        background: var(--primary-soft);
+        color: var(--primary-ink);
+        font-size: 0.875rem;
+      }
+      .numbers {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+      }
+      .number {
+        width: auto;
+      }
+      /* The box takes 34px of the width: a little less padding in the year cells and four or
+         eight columns a bit later, so the birth year with its cake icon stays on one line. */
+      .year-pill {
+        gap: 0 4px;
+        padding-inline: 4px;
+      }
+    }
+    @container (max-width: 349.98px) {
+      .year-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @container (min-width: 350px) and (max-width: 625.98px) {
+      .year-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
   `,
 })
 export class AnimalCard {
@@ -451,6 +539,9 @@ export class AnimalCard {
   readonly thisYear = input.required<number>();
 
   protected readonly faCakeCandles = faCakeCandles;
+  protected readonly faCalendarDays = faCalendarDays;
+  protected readonly faTags = faTags;
+  protected readonly faHashtag = faHashtag;
 
   /** "de" or "het" before the animal: de Vuur-Tijger, het Metaal-Paard. */
   protected readonly article = computed(() => article(this.horoscope().animal.key));

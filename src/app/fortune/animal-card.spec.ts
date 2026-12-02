@@ -71,6 +71,60 @@ describe('AnimalCard', () => {
     expect(facts[3]).toContain('Vaste kracht van je dier Yang');
   });
 
+  it('shows no Chinese characters behind the Dutch words in the facts', async () => {
+    const root = await render(2030);
+    const facts = Array.from(root.querySelectorAll('.fact .value')).map((v) =>
+      v.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+
+    expect(facts[2]).toBe('Vuur');
+    expect(facts[3]).toBe('Yang');
+    expect(root.querySelector('.facts [lang]')).toBeNull();
+  });
+
+  it('shows the character of the animal before its pinyin under the name', async () => {
+    const tiger = await render(2026, {
+      ...horse,
+      animal: { ...horse.animal, key: 'tiger', name: 'Tijger', hanzi: '虎', pinyin: 'hǔ' },
+    });
+    const line = (root: HTMLElement) => root.querySelector('.names .pinyin');
+    const text = (root: HTMLElement) => line(root)?.textContent?.replace(/\s+/g, ' ').trim();
+
+    expect(text(tiger)).toBe('虎 hǔ');
+    expect(line(tiger)?.getAttribute('lang')).toBe('zh-Latn-pinyin');
+    expect(line(tiger)?.getAttribute('aria-hidden')).toBe('true');
+    expect(line(tiger)?.querySelector('.char')?.textContent).toBe('虎');
+    expect(line(tiger)?.querySelector('.char')?.getAttribute('lang')).toBe('zh-Hans');
+
+    const pig = await render(2026, {
+      ...horse,
+      animal: { ...horse.animal, key: 'pig', name: 'Varken', hanzi: '猪', pinyin: 'zhū' },
+    });
+    expect(text(pig)).toBe('猪 zhū');
+    expect(line(pig)?.querySelector('.char')?.textContent).toBe('猪');
+  });
+
+  it('gives every list a heading with an icon, the list below it', async () => {
+    const root = await render(2026);
+    const groups = Array.from(root.querySelectorAll('.lists .group'));
+
+    expect(groups.map((g) => g.querySelector('h3')?.textContent?.trim())).toEqual([
+      'Jaren van je dier',
+      'Eigenschappen',
+      'Geluksgetallen',
+    ]);
+    for (const group of groups) {
+      const [heading, list] = Array.from(group.children);
+      expect(heading.tagName).toBe('H3');
+      expect(heading.querySelector('.group-icon fa-icon')).not.toBeNull();
+      expect(list.tagName).toBe('UL');
+      expect(list.getAttribute('aria-labelledby')).toBe(heading.id);
+    }
+    expect(
+      Array.from(root.querySelectorAll('.numbers .number')).map((li) => li.textContent?.trim()),
+    ).toEqual(['2', '3', '7']);
+  });
+
   it('names the year in Dutch only, with the article of the animal', async () => {
     const root = await render(2026);
     const year = root.querySelector('.year')?.textContent?.replace(/\s+/g, ' ').trim();
