@@ -2,8 +2,8 @@
 
 > Your weather and Chinese horoscope, in one lucky message
 
-FuXin (福信, _fú xìn_, "lucky message") is a small Dutch-language web app in the style of
-WeChat (微信). You enter your name, birth date and city and get the weather in your city right
+FuXin (福信, _fú xìn_, "lucky message") is a small Dutch-language web app with its own house
+style, "Lak & Goud" (lacquer and gold). You enter your name, birth date and city and get the weather in your city right
 now, your Chinese zodiac animal, the element and the force (yin or yang) of your birthday, and a
 saying about your animal. The frontend is built with **Angular 22** using **signals only** (no
 RxJS in the app code) and talks to its own **Express REST API**, which sits in front of the
@@ -23,7 +23,7 @@ _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 - **Start screen** (`/`): title, three fields (name, birth date, city) and a GO button. Signal
   Forms with Dutch error messages; after a failed GO the focus moves to the first field to fix.
   Your last details are filled in again when you come back.
-- **Result screen** (`/horoscoop`), laid out as a WeChat chat:
+- **Result screen** (`/horoscoop`), laid out as a chat of lucky messages:
   - a **live clock** in the time zone of the city, with the date in the Chinese calendar
     (农历, e.g. 丙午年十月廿四);
   - the **current weather**: temperature, feels like, humidity, wind, and an **animated weather
@@ -43,22 +43,25 @@ _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
   Facebook or X.
 - **Zodiac page** (`/dierenriem`): the twelve animals with their element, force, traits, lucky
   numbers and recent years.
-- **WeChat look**: light grey background, white list cells, chat bubbles, a tab bar, WeChat green
-  and Chinese characters (with pinyin) as design elements. Responsive from small phones up.
+- **Own house style "Lak & Goud"**: a lacquer-red seal with a golden lucky coin as logo and
+  favicon, a palette made with [coolors.co](https://coolors.co/1c1917-a4161a-e0a526-1f6f5c-fbf6ee)
+  (ink, lacquer red, imperial gold, jade, rice paper), Google Fonts (Plus Jakarta Sans, Noto Serif
+  SC, Ma Shan Zheng brush script) and Font Awesome icons. Clean white cards on rice paper, one
+  accent colour, Chinese characters (with pinyin) as design elements. Responsive from small phones
+  up. Everything is documented in the [brand guide](docs/huisstijl.md).
 - Fully **Dutch UI** (`nl-BE` formatting for dates and times).
-- Its own house style (colours, type, Chinese characters, icons), documented in the
-  [brand guide](docs/huisstijl.md).
 
 ## Tech stack
 
-| Layer    | Technology                                                                                               |
-| -------- | -------------------------------------------------------------------------------------------------------- |
-| Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes  |
-| Testing  | Vitest + jsdom (Angular), `node:test` (API)                                                              |
-| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                       |
-| Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own |
-| Hosting  | Vercel: the app as static files, the API as one function (Build Output API, bundled with esbuild)        |
-| Tooling  | TypeScript 6, Prettier                                                                                   |
+| Layer    | Technology                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------- |
+| Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes       |
+| Design   | Own design tokens in CSS, Google Fonts, Font Awesome (`@fortawesome/angular-fontawesome`), `NgOptimizedImage` |
+| Testing  | Vitest + jsdom (Angular), `node:test` (API), axe-core for AXE checks                                          |
+| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                            |
+| Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own      |
+| Hosting  | Vercel: the app as static files, the API as one function (Build Output API, bundled with esbuild)             |
+| Tooling  | TypeScript 6, Prettier                                                                                        |
 
 ## Signals, no RxJS
 
@@ -170,8 +173,8 @@ serves both the API and the built app (with an SPA fallback) on one port.
 ## Tests
 
 ```bash
-npm test          # Angular unit tests (Vitest): 20 tests
-npm run test:api  # API tests (node:test) against a fake weather service: 38 tests
+npm test          # Angular unit tests (Vitest): 22 tests
+npm run test:api  # API tests (node:test) against a fake weather service: 39 tests
 ```
 
 The API tests never call the real Visual Crossing, so they need no key.
@@ -183,6 +186,7 @@ All routes are `GET` under `/api` and answer with JSON. Errors always have the s
 
 | Path                         | Parameters                                                                                                      | Response                                        |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `/api`                       |                                                                                                                 | `200` Overview of all endpoints                 |
 | `/api/health`                |                                                                                                                 | `200` `{ "status": "ok" }`                      |
 | `/api/weather`               | `city`: 2–80 characters, letters, spaces and `, . ' -` only                                                     | Current weather in that city                    |
 | `/api/zodiac`                |                                                                                                                 | The twelve animals                              |
@@ -213,8 +217,10 @@ Built to pass the AXE checks and WCAG 2.1 AA:
 - every page has its own `<h1>` and page title;
 - Chinese characters have `lang="zh-Hans"`; decorative characters and icons are `aria-hidden`;
 - form errors are linked to their field (`aria-describedby`, `aria-invalid`);
-- colour contrast is at least AA: WeChat green `#07C160` carries white text at only 2.4:1, so it
-  is used for fills, and buttons, links and focus rings use a darker green (`#057F40`, 5.1:1);
+- colour contrast is at least AA, measured for every pair (see the [brand guide](docs/huisstijl.md)):
+  white on lacquer red `#A4161A` is 7.8:1; gold `#E0A526` never carries text on a light
+  background, it is only a fill; input borders reach 3.6:1 (WCAG 1.4.11);
+- every page passes axe-core (WCAG 2.2 AA + best practices) with 0 violations;
 - animations stop when the system asks for reduced motion.
 
 ## Deploying to Vercel

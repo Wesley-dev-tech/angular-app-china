@@ -28,6 +28,10 @@ gaat.
 - **Weer:** de [Visual Crossing Timeline API](https://www.visualcrossing.com/weather-api). De
   sleutel blijft op de server; de Angular-app kent alleen `/api/weather`. Antwoorden per stad
   worden tien minuten in het geheugen bewaard.
+- **Huisstijl "Lak & Goud":** een eigen logo en favicon (een lakrood zegel met een gouden
+  geluksmunt), een palet van [coolors.co](https://coolors.co/1c1917-a4161a-e0a526-1f6f5c-fbf6ee),
+  Google Fonts (Plus Jakarta Sans, Noto Serif SC, Ma Shan Zheng) en Font Awesome-iconen via
+  `@fortawesome/angular-fontawesome`. Alles staat beschreven in de [huisstijlgids](huisstijl.md).
 - **Dierenriem:** het Chinese jaar wordt bepaald met de Chinese kalender van `Intl` (ICU), zodat
   iemand die in januari of februari voor Chinees Nieuwjaar geboren is het juiste dier krijgt.
 
@@ -108,6 +112,7 @@ Alle routes staan onder `/api` en zijn `GET`. Fouten hebben altijd dezelfde vorm
 
 | Route                        | Parameters                                                                                                      | Antwoord                                          |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `/api`                       | –                                                                                                               | Overzicht van alle endpoints                      |
 | `/api/health`                | –                                                                                                               | `{ "status": "ok" }`                              |
 | `/api/weather`               | `city`: 2–80 tekens, alleen letters, spaties en `, . ' -`                                                       | Huidig weer in die stad                           |
 | `/api/zodiac`                | –                                                                                                               | De twaalf dieren                                  |
@@ -138,8 +143,9 @@ De app moet slagen voor alle AXE-controles en voldoet aan WCAG 2.1 AA:
 - de tabbalk is een `<nav aria-label="Hoofdmenu">`, de actieve tab krijgt `aria-current="page"`;
 - elke pagina heeft een eigen `<h1>` en een eigen paginatitel;
 - Chinese tekens hebben `lang="zh-Hans"`; decoratieve tekens en iconen zijn `aria-hidden`;
-- formulierfouten zijn gekoppeld aan hun veld, kleurcontrast haalt minstens AA en de focus is
-  altijd zichtbaar.
+- formulierfouten zijn gekoppeld aan hun veld, kleurcontrast haalt minstens AA (elk kleurpaar is
+  gemeten, zie de [huisstijlgids](huisstijl.md)) en de focus is altijd zichtbaar;
+- elke pagina slaagt voor axe-core (WCAG 2.2 AA en best practices) met 0 overtredingen.
 
 ## Deployen naar Vercel
 
