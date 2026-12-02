@@ -68,6 +68,22 @@ describe('App', () => {
     expect(links.map((a) => new URL(a.href).pathname)).toEqual(['/', '/horoscoop', '/dierenriem']);
   });
 
+  it('keeps the menu out of the header and the page, so the fixed tab bar hangs on the screen only', async () => {
+    const root = await render();
+    const nav = root.querySelector('nav[aria-label="Hoofdmenu"]')!;
+
+    expect(nav.closest('header')).toBeNull();
+    expect(nav.closest('main')).toBeNull();
+    // Between the bar and the app shell there is one plain block: its dock.
+    expect(nav.parentElement?.className).toBe('nav-dock');
+    expect(nav.parentElement?.parentElement).toBe(root);
+    // Still in reading order right after the header: logo first, then the menu, then the page.
+    const order = Array.from(root.children);
+    const at = (selector: string) => order.indexOf(root.querySelector(selector)!);
+    expect(at('header')).toBeLessThan(at('.nav-dock'));
+    expect(at('.nav-dock')).toBeLessThan(at('main'));
+  });
+
   it('has no Chinese labels in the menu', async () => {
     const nav = (await render()).querySelector('nav[aria-label="Hoofdmenu"]');
 

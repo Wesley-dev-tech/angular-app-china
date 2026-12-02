@@ -12,9 +12,8 @@
 .detail {
   position: relative;
   flex: 1;
-  /* Clear the sticky top bar of the app shell when scrolled into view. */
-  scroll-margin-top: calc(var(--header-h) + 16px);
-  scroll-margin-bottom: calc(var(--tabbar-h) + 16px);
+  /* No scroll margin of its own: the scroll-padding of the page (src/styles.css) already puts
+     the card 16px under the header when it is scrolled into view. */
   animation: appear 0.24s var(--ease);
 }
 

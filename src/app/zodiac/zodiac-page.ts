@@ -2,14 +2,18 @@ import {
   afterNextRender,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   Injector,
   input,
   resource,
+  signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, Scroll } from '@angular/router';
+import { filter } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
@@ -93,15 +97,74 @@ export class ZodiacPage {
   private readonly detail = viewChild(ZodiacDetail);
   private readonly animalsTitle = viewChild.required<ElementRef<HTMLElement>>('animalsTitle');
 
+  /**
+   * Whether the router has done its scroll for the navigation that opened this page (to the top,
+   * or back to the old place after the back button). The page lands on the card only after that.
+   */
+  private readonly routerScrolled = signal(false);
+  /** Arrival is handled once: later choices on this page scroll in `select()`. */
+  private arrived = false;
+
+  constructor() {
+    const navigation = this.router.currentNavigation();
+    // The back and forward buttons keep the place the user left the page at.
+    const fromHistory = navigation?.trigger === 'popstate';
+    if (navigation) {
+      // The router scrolls after the first of a timeout and a frame past NavigationEnd (its
+      // Scroll event). Where that event never comes (no in-memory scrolling), the page goes
+      // once both have passed: always after the router.
+      const view = this.host.nativeElement.ownerDocument.defaultView;
+      const afterTimeoutAndFrame = () => {
+        let left = 2;
+        const one = () => --left === 0 && this.routerScrolled.set(true);
+        setTimeout(one);
+        if (view?.requestAnimationFrame) {
+          view.requestAnimationFrame(one);
+        } else {
+          one();
+        }
+      };
+      this.router.events
+        .pipe(
+          filter((e) => e instanceof Scroll || e instanceof NavigationEnd),
+          takeUntilDestroyed(),
+        )
+        .subscribe((e) =>
+          e instanceof Scroll ? this.routerScrolled.set(true) : afterTimeoutAndFrame(),
+        );
+    } else {
+      this.routerScrolled.set(true);
+    }
+
+    // `?dier=` in the link (a tile on the start page, a shared link): straight to that card,
+    // right under the header, its heading focused. Without it the page stays at the top.
+    effect(() => {
+      const settled = this.animals.hasValue() || this.animals.error() !== undefined;
+      if (this.arrived || !this.routerScrolled() || !settled) {
+        return;
+      }
+      const detail = this.detail();
+      const chosen = this.selected() !== undefined && !fromHistory;
+      if (chosen && !detail) {
+        return; // the card is not on the page yet
+      }
+      this.arrived = true;
+      if (chosen && detail) {
+        afterNextRender(() => detail.show(false), { injector: this.injector });
+      }
+    });
+  }
+
   protected async select(key: AnimalKey): Promise<void> {
     await this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { dier: key },
       replaceUrl: true,
-      // The app scrolls to the top after each navigation; here the focus decides instead.
+      // The app scrolls to the top after each navigation; here the card decides instead.
       scroll: 'manual',
     });
-    afterNextRender(() => this.detail()?.focusHeading(), { injector: this.injector });
+    this.arrived = true;
+    afterNextRender(() => this.detail()?.show(true), { injector: this.injector });
   }
 
   /** "Opnieuw proberen" disappears while loading: keep the focus on the section title. */

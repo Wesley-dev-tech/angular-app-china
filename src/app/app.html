@@ -7,64 +7,67 @@
       <app-logo />
       <span class="sr-only">, naar de start</span>
     </a>
-
-    <!-- One menu: pills in the header from 768px, a fixed tab bar at the bottom below that.
-         On phones one pill marks the current tab and slides along (also during a swipe); it
-         follows a finger dragged along the bar. -->
-    <nav
-      #barSwipe="swipeTabs"
-      class="main-nav"
-      aria-label="Hoofdmenu"
-      [class.is-swiping]="swiping()"
-      [style.--tab-pos]="indicatorPosition()"
-      appSwipeTabs
-      swipeMode="bar"
-      [tabCount]="tabCount"
-      [canSwipePrevious]="activeTab() > 0"
-      [canSwipeNext]="activeTab() >= 0 && activeTab() < tabCount - 1"
-      (swipeTab)="swipeTo($event)"
-    >
-      <span class="nav-indicator" [class.is-hidden]="activeTab() < 0" aria-hidden="true"></span>
-      <a
-        #tab
-        appNoLongPress
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="homeMatch"
-        ariaCurrentWhenActive="page"
-        (isActiveChange)="tabActive(0, $event)"
-      >
-        <span class="nav-icon"><fa-icon [icon]="faHouse" /></span>
-        <span class="nav-label">Start</span>
-      </a>
-      <a
-        #tab
-        appNoLongPress
-        routerLink="/horoscoop"
-        [queryParams]="lastProfile()"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="tabMatch"
-        ariaCurrentWhenActive="page"
-        (isActiveChange)="tabActive(1, $event)"
-      >
-        <span class="nav-icon"><fa-icon [icon]="faScroll" /></span>
-        <span class="nav-label">Mijn geluk</span>
-      </a>
-      <a
-        #tab
-        appNoLongPress
-        routerLink="/dierenriem"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="tabMatch"
-        ariaCurrentWhenActive="page"
-        (isActiveChange)="tabActive(2, $event)"
-      >
-        <span class="nav-icon"><fa-icon [icon]="faDragon" /></span>
-        <span class="nav-label">Dierenriem</span>
-      </a>
-    </nav>
   </div>
 </header>
+
+<div class="nav-dock">
+  <!-- One menu: pills in the header from 768px, a fixed tab bar at the bottom below that.
+       It sits outside the header, so the bar never shares the box of the sticky header.
+       On phones one pill marks the current tab and slides along (also during a swipe); it
+       follows a finger dragged along the bar. -->
+  <nav
+    #barSwipe="swipeTabs"
+    class="main-nav"
+    aria-label="Hoofdmenu"
+    [class.is-swiping]="swiping()"
+    [style.--tab-pos]="indicatorPosition()"
+    appSwipeTabs
+    swipeMode="bar"
+    [tabCount]="tabCount"
+    [canSwipePrevious]="activeTab() > 0"
+    [canSwipeNext]="activeTab() >= 0 && activeTab() < tabCount - 1"
+    (swipeTab)="swipeTo($event)"
+  >
+    <span class="nav-indicator" [class.is-hidden]="activeTab() < 0" aria-hidden="true"></span>
+    <a
+      #tab
+      appNoLongPress
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="homeMatch"
+      ariaCurrentWhenActive="page"
+      (isActiveChange)="tabActive(0, $event)"
+    >
+      <span class="nav-icon"><fa-icon [icon]="faHouse" /></span>
+      <span class="nav-label">Start</span>
+    </a>
+    <a
+      #tab
+      appNoLongPress
+      routerLink="/horoscoop"
+      [queryParams]="lastProfile()"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="tabMatch"
+      ariaCurrentWhenActive="page"
+      (isActiveChange)="tabActive(1, $event)"
+    >
+      <span class="nav-icon"><fa-icon [icon]="faScroll" /></span>
+      <span class="nav-label">Mijn geluk</span>
+    </a>
+    <a
+      #tab
+      appNoLongPress
+      routerLink="/dierenriem"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="tabMatch"
+      ariaCurrentWhenActive="page"
+      (isActiveChange)="tabActive(2, $event)"
+    >
+      <span class="nav-icon"><fa-icon [icon]="faDragon" /></span>
+      <span class="nav-label">Dierenriem</span>
+    </a>
+  </nav>
+</div>
 
 <!-- On phones a sideways swipe over the page goes to the neighbouring tab (an extra to a tap). -->
 <main
@@ -88,14 +91,12 @@
       <span lang="zh-Hans">{{ brand.hanzi }}</span>&ngsp;<span class="pinyin">{{
         brand.pinyin
       }}</span>
-      is Chinees voor
-      "{{ brand.meaning }}". Elke dag je weer en je Chinese horoscoop op één plek.
+      is Chinees voor "{{ brand.meaning }}". Elke dag je weer en je Chinese horoscoop op één plek.
     </p>
     <!-- Two parts with a thin divider between them (&ngsp; keeps a space for screen readers). -->
     <p class="copyright">
-      <span>© {{ year }} {{ brand.latin }}</span>&ngsp;<span class="credit"
-        >Designed by Wesley Bogaerts</span
-      >
+      <span>© {{ year }} {{ brand.latin }}</span
+      >&ngsp;<span class="credit">Designed by Wesley Bogaerts</span>
     </p>
   </div>
 </footer>

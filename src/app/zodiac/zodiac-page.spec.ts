@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  Router,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+} from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ApiError, ChinaApi } from '../api/china-api';
 import type { Animal, AnimalKey, Saying } from '../api/china.models';
@@ -129,9 +134,7 @@ describe('ZodiacPage', () => {
     const year = new Date().getFullYear();
     const { root } = await open('/dierenriem?dier=unicorn');
 
-    expect(root.querySelector('app-zodiac-detail h2')?.textContent).toContain(
-      NAMES[indexOf(year)],
-    );
+    expect(root.querySelector('app-zodiac-detail h2')?.textContent).toContain(NAMES[indexOf(year)]);
     expect(root.querySelector('.panel-label')?.textContent?.trim()).toBe('Dier van dit jaar');
   });
 
@@ -353,7 +356,10 @@ describe('ZodiacPage', () => {
   it('shows the element and force of the year on every card, in the order of the cycle', async () => {
     const { root } = await open();
     const natures = animalButtons(root).map((b) =>
-      b.querySelector('.nature')?.textContent?.replace(/[^A-Za-z]+/g, ' ').trim(),
+      b
+        .querySelector('.nature')
+        ?.textContent?.replace(/[^A-Za-z]+/g, ' ')
+        .trim(),
     );
 
     // The cycle starts at the latest rat year (2020 when this was written): Metal Rat, Yang.
@@ -451,5 +457,86 @@ describe('ZodiacPage', () => {
     expect(root.querySelector('[role="status"]')).toBe(status);
     expect(status.textContent?.trim()).toBe('');
     expect(animalButtons(root)).toHaveLength(12);
+  });
+});
+
+describe('ZodiacPage on arrival', () => {
+  let scrolled: { card: Element; options: ScrollIntoViewOptions | undefined }[];
+
+  beforeEach(() => {
+    scrolled = [];
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value(this: HTMLElement, options?: ScrollIntoViewOptions) {
+        scrolled.push({ card: this, options });
+      },
+    });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(
+          [{ path: 'dierenriem', component: ZodiacPage }],
+          withComponentInputBinding(),
+          withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+        ),
+        {
+          provide: ChinaApi,
+          useValue: {
+            animals: vi.fn().mockResolvedValue(animals()),
+            saying: vi.fn(async (animal: AnimalKey, kind: Saying['kind']): Promise<Saying> => ({
+              animal,
+              kind,
+              text: 'Een spreuk.',
+            })),
+          },
+        },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  /** Opens the page and waits for the router's scroll, the render and one frame. */
+  async function arrive(url: string): Promise<HTMLElement> {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url, ZodiacPage);
+    for (let i = 0; i < 3; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await harness.fixture.whenStable();
+    }
+    return harness.routeNativeElement!;
+  }
+
+  it('a link with ?dier= lands on that card at once, under the header, its heading focused', async () => {
+    const root = await arrive('/dierenriem?dier=pig');
+
+    const card = root.querySelector('app-zodiac-detail section.detail');
+    expect(scrolled).toEqual([{ card, options: { block: 'start', behavior: 'instant' } }]);
+    const heading = root.querySelector<HTMLElement>('app-zodiac-detail h2')!;
+    expect(heading.textContent).toContain('Varken');
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('without ?dier= the page stays at the top and the focus stays put', async () => {
+    const root = await arrive('/dierenriem');
+
+    expect(scrolled).toEqual([]);
+    expect(document.activeElement).not.toBe(root.querySelector('app-zodiac-detail h2'));
+  });
+
+  it('a tile on the page brings its card up too, after the arrival', async () => {
+    const root = await arrive('/dierenriem?dier=pig');
+    scrolled = [];
+
+    root.querySelectorAll<HTMLButtonElement>('button.animal')[0]!.click();
+    for (let i = 0; i < 2; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+
+    expect(scrolled).toHaveLength(1);
+    expect(scrolled[0]!.card).toBe(root.querySelector('app-zodiac-detail section.detail'));
+    expect(scrolled[0]!.options?.block).toBe('start');
+    expect(document.activeElement?.textContent).toContain('Rat');
   });
 });

@@ -43,8 +43,7 @@
 }
 
 /* Liquid glass header: the page scrolls visibly underneath it. The glass sits on a
-   pseudo-element: backdrop-filter on the header itself would make it the containing block of
-   the fixed tab bar inside it (small screens). */
+   pseudo-element, so the header itself stays a plain box. */
 .site-header::before {
   content: '';
   position: absolute;
@@ -87,6 +86,33 @@
   max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 0 var(--gutter);
+}
+
+/*
+ * The menu is not inside the header (app.html). From 768px its dock lies over the right end of
+ * the header, in the same container, and sticks with it. Below 768px the dock is a plain empty
+ * block: no ancestor of the fixed tab bar is sticky, transformed, filtered or contained, so the
+ * bar is tied to the screen and nothing else.
+ */
+@media (min-width: 768px) {
+  .nav-dock {
+    position: sticky;
+    top: 0;
+    z-index: 21;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: calc(var(--container) + 2 * var(--gutter));
+    height: var(--header-h);
+    margin: calc(-1 * var(--header-h)) auto 0;
+    padding: 0 var(--gutter);
+    pointer-events: none;
+  }
+
+  .nav-dock .main-nav {
+    pointer-events: auto;
+  }
 }
 
 .brand {
@@ -318,7 +344,6 @@
      from the cap height down to the descenders (the g of "geluk"), so icon and label together
      sit in the middle of the pill, with the same room above and below. */
   .nav-label {
-
   }
 
   .main-nav a.active .nav-label {

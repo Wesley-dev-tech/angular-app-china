@@ -58,30 +58,26 @@ export class ZodiacDetail {
   });
 
   /**
-   * Focus the heading and bring the card into view (below the sticky top bar, see
-   * scroll-margin-top). On a desktop the card is a sticky panel next to the grid and usually in
-   * view already: then the page does not move. Smooth scrolling only when the user does not ask
-   * for less motion.
+   * Bring the card to the top of the screen, right under the header (scroll-padding-top of the
+   * page), and focus its heading without a second scroll. Smooth only after a tap on this page,
+   * and only when the user does not ask for less motion; on arrival (`?dier=` in the link) the
+   * card is there at once. The scroll waits one frame: by then the browser has laid out the new
+   * card and the router has done its own scroll to the top.
    */
-  focusHeading(): void {
-    const heading = this.heading().nativeElement;
-    heading.focus({ preventScroll: true });
-    const view = heading.ownerDocument.defaultView;
+  show(smooth: boolean): void {
     const card = this.card().nativeElement;
-    if (view && this.wellInView(card, view)) {
-      return;
+    this.heading().nativeElement.focus({ preventScroll: true });
+    const view = card.ownerDocument.defaultView;
+    const scroll = () => {
+      // The card slides in 8px (its appear animation): measure where it ends, not where it is.
+      card.getAnimations?.().forEach((animation) => animation.finish());
+      const reduce = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+      card.scrollIntoView?.({ block: 'start', behavior: smooth && !reduce ? 'smooth' : 'instant' });
+    };
+    if (view?.requestAnimationFrame) {
+      view.requestAnimationFrame(scroll);
+    } else {
+      scroll();
     }
-    const reduce = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
-    card.scrollIntoView?.({
-      block: 'start',
-      behavior: reduce ? 'auto' : 'smooth',
-    });
-  }
-
-  /** Whether the top of the card is below the top bar and in the upper half of the screen. */
-  private wellInView(card: HTMLElement, view: Window): boolean {
-    const header = parseFloat(view.getComputedStyle(card).getPropertyValue('--header-h')) || 0;
-    const { top } = card.getBoundingClientRect();
-    return top >= header && top <= view.innerHeight / 2;
   }
 }
