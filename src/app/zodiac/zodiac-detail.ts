@@ -1,15 +1,15 @@
 import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
-  faArrowLeft,
   faCalendarDays,
   faHashtag,
   faShapes,
+  faTableCellsLarge,
   faTags,
   faYinYang,
 } from '@fortawesome/free-solid-svg-icons';
 import type { Animal } from '../api/china.models';
-import { AnimalPicture } from '../brand/animal-picture';
+import { FlipSeal, FlipTrigger } from '../brand/flip-seal';
 import { SayingBox } from '../ui/saying-box/saying-box';
 import { cycleYearOf, yearElement, yearsUpTo } from './zodiac';
 
@@ -19,7 +19,7 @@ import { cycleYearOf, yearElement, yearsUpTo } from './zodiac';
  */
 @Component({
   selector: 'app-zodiac-detail',
-  imports: [AnimalPicture, FaIconComponent, SayingBox],
+  imports: [FlipSeal, FlipTrigger, FaIconComponent, SayingBox],
   templateUrl: './zodiac-detail.html',
   styleUrl: './zodiac-detail.css',
 })
@@ -31,7 +31,7 @@ export class ZodiacDetail {
   readonly isCurrent = input(false);
   /** The current Chinese year (from the API data), to mark it in the list of years. */
   readonly year = input.required<number>();
-  /** "Ander dier kiezen": the page puts the focus back on the grid. */
+  /** "Ander dier kiezen": the page goes to the twelve animals on the start page. */
   readonly back = output();
 
   private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');
@@ -42,7 +42,8 @@ export class ZodiacDetail {
   protected readonly faTags = faTags;
   protected readonly faHashtag = faHashtag;
   protected readonly faCalendarDays = faCalendarDays;
-  protected readonly faArrowLeft = faArrowLeft;
+  /** "Ander dier kiezen" leads to the grid of twelve animals on the start page. */
+  protected readonly faTableCellsLarge = faTableCellsLarge;
 
   /** The years up to now, oldest first (the API gives them newest first). */
   protected readonly years = computed(() => yearsUpTo(this.animal(), this.year()));

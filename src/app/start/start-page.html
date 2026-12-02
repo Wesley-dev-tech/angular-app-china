@@ -115,22 +115,34 @@
   </section>
 
   <!-- The twelve animals: a quick way into the zodiac, and it fills the page to the footer. -->
-  @if (cycle().length) {
-    <section class="card cycle" aria-labelledby="cycle-title">
-      <h2 id="cycle-title" class="card-label">De twaalf dieren</h2>
+  <!-- Already there while the animals load, with twelve empty tiles of the same size, so
+       /#twaalf-dieren ("Ander dier kiezen" on Dierenriem) puts it in view at once and nothing
+       moves when the animals arrive. -->
+  @if (animals.isLoading() || cycle().length) {
+    <section
+      #cycleCard
+      [id]="cycleAnchor"
+      class="card cycle"
+      aria-labelledby="cycle-title"
+      [attr.aria-busy]="animals.isLoading()"
+    >
+      <h2 id="cycle-title" #cycleTitle class="card-label" tabindex="-1">De twaalf dieren</h2>
       <ul class="cycle-list">
         @for (c of cycle(); track c.animal.key) {
           @let a = c.animal;
           @let now = c.year === currentYear();
           <li>
+            <!-- Pointing at a tile turns its seal over, as on Dierenriem. -->
             <a
               class="cycle-item"
               [class.is-now]="now"
+              [attr.data-animal]="a.key"
+              appFlipTrigger
               routerLink="/dierenriem"
               [queryParams]="{ dier: a.key }"
             >
               <span class="cycle-seal" aria-hidden="true"
-                ><app-animal-picture [animal]="a" [size]="40"
+                ><app-flip-seal [animal]="a" [size]="40"
               /></span>
               <span class="cycle-name">{{ a.name }}</span>
               <span class="cycle-year">
@@ -141,6 +153,18 @@
               </span>
             </a>
           </li>
+        } @empty {
+          @for (i of placeholders; track i) {
+            <li aria-hidden="true">
+              <span class="cycle-item">
+                <span class="cycle-seal"
+                  ><span class="skeleton" [style.width.px]="40" [style.height.px]="40"></span
+                ></span>
+                <span class="cycle-name">&nbsp;</span>
+                <span class="cycle-year">&nbsp;</span>
+              </span>
+            </li>
+          }
         }
       </ul>
     </section>

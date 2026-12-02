@@ -113,7 +113,8 @@ describe('ZodiacPage', () => {
     expect(root.querySelector('.panel-label')?.textContent?.trim()).toBe('Dier van dit jaar');
     const heading = root.querySelector<HTMLElement>('app-zodiac-detail h2')!;
     expect(heading.textContent).toContain(NAMES[indexOf(year)]);
-    expect(root.querySelector('app-zodiac-detail .now')?.textContent).toContain('Dier van dit jaar');
+    // Said once, by the label of the card: no second badge in the head.
+    expect(root.querySelector('app-zodiac-detail .head')?.textContent).not.toContain('dit jaar');
     // Nothing was clicked: the focus stays where it was.
     expect(document.activeElement).not.toBe(heading);
 
@@ -174,74 +175,59 @@ describe('ZodiacPage', () => {
     expect(article('rat')).toBe('de');
   });
 
-  describe('the emoji that jumps out of a seal', () => {
-    const popOf = (button: HTMLElement) => button.querySelector<HTMLElement>('.picture .pop');
+  describe('the seal that turns over', () => {
+    /** A pointer event as the browser sends it; the test DOM has no PointerEvent of its own. */
+    function pointer(type: string, pointerType = 'mouse'): Event {
+      const event = new Event(type);
+      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      return event;
+    }
 
-    // Only the reduced-motion test replaces it; put back what the test DOM had.
-    const original = Object.getOwnPropertyDescriptor(window, 'matchMedia');
-
-    afterEach(() => {
-      if (original) {
-        Object.defineProperty(window, 'matchMedia', original);
-      } else {
-        delete (window as { matchMedia?: unknown }).matchMedia;
-      }
-    });
-
-    it('is not there at rest: no emoji anywhere on the page', async () => {
+    it('every tile has a seal with the animal on its back, hidden from screen readers', async () => {
       const { root } = await open();
+      const tiger = animalButtons(root)[2]!;
 
-      expect(root.querySelector('.pop')).toBeNull();
-      expect(root.textContent).not.toContain('*');
+      const seal = tiger.querySelector<HTMLElement>('app-flip-seal.picture')!;
+      expect(seal.getAttribute('aria-hidden')).toBe('true');
+      expect(seal.querySelector('.back')?.textContent?.trim()).toBe('*');
+      expect(root.querySelectorAll('button.animal app-flip-seal')).toHaveLength(12);
+      // No emoji outside the backs of the seals; the tile keeps its name.
+      const visible = Array.from(root.querySelectorAll('app-flip-seal')).reduce(
+        (text, s) => text.replace(s.textContent ?? '', ''),
+        root.textContent ?? '',
+      );
+      expect(visible).not.toContain('*');
+      expect(tiger.querySelector('.name')?.textContent).toBe('Tijger');
+      expect(tiger.classList).not.toContain('flipped');
     });
 
-    it('jumps out of the seal when the mouse comes over a tile, hidden from screen readers', async () => {
+    it('turns over while the mouse is over a tile and back when it leaves', async () => {
       const { harness, root } = await open();
       const tiger = animalButtons(root)[2]!;
 
-      tiger.dispatchEvent(new Event('pointerenter'));
-      await harness.fixture.whenStable();
-
-      const pop = popOf(tiger)!;
-      expect(pop.textContent).toBe('*');
-      expect(pop.getAttribute('aria-hidden')).toBe('true');
-      expect(pop.closest('[aria-hidden="true"]')).not.toBeNull();
+      tiger.dispatchEvent(pointer('pointerenter'));
+      harness.fixture.detectChanges();
+      expect(tiger.classList).toContain('flipped');
       // Only this tile.
-      expect(root.querySelectorAll('.pop')).toHaveLength(1);
+      expect(root.querySelectorAll('.animal.flipped')).toHaveLength(1);
 
-      // When the jump is over, it leaves the DOM again.
-      pop.dispatchEvent(new Event('animationend'));
-      await harness.fixture.whenStable();
-      expect(popOf(tiger)).toBeNull();
+      tiger.dispatchEvent(pointer('pointerleave'));
+      harness.fixture.detectChanges();
+      expect(tiger.classList).not.toContain('flipped');
     });
 
-    it('also jumps when a finger touches a tile, and a second touch does not restart it', async () => {
-      const { harness, root } = await open();
-      const dog = animalButtons(root)[10]!;
+    it('the large seal in the detail card turns over too, under the mouse', async () => {
+      const { harness, root } = await open('/dierenriem?dier=horse');
+      const portrait = root.querySelector<HTMLElement>('app-zodiac-detail app-flip-seal.portrait')!;
+      expect(portrait.style.getPropertyValue('--seal')).toBe('72px');
 
-      dog.dispatchEvent(new Event('pointerdown'));
-      await harness.fixture.whenStable();
-      const pop = popOf(dog);
-      expect(pop).not.toBeNull();
+      portrait.dispatchEvent(pointer('pointerenter'));
+      harness.fixture.detectChanges();
+      expect(portrait.classList).toContain('flipped');
 
-      dog.dispatchEvent(new Event('pointerdown'));
-      await harness.fixture.whenStable();
-      expect(popOf(dog)).toBe(pop);
-    });
-
-    it('does nothing when the user asks for less motion', async () => {
-      Object.defineProperty(window, 'matchMedia', {
-        configurable: true,
-        value: vi.fn((query: string) => ({ matches: query.includes('reduce'), media: query })),
-      });
-      const { harness, root } = await open();
-      const tiger = animalButtons(root)[2]!;
-
-      tiger.dispatchEvent(new Event('pointerenter'));
-      tiger.dispatchEvent(new Event('pointerdown'));
-      await harness.fixture.whenStable();
-
-      expect(root.querySelector('.pop')).toBeNull();
+      portrait.dispatchEvent(pointer('pointerleave'));
+      harness.fixture.detectChanges();
+      expect(portrait.classList).not.toContain('flipped');
     });
   });
 
@@ -297,21 +283,41 @@ describe('ZodiacPage', () => {
     )!;
   }
 
-  it('"Ander dier kiezen" puts the focus back on the chosen animal', async () => {
+  it('"Ander dier kiezen" sits in the head of the card, next to the name', async () => {
     const { root } = await open('/dierenriem?dier=dog');
 
-    backButton(root).click();
-
-    expect(document.activeElement).toBe(animalButtons(root)[10]);
+    expect(backButton(root).closest('.head')).not.toBeNull();
+    expect(root.querySelector('app-zodiac-detail .head .order')?.textContent?.trim()).toBe(
+      'Dier 11 van 12',
+    );
   });
 
-  it('"Ander dier kiezen" on the default panel focuses the animal of this year', async () => {
-    const year = new Date().getFullYear();
-    const { root } = await open();
+  it('"Ander dier kiezen" goes straight to the twelve animals on the start page', async () => {
+    const { root } = await open('/dierenriem?dier=dog');
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     backButton(root).click();
 
-    expect(document.activeElement).toBe(animalButtons(root)[indexOf(year)]);
+    // The router does not scroll: the start page puts the card in view itself.
+    expect(navigate).toHaveBeenCalledWith(['/'], {
+      fragment: 'twaalf-dieren',
+      state: { dier: 'dog' },
+      scroll: 'manual',
+    });
+  });
+
+  it('"Ander dier kiezen" on the default panel takes the animal of this year along', async () => {
+    const year = new Date().getFullYear();
+    const { root } = await open();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    backButton(root).click();
+
+    expect(navigate).toHaveBeenCalledWith(
+      ['/'],
+      expect.objectContaining({ state: { dier: KEYS[indexOf(year)] } }),
+    );
   });
 
   it('opens a shared link on that animal', async () => {

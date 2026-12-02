@@ -25,12 +25,15 @@
   }
 }
 
-/* Head: the picture, the name and its brush character */
+/*
+ * Head: the seal, the name with its brush character, the pinyin and its place in the cycle, and
+ * "Ander dier kiezen" at the right end, all centred on one line.
+ */
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--stack-sm) 20px;
+  gap: var(--stack-sm) var(--stack);
   margin-bottom: var(--stack);
 }
 
@@ -41,31 +44,31 @@
   min-width: 0;
 }
 
-/* Its place in the cycle, at the right end of the head. */
-.meta {
-  display: grid;
-  justify-items: end;
-  gap: 6px;
-  margin-left: auto;
-  text-align: right;
-}
-
-/* Narrow card: on its own line below the name, aligned left. */
-@container (max-width: 539.98px) {
-  .meta {
-    flex-basis: 100%;
-    justify-items: start;
-    margin-left: 0;
-    text-align: left;
-  }
+/* The pinyin, then its place in the cycle as plain secondary text. */
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
 }
 
 .order {
-  color: var(--primary-ink);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+/* Its look is the global .btn; here only its place. */
+.to-cycle {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Narrow card: the button below the seal and the name, over the full width. */
+@container (max-width: 519.98px) {
+  .to-cycle {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
 }
 
 h2 {
@@ -98,19 +101,9 @@ h2:focus-visible {
   border-radius: 4px;
 }
 
-/* "Dier van dit jaar": a fill gets its own text colour. */
-.now {
-  padding: 2px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
 /*
- * Body: every fact in a box of its own, then the two wisdom boxes and the back button, all with
- * the same space between them (--stack-sm), like the tiles on the start page.
+ * Body: every fact in a box of its own, then the two wisdom boxes, all with the same space
+ * between them (--stack-sm), like the tiles on the start page.
  */
 .body {
   display: grid;
@@ -301,13 +294,6 @@ dd {
 .wisdom {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--stack-sm);
-}
-
-/* "Ander dier kiezen" below the boxes, at its own width (its look is the global .btn). */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
   gap: var(--stack-sm);
 }
 

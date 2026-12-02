@@ -2,21 +2,23 @@
 <section #card class="card detail" aria-labelledby="detail-title">
   <p class="card-label panel-label">{{ label() }}</p>
   <header class="head">
-    <app-animal-picture class="portrait" [animal]="a" [size]="72" />
+    <!-- The seal turns over under the mouse or a finger, as on the tiles: the animal itself. -->
+    <app-flip-seal class="portrait" appFlipTrigger [animal]="a" [size]="72" />
     <div class="titles">
       <h2 id="detail-title" #heading tabindex="-1">
         <span class="title-name">{{ a.name }}</span>
         <span class="brush big" lang="zh-Hans" aria-hidden="true">{{ a.hanzi }}</span>
       </h2>
-      <p class="pinyin" aria-hidden="true">{{ a.pinyin }}</p>
+      <p class="sub">
+        <span class="pinyin" aria-hidden="true">{{ a.pinyin }}</span>
+        <span class="order">Dier {{ a.order }} van 12</span>
+      </p>
     </div>
-    <!-- Its place in the cycle, at the right end of the row. -->
-    <div class="meta">
-      <p class="order">Dier {{ a.order }} van 12</p>
-      @if (isCurrent()) {
-        <p class="now">Dier van dit jaar</p>
-      }
-    </div>
+    <!-- At the right end of the row: the way to the twelve animals on the start page. -->
+    <button type="button" class="btn btn-secondary to-cycle" (click)="back.emit()">
+      <fa-icon [icon]="faTableCellsLarge" />
+      Ander dier kiezen
+    </button>
   </header>
 
   <div class="body">
@@ -117,13 +119,6 @@
     <div class="wisdom">
       <app-saying-box [animal]="a.key" kind="quote" [primary]="true" />
       <app-saying-box [animal]="a.key" kind="feature" [primary]="true" />
-    </div>
-
-    <div class="actions">
-      <button type="button" class="btn btn-secondary back" (click)="back.emit()">
-        <fa-icon [icon]="faArrowLeft" />
-        Ander dier kiezen
-      </button>
     </div>
   </div>
 </section>

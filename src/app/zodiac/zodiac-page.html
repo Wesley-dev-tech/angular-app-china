@@ -41,24 +41,11 @@
                 class="animal"
                 [class.current]="isCurrent"
                 [attr.aria-current]="isShown ? 'true' : null"
+                appFlipTrigger
                 (click)="select(a.key)"
-                (pointerenter)="pop(a.key)"
-                (pointerdown)="pop(a.key)"
               >
-                <span class="picture" aria-hidden="true">
-                  <app-animal-picture [animal]="a" [size]="40" />
-                  <!-- The small joke of this page: pointing at a tile makes the animal itself
-                       jump out of its seal for a moment. Only while it jumps is it in the DOM. -->
-                  @if (popping().has(a.key)) {
-                    <span
-                      class="pop"
-                      aria-hidden="true"
-                      (animationend)="popped(a.key)"
-                      (animationcancel)="popped(a.key)"
-                      >{{ a.emoji }}</span
-                    >
-                  }
-                </span>
+                <!-- Pointing at a tile turns its seal over: on the back is the animal itself. -->
+                <app-flip-seal class="picture" [animal]="a" [size]="40" />
                 <!-- Seal on the left with the name and year next to it, the nature of that year
                      below, so card and year always agree, e.g. Rat 2020: Metaal, Yang. -->
                 <span class="name">{{ a.name }}</span>
@@ -108,7 +95,7 @@
         [label]="selected() ? 'Gekozen dier' : 'Dier van dit jaar'"
         [isCurrent]="a === current()"
         [year]="currentYear()"
-        (back)="focusChosen()"
+        (back)="toCycle()"
       />
     } @else if (animals.isLoading()) {
       <div class="card panel-skeleton" aria-hidden="true">

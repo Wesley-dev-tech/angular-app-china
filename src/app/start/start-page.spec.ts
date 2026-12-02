@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { NavigationExtras, provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { ChinaApi } from '../api/china-api';
+import type { Animal, AnimalKey } from '../api/china.models';
 import { CITY_DELAY, StartPage } from './start-page';
 
 describe('StartPage, weather in the preview', () => {
@@ -74,5 +76,112 @@ describe('StartPage, weather in the preview', () => {
     await wait(CITY_DELAY * 2);
 
     expect(api.weather).not.toHaveBeenCalled();
+  });
+});
+
+describe('StartPage, the twelve animals', () => {
+  const KEYS: AnimalKey[] = [
+    'rat',
+    'ox',
+    'tiger',
+    'rabbit',
+    'dragon',
+    'snake',
+    'horse',
+    'goat',
+    'monkey',
+    'rooster',
+    'dog',
+    'pig',
+  ];
+  const animals = KEYS.map(
+    (key, i) =>
+      ({
+        key,
+        order: i + 1,
+        name: `Dier ${key}`,
+        hanzi: '马',
+        pinyin: 'ma',
+        emoji: '*',
+        years: [2020 + i - (i > 6 ? 12 : 0)],
+      }) as Animal,
+  );
+
+  let scroll: ReturnType<typeof vi.fn<(arg?: boolean | ScrollIntoViewOptions) => void>>;
+  let original: PropertyDescriptor | undefined;
+
+  beforeEach(() => {
+    localStorage.clear();
+    scroll = vi.fn();
+    original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    Element.prototype.scrollIntoView = scroll;
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: '', component: StartPage },
+          { path: 'dierenriem', children: [] },
+        ]),
+        {
+          provide: ChinaApi,
+          useValue: {
+            animals: vi.fn().mockResolvedValue(animals),
+            weather: vi.fn().mockReturnValue(new Promise(() => undefined)),
+            horoscope: vi.fn().mockReturnValue(new Promise(() => undefined)),
+          },
+        },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    if (original) {
+      Object.defineProperty(Element.prototype, 'scrollIntoView', original);
+    } else {
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    }
+  });
+
+  async function open(extras: NavigationExtras = {}) {
+    const harness = await RouterTestingHarness.create();
+    await TestBed.inject(Router).navigate(['/'], extras);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    return { harness, root: harness.routeNativeElement! };
+  }
+
+  it('turns the seal of a tile over under the mouse, as on Dierenriem', async () => {
+    const { harness, root } = await open();
+    const tiles = Array.from(root.querySelectorAll<HTMLElement>('#twaalf-dieren .cycle-item'));
+    expect(tiles).toHaveLength(12);
+    expect(tiles[6]!.querySelector('app-flip-seal')?.getAttribute('aria-hidden')).toBe('true');
+
+    const enter = new Event('pointerenter');
+    Object.defineProperty(enter, 'pointerType', { value: 'mouse' });
+    tiles[6]!.dispatchEvent(enter);
+    harness.fixture.detectChanges();
+
+    expect(tiles[6]!.querySelector('app-flip-seal')?.classList).toContain('flipped');
+  });
+
+  it('/#twaalf-dieren puts the card in view at once and the focus on the animal of Dierenriem', async () => {
+    const { root } = await open({ fragment: 'twaalf-dieren', state: { dier: 'horse' } });
+
+    const card = root.querySelector('#twaalf-dieren');
+    expect(scroll).toHaveBeenCalled();
+    expect(scroll.mock.contexts[0]).toBe(card);
+    expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
+    expect(document.activeElement).toBe(card?.querySelector('[data-animal="horse"]'));
+  });
+
+  it('/#twaalf-dieren without an animal puts the focus on the title of the card', async () => {
+    const { root } = await open({ fragment: 'twaalf-dieren' });
+
+    expect(document.activeElement).toBe(root.querySelector('#cycle-title'));
+  });
+
+  it('leaves the page alone without the fragment', async () => {
+    await open();
+
+    expect(scroll).not.toHaveBeenCalled();
   });
 });

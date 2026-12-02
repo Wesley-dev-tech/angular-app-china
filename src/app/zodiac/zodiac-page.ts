@@ -2,13 +2,11 @@ import {
   afterNextRender,
   Component,
   computed,
-  DOCUMENT,
   ElementRef,
   inject,
   Injector,
   input,
   resource,
-  signal,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,8 +14,16 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey } from '../api/china.models';
-import { AnimalPicture } from '../brand/animal-picture';
-import { article, chineseYear, cycleYear, yearElement, yearForce } from './zodiac';
+import { FlipSeal, FlipTrigger } from '../brand/flip-seal';
+import {
+  article,
+  chineseYear,
+  CYCLE_ANCHOR,
+  type CycleState,
+  cycleYear,
+  yearElement,
+  yearForce,
+} from './zodiac';
 import { ZodiacDetail } from './zodiac-detail';
 
 /** Other screens import the article helper from here; it lives in ./zodiac. */
@@ -26,7 +32,7 @@ export { article } from './zodiac';
 /** Screen 3: the twelve animals of the Chinese zodiac, and the details of one of them. */
 @Component({
   selector: 'app-zodiac-page',
-  imports: [AnimalPicture, ZodiacDetail, FaIconComponent],
+  imports: [FlipSeal, FlipTrigger, ZodiacDetail, FaIconComponent],
   templateUrl: './zodiac-page.html',
   styleUrl: './zodiac-page.css',
 })
@@ -36,7 +42,6 @@ export class ZodiacPage {
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly document = inject(DOCUMENT);
 
   /** `?dier=<key>`: the chosen animal lives in the link, so it can be shared. */
   readonly dier = input<string>();
@@ -83,12 +88,6 @@ export class ZodiacPage {
     this.animals.isLoading() ? 'De dieren worden geladen...' : '',
   );
 
-  /**
-   * The animals whose emoji is jumping out of their seal right now. Pointing at a tile (a mouse
-   * over it, a finger on it) adds it; the jump always plays to the end, then it is removed.
-   */
-  protected readonly popping = signal<ReadonlySet<AnimalKey>>(new Set());
-
   private readonly detail = viewChild(ZodiacDetail);
   private readonly animalsTitle = viewChild.required<ElementRef<HTMLElement>>('animalsTitle');
 
@@ -103,32 +102,19 @@ export class ZodiacPage {
     afterNextRender(() => this.detail()?.focusHeading(), { injector: this.injector });
   }
 
-  /** Let the emoji of an animal jump out of its seal, unless the user asks for less motion. */
-  protected pop(key: AnimalKey): void {
-    const reduce = this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (reduce?.matches || this.popping().has(key)) {
-      return;
-    }
-    this.popping.update((keys) => new Set(keys).add(key));
-  }
-
-  /** The jump is over (or was cancelled): the emoji leaves the DOM again. */
-  protected popped(key: AnimalKey): void {
-    this.popping.update((keys) => {
-      const next = new Set(keys);
-      next.delete(key);
-      return next;
-    });
-  }
-
   /** "Opnieuw proberen" disappears while loading: keep the focus on the section title. */
   protected retry(): void {
     this.animals.reload();
     afterNextRender(() => this.animalsTitle().nativeElement.focus(), { injector: this.injector });
   }
 
-  /** "Ander dier kiezen": back to the button of the animal in the panel. */
-  protected focusChosen(): void {
-    this.host.nativeElement.querySelector<HTMLElement>('.animal[aria-current="true"]')?.focus();
+  /**
+   * "Ander dier kiezen": straight to the twelve animals on the start page. The router does not
+   * scroll (no jump to the top first): the start page puts the card in view itself. The animal
+   * of the panel goes along in the navigation state, so the focus can go to it there.
+   */
+  protected toCycle(): Promise<boolean> {
+    const state: CycleState = { dier: this.shown()?.key };
+    return this.router.navigate(['/'], { fragment: CYCLE_ANCHOR, state, scroll: 'manual' });
   }
 }

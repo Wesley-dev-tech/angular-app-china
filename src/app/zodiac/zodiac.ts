@@ -1,5 +1,11 @@
 import type { Animal, AnimalKey, ElementKey } from '../api/china.models';
 
+/** The fragment of the twelve animals on the start page: "/#twaalf-dieren". */
+export const CYCLE_ANCHOR = 'twaalf-dieren';
+
+/** Navigation state on the way to the twelve animals: the animal to put the focus on. */
+export type CycleState = { dier?: AnimalKey };
+
 /** Dutch nouns with "het"; every other animal takes "de" (de Rat, het Paard). */
 const NEUTER: ReadonlySet<AnimalKey> = new Set<AnimalKey>(['rabbit', 'horse', 'pig']);
 

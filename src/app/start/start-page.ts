@@ -1,6 +1,20 @@
-import { Component, computed, effect, inject, resource, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, maxLength, submit, validate } from '@angular/forms/signals';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faArrowRight,
@@ -12,8 +26,8 @@ import {
   faYinYang,
 } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi } from '../api/china-api';
-import { AnimalPicture } from '../brand/animal-picture';
 import { BRAND } from '../brand/brand';
+import { FlipSeal, FlipTrigger } from '../brand/flip-seal';
 import {
   birthDateProblem,
   cityProblem,
@@ -27,7 +41,7 @@ import {
 } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
 import { DatePicker } from '../ui/date-picker/date-picker';
-import { chineseYear, cycleYear } from '../zodiac/zodiac';
+import { chineseYear, CYCLE_ANCHOR, type CycleState, cycleYear } from '../zodiac/zodiac';
 import { ResultPreview } from './result-preview';
 
 /** How long the city field must be quiet before the preview asks for its weather (ms). */
@@ -42,7 +56,15 @@ const asError = (kind: string, message: string | null) => (message ? { kind, mes
  */
 @Component({
   selector: 'app-start-page',
-  imports: [FormField, FaIconComponent, DatePicker, AnimalPicture, RouterLink, ResultPreview],
+  imports: [
+    FormField,
+    FaIconComponent,
+    DatePicker,
+    FlipSeal,
+    FlipTrigger,
+    RouterLink,
+    ResultPreview,
+  ],
   templateUrl: './start-page.html',
   styleUrl: './start-page.css',
 })
@@ -50,6 +72,20 @@ export class StartPage {
   private readonly router = inject(Router);
   private readonly profiles = inject(ProfileStore);
   private readonly api = inject(ChinaApi);
+  private readonly location = inject(Location);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** "/#twaalf-dieren" (from "Ander dier kiezen" on Dierenriem) brings the twelve animals in view. */
+  protected readonly cycleAnchor = CYCLE_ANCHOR;
+  /** Twelve empty tiles while the animals load. */
+  protected readonly placeholders = Array.from({ length: 12 }, (_, i) => i);
+  private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
+  private readonly cycleCard = viewChild<ElementRef<HTMLElement>>('cycleCard');
+  private readonly cycleTitle = viewChild<ElementRef<HTMLElement>>('cycleTitle');
+  /** Only once per visit: placed at its first render (while loading), focused once loaded. */
+  private cyclePlaced = false;
+  private cycleFocused = false;
 
   /** Decorative icons (Font Awesome renders them with aria-hidden="true"). */
   protected readonly faUser = faUser;
@@ -128,6 +164,23 @@ export class StartPage {
   protected readonly previewCity = signal(this.validCity(this.model().city));
 
   constructor() {
+    // "/#twaalf-dieren": as soon as the card is there (it is from the first render), put it at
+    // the top of the screen, at once and without a visible jump.
+    effect(() => {
+      const card = this.cycleCard()?.nativeElement;
+      if (!card || this.cyclePlaced || this.fragment() !== CYCLE_ANCHOR) return;
+      this.cyclePlaced = true;
+      afterNextRender(() => this.placeCycle(card), { injector: this.injector });
+    });
+    // The focus follows once the animals are there.
+    effect(() => {
+      const card = this.cycleCard()?.nativeElement;
+      if (!card || !this.cycle().length || this.cycleFocused) return;
+      if (this.fragment() !== CYCLE_ANCHOR) return;
+      this.cycleFocused = true;
+      afterNextRender(() => this.focusInCycle(card), { injector: this.injector });
+    });
+
     effect((onCleanup) => {
       const city = this.validCity(this.model().city);
       if (city === undefined) {
@@ -137,6 +190,53 @@ export class StartPage {
       const timer = setTimeout(() => this.previewCity.set(city), CITY_DELAY);
       onCleanup(() => clearTimeout(timer));
     });
+  }
+
+  /**
+   * Show the twelve animals at the top of the screen (below the sticky top bar, by the
+   * scroll-padding of the page), instantly, and keep them there while content above them is
+   * still loading (the preview, the animals themselves) until the user scrolls or for 2.5s.
+   */
+  private placeCycle(card: HTMLElement): void {
+    const doc = card.ownerDocument;
+    const view = doc.defaultView;
+    const place = () => card.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    place();
+    const top = card.getBoundingClientRect().top;
+
+    if (!view) return;
+    const keep = () => {
+      if (Math.abs(card.getBoundingClientRect().top - top) > 1) place();
+    };
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(keep);
+    resize?.observe(doc.body);
+    view.addEventListener('scroll', keep, { passive: true });
+    const userEvents = ['wheel', 'touchstart', 'keydown', 'mousedown'] as const;
+    const stop = () => {
+      resize?.disconnect();
+      view.removeEventListener('scroll', keep);
+      userEvents.forEach((e) => view.removeEventListener(e, stop, true));
+      clearTimeout(timer);
+    };
+    userEvents.forEach((e) => view.addEventListener(e, stop, { capture: true, passive: true }));
+    const timer = setTimeout(stop, 2500);
+    this.destroyRef.onDestroy(stop);
+  }
+
+  /**
+   * The focus goes to the animal that was open on Dierenriem (its seal turns over), or else to
+   * the title of the card. It never scrolls: the card is already in place.
+   */
+  private focusInCycle(card: HTMLElement): void {
+    const dier = (this.location.getState() as CycleState | null)?.dier;
+    const animal = dier ? card.querySelector<HTMLElement>(`[data-animal="${dier}"]`) : null;
+    const target = animal ?? this.cycleTitle()?.nativeElement;
+    // `focusVisible` shows the ring after a click too; browsers without it ignore the option.
+    const options: FocusOptions & { focusVisible?: boolean } = {
+      preventScroll: true,
+      focusVisible: true,
+    };
+    target?.focus(options);
   }
 
   /** Leaving the field (Tab, Enter, a click elsewhere): no need to wait. */
