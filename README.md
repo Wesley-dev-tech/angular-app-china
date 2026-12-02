@@ -29,8 +29,9 @@ the menu sits in a sticky header; on phones it becomes a tab bar at the bottom.
   come back. The birth date uses our own **date picker** (`<app-date-picker>`): pick a year, a
   month, then a day, fully usable with the keyboard (WAI-ARIA date picker pattern). Next to the
   form, a **live preview of your result** (`<app-result-preview>`): the weather now in your city
-  (asked once you leave the city field), your animal with the element of your birth year (e.g.
-  Vuur-Tijger, Chinese year 1986, 火虎年), and your element and force. It uses the same API
+  (it follows the city as you type, asked once you pause for half a second), your animal with
+  the element of your birth year (e.g. Vuur-Tijger, Chinese year 1986, 火虎年), and your
+  element and force. It uses the same API
   answers as Mijn lot, so the preview and the result always agree. Below, the **twelve
   animals** of the current cycle in order (e.g. 2020 to 2031), each a link to its page. The page
   always fills the screen up to the footer: no empty bands.
@@ -199,7 +200,7 @@ serves both the API and the built app (with an SPA fallback) on one port.
 ## Tests
 
 ```bash
-npm test          # Angular unit tests (Vitest): 75 tests in 11 files
+npm test          # Angular unit tests (Vitest): 78 tests in 12 files
 npm run test:api  # API tests (node:test) against a fake weather service: 39 tests
 ```
 

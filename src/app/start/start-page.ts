@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { form, FormField, maxLength, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -29,6 +29,9 @@ import { ProfileStore } from '../profile/profile.store';
 import { DatePicker } from '../ui/date-picker/date-picker';
 import { chineseYear, cycleYear } from '../zodiac/zodiac';
 import { ResultPreview } from './result-preview';
+
+/** How long the city field must be quiet before the preview asks for its weather (ms). */
+export const CITY_DELAY = 500;
 
 /** A validator result from a "problem" function: null when the value is fine. */
 const asError = (kind: string, message: string | null) => (message ? { kind, message } : null);
@@ -113,11 +116,26 @@ export class StartPage {
   });
 
   /**
-   * The city for the preview: set when the city field is left (its change event), not on every
-   * key, so the weather is asked once per city. A saved city shows its weather right away.
+   * The city for the preview, which follows the field while you type: once you stop typing for
+   * CITY_DELAY ms (not on every key, so one weather call per city; a call still running is
+   * aborted by the resource). An empty or invalid city clears the preview at once. A saved city
+   * shows its weather right away.
    */
   protected readonly previewCity = signal(this.validCity(this.model().city));
 
+  constructor() {
+    effect((onCleanup) => {
+      const city = this.validCity(this.model().city);
+      if (city === undefined) {
+        this.previewCity.set(undefined);
+        return;
+      }
+      const timer = setTimeout(() => this.previewCity.set(city), CITY_DELAY);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
+
+  /** Leaving the field (Tab, Enter, a click elsewhere): no need to wait. */
   protected commitCity(): void {
     this.previewCity.set(this.validCity(this.model().city));
   }

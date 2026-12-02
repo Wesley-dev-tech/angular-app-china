@@ -21,8 +21,9 @@ zijn vier pagina's:
   dan de maand, dan de dag. Hij werkt volledig met het toetsenbord volgens het WAI-ARIA-patroon
   voor een datumkiezer en is een Signal Forms-`FormValueControl`, dus `[formField]` werkt erop.
   Naast het formulier staat een **live voorbeeld van je resultaat** (`<app-result-preview>`): het
-  weer van nu in je stad (opgevraagd zodra je het stadsveld verlaat), je dier met het element
-  van je geboortejaar (bv. Vuur-Tijger, Chinees jaar 1986, 火虎年), en je element en kracht. Het
+  weer van nu in je stad (het volgt de stad terwijl je typt, opgevraagd zodra je een halve
+  seconde pauzeert), je dier met het element van je geboortejaar (bv. Vuur-Tijger, Chinees jaar
+  1986, 火虎年), en je element en kracht. Het
   gebruikt dezelfde API-antwoorden als Mijn lot, dus voorbeeld en resultaat kloppen altijd met
   elkaar. Eronder de **twaalf dieren** van de huidige cyclus op volgorde (bv. 2020 tot 2031),
   elk met een link naar zijn pagina. De pagina vult altijd het scherm tot aan de footer: geen
@@ -131,7 +132,7 @@ met een fallback naar `index.html` voor alle niet-API-routes.
 | ------------------ | --------------------------------------------------------------- |
 | `npm start`        | Angular-ontwikkelserver op poort 4200 (met API-proxy)           |
 | `npm run build`    | Productiebuild naar `dist/china-app/`                           |
-| `npm test`         | Unit tests van de Angular-app (Vitest): 75 tests in 11 bestanden |
+| `npm test`         | Unit tests van de Angular-app (Vitest): 78 tests in 12 bestanden |
 | `npm run api`      | Express-API in watch-modus, leest `server/.env`                 |
 | `npm run test:api` | Tests van de API (`node --test`): 39 tests                      |
 
