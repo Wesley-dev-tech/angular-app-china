@@ -2,7 +2,7 @@
 export interface ShareLinks {
   whatsapp: string;
   facebook: string;
-  x: string;
+  linkedin: string;
 }
 
 export function shareLinks(text: string, url: string): ShareLinks {
@@ -12,6 +12,7 @@ export function shareLinks(text: string, url: string): ShareLinks {
     whatsapp: `https://wa.me/?text=${enc(`${text} ${url}`)}`,
     // Facebook only takes the link; it shows the page title and description from it.
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`,
-    x: `https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}`,
+    // LinkedIn only takes the link, like Facebook.
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`,
   };
 }

@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faFacebookF, faTwitter, faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { faFacebookF, faLinkedinIn, faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import { faLink, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { BRAND } from '../brand/brand';
 import { Profile } from '../profile/profile';
@@ -21,7 +21,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
 
 /**
  * Share the result: the details are in the link (query params), so whoever opens it sees the
- * same screen. The phone's own share sheet when there is one, else copy, WhatsApp, Facebook, Twitter.
+ * same screen. The phone's own share sheet when there is one, else copy, WhatsApp, Facebook, LinkedIn.
  */
 @Component({
   selector: 'app-share-panel',
@@ -128,8 +128,8 @@ type CopyState = 'idle' | 'copied' | 'failed';
       min-width: 0;
       margin-top: auto;
     }
-    /* Always one row of equally wide columns (five, or four without the share sheet), 48px
-       high. 8px apart on the narrowest cards, 12px from 22rem. */
+    /* Always one row of equally wide columns (five, or four without the share sheet), 40px
+       high like every button. 8px apart on the narrowest cards, 12px from 22rem. */
     .actions {
       display: grid;
       grid-auto-flow: column;
@@ -138,12 +138,12 @@ type CopyState = 'idle' | 'copied' | 'failed';
       min-width: 0;
     }
     .actions .btn {
-      position: relative;
       min-width: 0;
       padding: 0;
     }
+    /* Icon only: an 18px icon. */
     .actions fa-icon {
-      font-size: 1.25rem;
+      font-size: 1.125rem;
     }
     /* Icon only: the text is hidden visually, but stays in the button's name. */
     .label {
@@ -160,10 +160,10 @@ type CopyState = 'idle' | 'copied' | 'failed';
         gap: 12px;
       }
     }
-    /* Icon (16px) and text in every button once a column fits the longest text, "Link
-       kopiëren", on one line (154px with 12px padding; "WhatsApp" needs about 130px):
-       from 55.5rem with five columns, from 45rem with four. */
-    @container (min-width: 55.5rem) {
+    /* Icon (15px) and text in every button once a column fits the longest text, "Link
+       kopiëren", on one line (about 147px with 12px padding; "WhatsApp" needs about 124px):
+       from 53rem with five columns, from 43rem with four. */
+    @container (min-width: 53rem) {
       .actions .label {
         position: static;
         width: auto;
@@ -176,10 +176,10 @@ type CopyState = 'idle' | 'copied' | 'failed';
         padding: 0 12px;
       }
       .actions fa-icon {
-        font-size: 1rem;
+        font-size: 0.9375rem;
       }
     }
-    @container (min-width: 45rem) {
+    @container (min-width: 43rem) {
       .four .label {
         position: static;
         width: auto;
@@ -192,7 +192,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
         padding: 0 12px;
       }
       .four fa-icon {
-        font-size: 1rem;
+        font-size: 0.9375rem;
       }
     }
     .status {
@@ -207,7 +207,6 @@ type CopyState = 'idle' | 'copied' | 'failed';
       display: none;
     }
     .manual {
-      min-height: 48px;
       font-size: 0.875rem;
     }
   `,
@@ -247,7 +246,7 @@ export class SharePanel {
     return [
       { name: 'WhatsApp', icon: faWhatsapp, href: links.whatsapp },
       { name: 'Facebook', icon: faFacebookF, href: links.facebook },
-      { name: 'Twitter', icon: faTwitter, href: links.x },
+      { name: 'LinkedIn', icon: faLinkedinIn, href: links.linkedin },
     ];
   });
 

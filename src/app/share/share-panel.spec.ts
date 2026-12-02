@@ -24,7 +24,7 @@ describe('SharePanel', () => {
     expect(buttons.slice(-3).map((b) => b.getAttribute('title'))).toEqual([
       'Delen via WhatsApp',
       'Delen via Facebook',
-      'Delen via Twitter',
+      'Delen via LinkedIn',
     ]);
     expect(buttons.filter((b) => b.classList.contains('btn-primary'))).toHaveLength(1);
   });
@@ -35,7 +35,7 @@ describe('SharePanel', () => {
       return b.querySelector('.label')?.textContent?.trim();
     });
 
-    expect(labels.slice(-4)).toEqual(['Link kopiëren', 'WhatsApp', 'Facebook', 'Twitter']);
+    expect(labels.slice(-4)).toEqual(['Link kopiëren', 'WhatsApp', 'Facebook', 'LinkedIn']);
   });
 
   it('names the networks with their visible text in it (label in name)', () => {
@@ -68,7 +68,7 @@ describe('SharePanel', () => {
 
     expect(hrefs[0]).toMatch(/^https:\/\/wa\.me\//);
     expect(hrefs[1]).toMatch(/^https:\/\/www\.facebook\.com\//);
-    expect(hrefs[2]).toMatch(/^https:\/\/x\.com\//);
+    expect(hrefs[2]).toMatch(/^https:\/\/www\.linkedin\.com\/sharing\/share-offsite\/\?url=/);
     for (const href of hrefs) {
       expect(decodeURIComponent(href)).toContain('/horoscoop?name=Wesley');
     }

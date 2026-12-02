@@ -358,24 +358,25 @@ a {
 }
 
 /* Buttons */
-/* One shape for every button: a rectangle with 12px corners, 48px high, flat. The main action is
-   solid primary; every other button is white with a 1px border of at least 3:1. Icon and text
-   sit on one line with the same 8px between them. Short buttons get one minimum width, so two
-   side by side ("Opnieuw", "Delen") are equally wide. */
+/* One shape for every button: a rectangle with 10px corners, 40px high (as tall as a form
+   field), flat. The main action is solid primary; every other button is white with a 1px border
+   of at least 3:1. Icon and text sit on one line with the same 8px between them. Short buttons
+   get one minimum width, so two side by side ("Opnieuw", "Delen") are equally wide. */
 .btn {
-  --btn-h: 48px;
-  --btn-radius: 12px;
+  --btn-h: 40px;
+  --btn-radius: 10px;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: min(9rem, 100%);
+  min-width: min(8rem, 100%);
   max-width: 100%;
   min-height: var(--btn-h);
-  padding: 0 20px;
+  padding: 0 16px;
   border: 1px solid transparent;
   border-radius: var(--btn-radius);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: 0.01em;
@@ -410,6 +411,20 @@ a {
 
 .btn:active:not(:disabled, [aria-disabled='true']) {
   transform: translateY(1px);
+}
+
+/* Touch screens: an invisible hit area of at least 44 by 44px around the button, so a finger
+   finds it without the button looking bigger. */
+@media (pointer: coarse) {
+  .btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* The main action: solid primary. */
@@ -447,11 +462,9 @@ a {
   opacity: 0.7;
 }
 
-/* Full width, as tall as the form fields next to it (--input-h, 48px without fields). */
+/* Full width (the form button), the same size as every other button and field. */
 .btn-block {
   width: 100%;
-  min-height: var(--input-h, var(--btn-h));
-  font-size: 1.0625rem;
 }
 
 /* Form fields */
@@ -470,10 +483,10 @@ a {
 
 .input {
   width: 100%;
-  /* As tall as a button (48px), 16px text: compact, the same on every screen. The date picker
-     trigger uses .input too. */
-  min-height: 48px;
-  padding: 0 14px;
+  /* As tall as a button (40px), 16px text (so phones do not zoom in): compact, the same on
+     every screen. The date picker trigger and the copy field use .input too. */
+  min-height: 40px;
+  padding: 0 12px;
   font-size: 1rem;
   border: 1px solid var(--field-border);
   border-radius: var(--radius-sm);

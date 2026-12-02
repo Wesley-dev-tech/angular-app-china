@@ -15,9 +15,14 @@ describe('shareLinks', () => {
     expect(new URL(links.facebook).searchParams.get('u')).toBe(url);
   });
 
-  it('gives X the text and the link apart', () => {
-    const params = new URL(links.x).searchParams;
-    expect(params.get('text')).toBe('Ik ben een Paard (马) & jij?');
-    expect(params.get('url')).toBe(url);
+  it('gives LinkedIn only the link, encoded', () => {
+    expect(links.linkedin).toBe(
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+    );
+    expect(new URL(links.linkedin).searchParams.get('url')).toBe(url);
+  });
+
+  it('has no X or Twitter link any more', () => {
+    expect(Object.keys(links)).toEqual(['whatsapp', 'facebook', 'linkedin']);
   });
 });

@@ -364,9 +364,6 @@ export function beaufort(windSpeed: number): { force: number; name: string } {
     .card-actions {
       padding-top: 0;
     }
-    .card-actions .btn {
-      gap: 8px;
-    }
   `,
 })
 export class WeatherCard {

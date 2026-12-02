@@ -132,9 +132,12 @@ backdrop blur (`--glass-blur`), a thin light edge and a brighter top line (`--gl
 the raised glass appears on hover and for the current page. Content scrolls visibly underneath
 the header and the tab bar.
 
-Buttons are not glass. They are flat, with 12px corners and 48px high. The primary button is
-solid Persian Green; every other button is white with a 1px border in `--field-border`. Focus
-is a 3px ring in `--focus`, 2px away from the button.
+Buttons are not glass. They are flat, 40px high with 10px corners, 15px bold text and a 15px
+icon 8px from it; icon-only buttons are 40 by 40 with an 18px icon. Form fields have the same
+40px height, so a form and its button are one size. The primary button is solid Persian Green;
+every other button is white with a 1px border in `--field-border`. Focus is a 3px ring in
+`--focus`, 2px away from the button. On touch screens an invisible hit area makes every button
+at least 44 by 44px without making it look bigger.
 
 ## Icons
 
