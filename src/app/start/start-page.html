@@ -11,79 +11,7 @@
     </p>
 
     <!-- Useful content in the hero: the animal of the current Chinese year, from the API. -->
-    <section class="year" aria-labelledby="year-title" [attr.aria-busy]="animals.isLoading()">
-      <h2 id="year-title" class="card-label year-title">Dier van dit jaar</h2>
-
-      @if (yearAnimal(); as y) {
-        <app-animal-picture class="year-picture" [animal]="y.animal" [size]="88" />
-        <div class="year-body">
-          <p class="year-name">
-            <strong>{{ y.animal.name }}</strong>
-            <span class="brush year-hanzi" lang="zh-Hans" aria-hidden="true">{{
-              y.animal.hanzi
-            }}</span>
-            <span class="tag tag-accent">{{ y.year }}</span>
-          </p>
-          <dl class="year-facts">
-            <div class="year-fact">
-              <dt>Element</dt>
-              <dd>{{ y.animal.element.name }}</dd>
-            </div>
-            <div class="year-fact">
-              <dt>Kracht</dt>
-              <dd>{{ y.animal.force.name }}</dd>
-            </div>
-            <div class="year-fact">
-              <dt>Geluksgetallen</dt>
-              <dd>{{ y.animal.luckyNumbers.join(', ') }}</dd>
-            </div>
-            <div class="year-fact year-fact-wide">
-              <dt>Jaren van dit dier</dt>
-              <dd>{{ y.years.join(' · ') }}</dd>
-            </div>
-            @if (y.next; as next) {
-              <div class="year-fact year-fact-wide">
-                <dt>Volgend jaar</dt>
-                <dd>
-                  {{ next.name }}
-                  <span class="brush" lang="zh-Hans">{{ next.hanzi }}</span>
-                  in {{ y.year + 1 }}, element {{ next.element.name }}, {{ next.force.name }}
-                </dd>
-              </div>
-            }
-          </dl>
-          <ul class="year-traits" aria-label="Eigenschappen">
-            @for (trait of y.animal.traits; track trait) {
-              <li class="tag">{{ trait }}</li>
-            }
-          </ul>
-        </div>
-        <a class="year-link" routerLink="/dierenriem" [queryParams]="{ dier: y.animal.key }">
-          Alles over het dier van dit jaar
-          <fa-icon class="go-icon" [icon]="faArrowRight" />
-        </a>
-      } @else if (animals.isLoading()) {
-        <span class="skeleton year-picture year-picture-skeleton" aria-hidden="true"></span>
-        <div class="year-body" aria-hidden="true">
-          <span class="skeleton skeleton-line wide"></span>
-          <span class="skeleton skeleton-line"></span>
-          <span class="skeleton skeleton-line"></span>
-        </div>
-        <p class="sr-only">Het dier van dit jaar wordt geladen…</p>
-      } @else {
-        <span class="year-picture year-picture-fallback">
-          <fa-icon [icon]="faDragon" />
-        </span>
-        <div class="year-body">
-          <p class="year-error">Het dier van dit jaar kon niet geladen worden.</p>
-          <p class="year-note">De twaalf dieren staan ook in de dierenriem.</p>
-        </div>
-        <a class="year-link" routerLink="/dierenriem">
-          Naar de dierenriem
-          <fa-icon class="go-icon" [icon]="faArrowRight" />
-        </a>
-      }
-    </section>
+    <app-year-animal [animals]="animalList()" [loading]="animals.isLoading()" />
   </section>
 
   <form class="card form" novalidate (submit)="go($event)" aria-labelledby="form-title">
@@ -213,7 +141,7 @@
       <ul class="cycle-list">
         @for (c of cycle(); track c.animal.key) {
           @let a = c.animal;
-          @let now = c.year === yearAnimal()?.year;
+          @let now = c.year === currentYear();
           <li>
             <a
               class="cycle-item"

@@ -1,5 +1,5 @@
 import type { Animal } from '../api/china.models';
-import { chineseYear, cycleYear, yearsUpTo } from './zodiac';
+import { chineseYear, cycleYear, yearElement, yearsUpTo } from './zodiac';
 
 /** Twelve animals like the API in 2026: years newest first, up to the current Chinese year. */
 function animals(current = 2026): Animal[] {
@@ -34,5 +34,13 @@ describe('zodiac years', () => {
 
     expect(yearsUpTo(horse, 2026)).toEqual([1978, 1990, 2002, 2014, 2026]);
     expect(yearsUpTo(horse, 2025)).toEqual([1978, 1990, 2002, 2014]);
+  });
+
+  it('gives the element of a year by its last digit, like the API', () => {
+    expect(yearElement(2026).name).toBe('Vuur');
+    expect(yearElement(1990).name).toBe('Metaal');
+    expect(yearElement(1984).name).toBe('Hout');
+    expect(yearElement(1942).name).toBe('Water');
+    expect(yearElement(1978).name).toBe('Aarde');
   });
 });

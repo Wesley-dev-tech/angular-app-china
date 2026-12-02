@@ -1,0 +1,95 @@
+<section class="year" aria-labelledby="year-title" [attr.aria-busy]="loading()">
+  <h2 id="year-title" class="card-label year-title">Dier van dit jaar</h2>
+
+  @if (yearAnimal(); as y) {
+    <app-animal-picture class="year-picture" [animal]="y.animal" [size]="72" />
+    <div class="year-body">
+      <p class="year-name">
+        <strong>{{ y.animal.name }}</strong>
+        <span class="brush year-hanzi" lang="zh-Hans" aria-hidden="true">{{ y.animal.hanzi }}</span>
+        <span class="tag tag-accent">{{ y.year }}</span>
+      </p>
+      <dl class="year-facts">
+        <div class="year-fact">
+          <dt>Element</dt>
+          <dd>{{ y.animal.element.name }}</dd>
+        </div>
+        <div class="year-fact">
+          <dt>Kracht</dt>
+          <dd>{{ y.animal.force.name }}</dd>
+        </div>
+        <div class="year-fact">
+          <dt>Geluksgetallen</dt>
+          <dd>{{ y.animal.luckyNumbers.join(', ') }}</dd>
+        </div>
+      </dl>
+      <p class="year-element">{{ y.animal.element.description }}</p>
+    </div>
+
+    @if (y.next; as next) {
+      <div class="year-next">
+        <span aria-hidden="true"><app-animal-picture [animal]="next" [size]="44" /></span>
+        <p class="year-next-body">
+          <span class="year-next-label">Volgend jaar · {{ y.year + 1 }}</span>
+          <span class="year-next-name">
+            {{ next.name }}
+            <span class="brush" lang="zh-Hans">{{ next.hanzi }}</span>
+          </span>
+          <span class="year-next-facts">{{ next.element.name }} · {{ next.force.name }}</span>
+        </p>
+      </div>
+    }
+
+    <div class="year-years">
+      <h3 id="years-title" class="year-years-title">Jaren van dit dier, met hun element</h3>
+      <ul class="year-tiles" aria-labelledby="years-title">
+        @for (t of y.years; track t.year) {
+          <li class="year-tile" [class.is-now]="t.year === y.year">
+            <span class="year-tile-year">{{ t.year }}</span>
+            <span class="year-tile-element">
+              <span class="dot" [style.background]="'var(--el-' + t.element.key + ')'"></span>
+              {{ t.element.name }}
+              @if (t.year === y.year) {
+                <span class="sr-only">, dit jaar</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="year-foot">
+      <ul class="year-traits" aria-label="Eigenschappen">
+        @for (trait of y.animal.traits; track trait) {
+          <li class="tag">{{ trait }}</li>
+        }
+      </ul>
+      <a class="year-link" routerLink="/dierenriem" [queryParams]="{ dier: y.animal.key }">
+        Alles over dit dier
+        <fa-icon class="go-icon" [icon]="faArrowRight" />
+      </a>
+    </div>
+  } @else if (loading()) {
+    <span class="skeleton year-picture year-picture-skeleton" aria-hidden="true"></span>
+    <div class="year-body" aria-hidden="true">
+      <span class="skeleton skeleton-line wide"></span>
+      <span class="skeleton skeleton-line"></span>
+      <span class="skeleton skeleton-line"></span>
+    </div>
+    <p class="sr-only">Het dier van dit jaar wordt geladen…</p>
+  } @else {
+    <span class="year-picture year-picture-fallback">
+      <fa-icon [icon]="faDragon" />
+    </span>
+    <div class="year-body">
+      <p class="year-error">Het dier van dit jaar kon niet geladen worden.</p>
+      <p class="year-note">De twaalf dieren staan ook in de dierenriem.</p>
+    </div>
+    <div class="year-foot">
+      <a class="year-link" routerLink="/dierenriem">
+        Naar de dierenriem
+        <fa-icon class="go-icon" [icon]="faArrowRight" />
+      </a>
+    </div>
+  }
+</section>

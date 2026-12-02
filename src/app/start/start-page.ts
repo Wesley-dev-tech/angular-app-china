@@ -28,7 +28,8 @@ import {
 import { ProfileStore } from '../profile/profile.store';
 import { chineseYearOf } from '../fortune/animal-card';
 import { DatePicker } from '../ui/date-picker/date-picker';
-import { chineseYear, cycleYear, yearsUpTo } from '../zodiac/zodiac';
+import { chineseYear, cycleYear } from '../zodiac/zodiac';
+import { YearAnimal } from './year-animal';
 
 /** A validator result from a "problem" function: null when the value is fine. */
 const asError = (kind: string, message: string | null) => (message ? { kind, message } : null);
@@ -39,7 +40,7 @@ const asError = (kind: string, message: string | null) => (message ? { kind, mes
  */
 @Component({
   selector: 'app-start-page',
-  imports: [FormField, FaIconComponent, DatePicker, AnimalPicture, RouterLink],
+  imports: [FormField, FaIconComponent, DatePicker, AnimalPicture, RouterLink, YearAnimal],
   templateUrl: './start-page.html',
   styleUrl: './start-page.css',
 })
@@ -84,17 +85,15 @@ export class StartPage {
     loader: ({ abortSignal }) => this.api.animals(abortSignal),
   });
 
-  /** The animal of the current Chinese year (from the API data, not this device's clock). */
-  protected readonly yearAnimal = computed(() => {
-    if (!this.animals.hasValue()) return undefined;
-    const list = this.animals.value();
-    const year = chineseYear(list);
-    const animal = list.find((a) => a.years[0] === year);
-    // Next year's animal last came round twelve years before next year.
-    const next = list.find((a) => a.years[0] === year - 11);
-    // Its years oldest first, so the list reads in chronological order.
-    return animal ? { year, animal, next, years: yearsUpTo(animal, year) } : undefined;
-  });
+  /** The loaded list, or undefined while loading or after an error (value() would throw). */
+  protected readonly animalList = computed(() =>
+    this.animals.hasValue() ? this.animals.value() : undefined,
+  );
+
+  /** The current Chinese year (from the API data, not this device's clock), to mark it. */
+  protected readonly currentYear = computed(() =>
+    this.animals.hasValue() ? chineseYear(this.animals.value()) : undefined,
+  );
 
   /**
    * The current twelve-year cycle, from the Rat to the Pig, each animal with its year in this

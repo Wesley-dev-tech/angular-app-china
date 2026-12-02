@@ -1,4 +1,22 @@
-import type { Animal } from '../api/china.models';
+import type { Animal, ElementKey } from '../api/china.models';
+
+/** The element of each last digit of a Chinese year, in pairs: 0-1 metal, 2-3 water, ... */
+const YEAR_ELEMENTS: readonly { key: ElementKey; name: string }[] = [
+  { key: 'metal', name: 'Metaal' },
+  { key: 'water', name: 'Water' },
+  { key: 'wood', name: 'Hout' },
+  { key: 'fire', name: 'Vuur' },
+  { key: 'earth', name: 'Aarde' },
+];
+
+/**
+ * The element of a Chinese year (the heavenly stem): it follows the last digit, two years per
+ * element, so 2026 is a fire year and 1990 a metal year. The same rule as the API uses for the
+ * element of a birth year.
+ */
+export function yearElement(year: number): { key: ElementKey; name: string } {
+  return YEAR_ELEMENTS[Math.floor((((year % 10) + 10) % 10) / 2)]!;
+}
 
 /**
  * The current Chinese year, as the API sees it: the newest year of all animals. The server
