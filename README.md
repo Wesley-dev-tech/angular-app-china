@@ -47,15 +47,19 @@ the menu sits in a sticky header; on phones it becomes a tab bar at the bottom.
 - **Dierenriem** (`/dierenriem`): a grid of the twelve animals. Pick one to see its element,
   force, traits, lucky numbers and recent years, in a sticky panel next to the grid on desktop or
   below it on phones. The chosen animal is in the URL (`?dier=snake`).
-- **Stijlen** (`/stijlen`): seven colour palettes from [coolors.co](https://coolors.co): Fiery
-  Ocean (the default), Black & Gold Elegance, Dark Sunset, Sunny Beach Day, Rustic Charm, Golden
-  Twilight (dark) and our own Lak & Goud. Each one is shown as a live mini preview of the app with
-  its contrast scores. "Toepassen" (apply) switches the whole app and remembers the choice;
-  `?thema=<id>` previews a theme in one tab without saving it.
-- **Own house style**: a seal with a lucky coin as logo and favicon, colour roles instead of fixed
-  colours (so every palette stays readable), self-hosted fonts (Plus Jakarta Sans, Noto Serif SC,
-  Ma Shan Zheng brush script, no request to Google) and Font Awesome icons. Everything is
-  documented in the [brand guide](docs/huisstijl.md).
+- **Stijlen** (`/stijlen`): the house style Sunny Beach Day plus six other palettes from
+  [coolors.co](https://coolors.co) to try: Fiery Ocean, Black & Gold Elegance, Dark Sunset, Rustic
+  Charm, Golden Twilight (dark) and our own Lak & Goud. Each one is shown as a live mini preview
+  of the app with its contrast scores. "Toepassen" (apply) switches the whole app and remembers
+  the choice; `?thema=<id>` previews a theme in one tab without saving it.
+- **Own house style** on the coolors.co palette
+  [Sunny Beach Day](https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51), all five colours in
+  use: a seal with the character 吉 ("luck") as logo and favicon, the zodiac animals as seals with
+  their brush character, liquid glass for the header, menu, floating tab bar and buttons, colour
+  roles instead of fixed colours (so every palette stays readable), self-hosted fonts (Outfit for
+  headings, Nunito Sans for text, Noto Serif SC and the Ma Shan Zheng brush for Chinese, no
+  request to Google) and Font Awesome icons. Everything is documented in the
+  [brand guide](docs/huisstijl.md).
 - Fully **Dutch UI** (`nl-BE` formatting for dates and times).
 
 ## Tech stack
@@ -243,10 +247,33 @@ Built to pass the AXE checks and WCAG 2.2 AA, in every theme:
   until they reach 4.5:1, borders of form fields 3:1, and a unit test checks every pair (see the
   [brand guide](docs/huisstijl.md));
 - axe-core (WCAG 2.2 AA + best practices) finds 0 violations on `/`, `/horoscoop`,
-  `/dierenriem` and `/stijlen`, in a light theme (Fiery Ocean) and in the dark theme (Golden
-  Twilight);
+  `/dierenriem` and `/stijlen`, in the house style (Sunny Beach Day) and in the dark theme
+  (Golden Twilight);
 - nothing scrolls sideways, down to 280 px wide;
 - animations stop when the system asks for reduced motion.
+
+## PWA
+
+JiRi is an installable Progressive Web App, on desktop (Chrome, Edge: the install icon in the
+address bar) and on mobile (Android: _Install app_; iOS Safari: _Share → Add to Home Screen_).
+
+- **Manifest**: [`public/site.webmanifest`](public/site.webmanifest) with the name, the house
+  style colours (`#fcf8ed` background and theme colour), the seal icons (`icon-192.png`,
+  `icon-512.png` and a full-bleed `icon-maskable-512.png` for Android's round and squircle masks)
+  and shortcuts to _Dierenriem_ and _Start_.
+- **Service worker**: Angular's `@angular/service-worker`, configured in
+  [`ngsw-config.json`](ngsw-config.json) and registered in `app.config.ts`. It only runs in
+  production builds, so `ng serve` stays plain.
+  - The app shell (HTML, JS, CSS, manifest and the Latin subsets of the self-hosted fonts) is
+    prefetched, so the app opens offline. Images and the Chinese font subsets are cached the
+    first time they are used.
+  - `/api/weather` uses _freshness_: the network first (5 s timeout), the cached answer when
+    offline, for at most one hour. Every other `/api` call: the same, for at most 7 days.
+- **Updates**: the Vercel build sends `ngsw-worker.js`, `ngsw.json` and `safety-worker.js` with
+  `Cache-Control: no-cache`, so a new deploy reaches installed apps on their next visit.
+
+Try it locally: `ng build`, then serve `dist/china-app/browser` with any static server that
+falls back to `index.html` (a service worker needs `localhost` or HTTPS).
 
 ## Deploying to Vercel
 

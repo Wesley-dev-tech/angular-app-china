@@ -28,8 +28,9 @@ zijn vier pagina's:
 - **Dierenriem:** kies een dier in het raster. Op desktop verschijnt de uitleg in een paneel dat
   naast het raster blijft staan, op een telefoon eronder. Het gekozen dier staat in de URL
   (`?dier=snake`).
-- **Stijlen:** Fiery Ocean (standaard), Black & Gold Elegance, Dark Sunset, Sunny Beach Day,
-  Rustic Charm, Golden Twilight (donker) en ons eigen Lak & Goud. Elk palet toont een mini-versie
+- **Stijlen:** de huisstijl Sunny Beach Day en zes andere paletten om uit te proberen: Fiery
+  Ocean, Black & Gold Elegance, Dark Sunset, Rustic Charm, Golden Twilight (donker) en ons eigen
+  Lak & Goud. Elk palet toont een mini-versie
   van de app met de gemeten contrasten. "Toepassen" zet de hele app in dat palet en onthoudt de
   keuze; met `?thema=<id>` bekijk je een thema in één tabblad zonder het op te slaan.
 
@@ -47,9 +48,13 @@ oude sleutel `fuxin.profile` wordt nog gelezen), en het gekozen thema onder `jir
 - **Weer:** de [Visual Crossing Timeline API](https://www.visualcrossing.com/weather-api). De
   sleutel blijft op de server; de Angular-app kent alleen `/api/weather`. Antwoorden per stad
   worden tien minuten in het geheugen bewaard.
-- **Huisstijl:** een eigen logo en favicon (een zegel met een geluksmunt, `public/brand/jiri-mark.svg`
-  en `public/brand/jiri-icon-512.png`), zelf meegeleverde lettertypes (Plus Jakarta Sans, Noto
-  Serif SC, Ma Shan Zheng, via `@fontsource`, dus geen verzoek naar Google) en Font
+- **Huisstijl:** het coolors.co-palet
+  [Sunny Beach Day](https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51), met alle vijf de
+  kleuren in gebruik. Een eigen logo en favicon (een zegel met het teken 吉, "geluk",
+  `public/brand/jiri-mark.svg` en `public/brand/jiri-icon-512.png`), de dieren als zegels met hun
+  teken in penseelschrift, liquid glass voor de kopbalk, het menu, de zwevende tabbalk en de
+  knoppen, zelf meegeleverde lettertypes (Outfit voor titels, Nunito Sans voor tekst, Noto Serif
+  SC en het penseel Ma Shan Zheng voor Chinees, via `@fontsource`, dus geen verzoek naar Google) en Font
   Awesome-iconen via `@fortawesome/angular-fontawesome`. Componenten gebruiken geen vaste kleuren
   maar kleurrollen (`--primary`, `--on-primary`, `--primary-ink` …). Elk thema vult die rollen in
   en past ze aan tot ze WCAG AA halen; `themes.spec.ts` test elk kleurpaar van elk thema. Alles
@@ -179,10 +184,35 @@ De app moet slagen voor alle AXE-controles en voldoet aan WCAG 2.2 AA, in elk th
 - kleurcontrast haalt minstens AA in elk thema (elk kleurpaar is gemeten en getest, zie de
   [huisstijlgids](huisstijl.md));
 - axe-core (WCAG 2.2 AA en best practices) vindt 0 overtredingen op `/`, `/horoscoop`,
-  `/dierenriem` en `/stijlen`, in een licht thema (Fiery Ocean) en in het donkere thema (Golden
-  Twilight);
+  `/dierenriem` en `/stijlen`, in de huisstijl (Sunny Beach Day) en in het donkere thema
+  (Golden Twilight);
 - niets scrolt zijwaarts, tot 280 px breed;
 - animaties stoppen als het systeem om minder beweging vraagt.
+
+## PWA
+
+JiRi is een installeerbare Progressive Web App, op desktop (Chrome, Edge: het installatie-icoon
+in de adresbalk) en op mobiel (Android: _App installeren_; iOS Safari: _Deel → Zet op
+beginscherm_).
+
+- **Manifest**: [`public/site.webmanifest`](../public/site.webmanifest) met de naam, de kleuren
+  van de huisstijl (`#fcf8ed` als achtergrond- en themakleur), de zegel-iconen (`icon-192.png`,
+  `icon-512.png` en een `icon-maskable-512.png` die tot in de randen gevuld is voor de ronde en
+  afgeronde maskers van Android) en snelkoppelingen naar _Dierenriem_ en _Start_.
+- **Service worker**: `@angular/service-worker` van Angular, ingesteld in
+  [`ngsw-config.json`](../ngsw-config.json) en geregistreerd in `app.config.ts`. Hij draait alleen
+  in productiebuilds, `ng serve` blijft gewoon.
+  - De app-shell (HTML, JS, CSS, het manifest en de Latijnse delen van de eigen lettertypes)
+    wordt vooraf geladen, zodat de app ook offline opent. Afbeeldingen en de Chinese delen van de
+    lettertypes worden bewaard zodra ze voor het eerst nodig zijn.
+  - `/api/weather` gebruikt _freshness_: eerst het netwerk (5 s wachten), offline het bewaarde
+    antwoord, hoogstens een uur oud. Elke andere `/api`-aanroep: hetzelfde, hoogstens 7 dagen.
+- **Updates**: de Vercel-build stuurt `ngsw-worker.js`, `ngsw.json` en `safety-worker.js` mee
+  met `Cache-Control: no-cache`, zodat een nieuwe deploy geïnstalleerde apps bij het volgende
+  bezoek bereikt.
+
+Lokaal proberen: `ng build`, en serveer daarna `dist/china-app/browser` met een statische server
+die terugvalt op `index.html` (een service worker heeft `localhost` of HTTPS nodig).
 
 ## Deployen naar Vercel
 
