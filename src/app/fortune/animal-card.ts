@@ -51,7 +51,7 @@ import { AnimalPicture } from '../brand/animal-picture';
   `,
   styles: `
     :host { display: grid; gap: 16px; }
-    .head { display: flex; align-items: center; gap: 24px; }
+    .head { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
     .names { display: grid; gap: 4px; min-width: 0; }
     .kicker {
       color: var(--ink-2);

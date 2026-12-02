@@ -194,6 +194,11 @@ a:hover {
   gap: 20px;
 }
 
+/* Grid items may shrink below their content, so nothing pushes the page wider than the screen. */
+.page > * {
+  min-width: 0;
+}
+
 /* Kleine kop boven een groep: hoofdletters, gespatieerd. */
 .section-title {
   padding: 0 4px;
@@ -327,6 +332,7 @@ a:hover {
 
 .msg {
   display: flex;
+  min-width: 0;
   align-items: flex-start;
   gap: 12px;
 }
@@ -360,6 +366,7 @@ a:hover {
 
 .bubble {
   position: relative;
+  min-width: 0;
   max-width: min(82%, 520px);
   padding: 12px 16px;
   border: 1px solid var(--line);

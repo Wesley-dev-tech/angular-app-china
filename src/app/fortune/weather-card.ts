@@ -82,7 +82,7 @@ import { LiveClock } from './live-clock';
       height: 4px;
       background: linear-gradient(90deg, var(--red) 0 70%, var(--gold) 70%);
     }
-    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
     .now { display: grid; justify-items: center; gap: 8px; flex: none; }
     .temp {
       font-family: var(--font-display);
