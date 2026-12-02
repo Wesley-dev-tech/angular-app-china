@@ -40,7 +40,7 @@ export class FortunePage {
   protected readonly faRotateRight = faRotateRight;
   protected readonly faShareNodes = faShareNodes;
 
-  // Query params (withComponentInputBinding): ?name=…&birthDate=…&city=…
+  // Query params (withComponentInputBinding): ?name=...&birthDate=...&city=...
   readonly name = input<string>();
   readonly birthDate = input<string>();
   readonly city = input<string>();

@@ -85,6 +85,10 @@ describe('App', () => {
 
     expect(footer?.textContent).toContain(`© ${new Date().getFullYear()} ${BRAND.latin}`);
     expect(footer?.textContent).toContain(BRAND.meaning);
+    // Two parts with a CSS divider, no separator character in the text.
+    expect(footer?.querySelector('.copyright')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      `© ${new Date().getFullYear()} ${BRAND.latin} Designed by Wesley Bogaerts`,
+    );
   });
 
   it('explains the name in the footer, in one row without links', async () => {
@@ -93,7 +97,7 @@ describe('App', () => {
     expect(footer?.querySelector('a')).toBeNull();
     expect(footer?.querySelector('.tagline [lang="zh-Hans"]')?.textContent).toBe(BRAND.hanzi);
     const tagline = footer?.querySelector('.tagline')?.textContent?.replace(/\s+/g, ' ');
-    expect(tagline).toContain(`${BRAND.pinyin} is Chinees voor “${BRAND.meaning}”.`);
+    expect(tagline).toContain(`${BRAND.pinyin} is Chinees voor "${BRAND.meaning}".`);
     expect(tagline).toContain('Elke dag je weer en je Chinese horoscoop op één plek.');
   });
 

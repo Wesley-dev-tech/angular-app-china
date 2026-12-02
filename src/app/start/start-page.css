@@ -9,7 +9,7 @@
   gap: var(--gap);
 }
 
-/* ── hero card ── */
+/* Hero card */
 .hero {
   gap: 16px;
 }
@@ -37,7 +37,7 @@
 }
 
 
-/* ── form card ── */
+/* Form card */
 /* Taller fields and button (the date picker reads --input-h too), so the content fills the
    height of the hero instead of wide gaps between the parts. */
 .form {
@@ -106,8 +106,8 @@
   transform: translateX(3px);
 }
 
-/* ── what is in the result: one card like "De twaalf dieren", its label on top and three equal
-   tiles inside, with the same rim and corners as the animal tiles ── */
+/* What is in the result: one card like "De twaalf dieren", its label on top and three equal
+   tiles inside, with the same rim and corners as the animal tiles */
 .features {
   gap: 12px;
   min-width: 0;
@@ -161,7 +161,7 @@
   font-size: 0.9375rem;
 }
 
-/* ── the twelve animals: one compact row on desktop, every tile as tall as its content ── */
+/* The twelve animals: one compact row on desktop, every tile as tall as its content */
 .cycle {
   gap: 12px;
 }
@@ -253,8 +253,8 @@
 }
 
 
-/* ── desktop: one 12-column grid, hero 8 + form 4 above tiles 4 + 4 + 4 (on tablets the tiles
-   would be too narrow for their titles, so they stay full width like the cards above) ── */
+/* Desktop: one 12-column grid, hero 8 + form 4 above tiles 4 + 4 + 4 (on tablets the tiles
+   would be too narrow for their titles, so they stay full width like the cards above) */
 @media (min-width: 1024px) {
   .features-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));

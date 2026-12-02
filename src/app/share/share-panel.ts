@@ -39,7 +39,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
       <div class="card-actions">
         @if (canShare) {
           <button type="button" class="btn btn-primary" (click)="share()">
-            <fa-icon [icon]="faShareNodes" /> Delen…
+            <fa-icon [icon]="faShareNodes" /> Delen...
           </button>
         }
         <button type="button" class="btn btn-secondary" (click)="copy()">
@@ -226,7 +226,7 @@ export class SharePanel {
 
   private readonly text = computed(
     () =>
-      `${this.headline() ?? 'Mijn Chinese horoscoop'} · Ontdek jouw dier en je weer op ${BRAND.hanzi} ${BRAND.latin}:`,
+      `${this.headline() ?? 'Mijn Chinese horoscoop'}. Ontdek jouw dier en je weer op ${BRAND.hanzi} ${BRAND.latin}:`,
   );
 
   protected readonly links = computed(() => shareLinks(this.text(), this.url()));

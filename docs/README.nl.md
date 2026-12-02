@@ -40,7 +40,7 @@ zijn vier pagina's:
   paneel dat naast het raster blijft staan, op een telefoon eronder. Het gekozen dier staat in
   de URL (`?dier=snake`).
 
-Het resultaat staat volledig in de URL (`/horoscoop?name=…&birthDate=JJJJ-MM-DD&city=…`), dus je
+Het resultaat staat volledig in de URL (`/horoscoop?name=...&birthDate=JJJJ-MM-DD&city=...`), dus je
 kunt een link gewoon delen. In `localStorage` (alleen op dit toestel) bewaart de app je laatste
 profiel onder `jiri.profile`, zodat de tab "Mijn lot" terug naar je laatste resultaat gaat (de
 oude sleutel `fuxin.profile` wordt nog gelezen).
@@ -49,7 +49,7 @@ oude sleutel `fuxin.profile` wordt nog gelezen).
 
 - **Frontend:** Angular 22 met standalone componenten, signals en Signal Forms
   (`@angular/forms/signals`), lazy geladen routes. Tests met Vitest en jsdom via `ng test`.
-- **API:** Express 5 in `server/`, op Node ≥ 24 met native TypeScript (geen build-stap: Node
+- **API:** Express 5 in `server/`, op Node 24 of nieuwer met native TypeScript (geen build-stap: Node
   voert de `.ts`-bestanden rechtstreeks uit). Tests met `node --test`.
 - **Weer:** de [Visual Crossing Timeline API](https://www.visualcrossing.com/weather-api). De
   sleutel blijft op de server; de Angular-app kent alleen `/api/weather`. Antwoorden per stad
@@ -62,7 +62,7 @@ oude sleutel `fuxin.profile` wordt nog gelezen).
   knoppen, zelf meegeleverde lettertypes (Outfit voor titels, Nunito Sans voor tekst, Noto Serif
   SC en het penseel Ma Shan Zheng voor Chinees, via `@fontsource`, dus geen verzoek naar Google) en Font
   Awesome-iconen via `@fortawesome/angular-fontawesome`. Componenten gebruiken geen vaste kleuren
-  maar kleurrollen (`--primary`, `--on-primary`, `--primary-ink` …). De rollen komen uit het palet
+  maar kleurrollen (`--primary`, `--on-primary`, `--primary-ink` enzovoort). De rollen komen uit het palet
   en zijn aangepast tot ze WCAG AA halen; `themes.spec.ts` test elk kleurpaar. Alles
   staat beschreven in de [huisstijlgids](huisstijl.md).
 - **Naam:** de naam van de app staat op één plek, `src/app/brand/brand.ts` (`BRAND`). Logo,
@@ -74,31 +74,31 @@ oude sleutel `fuxin.profile` wordt nog gelezen).
 
 ```text
 .
-├── src/app/
-│   ├── app.ts / app.html      # shell: header met menu, skip link, <main>, footer
-│   ├── app.routes.ts          # /, /horoscoop, /dierenriem (lazy)
-│   ├── api/                   # API-client en modellen (zelfde vormen als de server)
-│   ├── brand/                 # appnaam (BRAND), logo, weericonen, dierenafbeeldingen
-│   ├── profile/               # profiel, validatie en ProfileStore (localStorage)
-│   ├── start/                 # Start: intro en formulier
-│   ├── fortune/               # Mijn lot
-│   ├── share/                 # deelpaneel en deellinks
-│   ├── zodiac/                # Dierenriem
-│   ├── theme/                 # huisstijl: kleurrollen uit het palet, contrast
-│   └── ui/date-picker/        # de toegankelijke datumkiezer
-├── public/brand/              # jiri-mark.svg, jiri-icon-512.png
-├── server/
-│   ├── src/
-│   │   ├── main.ts            # lokale server (poort 3000)
-│   │   ├── app.ts             # Express-app met alle routes
-│   │   ├── validate.ts        # controle van query- en routeparameters
-│   │   ├── weather.ts         # Visual Crossing
-│   │   ├── zodiac.ts          # berekeningen dierenriem
-│   │   ├── zodiac-data.ts     # dieren, elementen, yin/yang, spreuken
-│   │   └── vercel.ts          # dezelfde app als Vercel-functie
-│   ├── test/                  # API-tests (node --test)
-│   └── .env.example
-└── proxy.conf.json            # ng serve: /api → http://localhost:3000
+  src/app/
+    app.ts / app.html        # shell: header met menu, skip link, <main>, footer
+    app.routes.ts            # /, /horoscoop, /dierenriem (lazy)
+    api/                     # API-client en modellen (zelfde vormen als de server)
+    brand/                   # appnaam (BRAND), logo, weericonen, dierenafbeeldingen
+    profile/                 # profiel, validatie en ProfileStore (localStorage)
+    start/                   # Start: intro en formulier
+    fortune/                 # Mijn lot
+    share/                   # deelpaneel en deellinks
+    zodiac/                  # Dierenriem
+    theme/                   # huisstijl: kleurrollen uit het palet, contrast
+    ui/date-picker/          # de toegankelijke datumkiezer
+  public/brand/              # jiri-mark.svg, jiri-icon-512.png
+  server/
+    src/
+      main.ts                # lokale server (poort 3000)
+      app.ts                 # Express-app met alle routes
+      validate.ts            # controle van query- en routeparameters
+      weather.ts             # Visual Crossing
+      zodiac.ts              # berekeningen dierenriem
+      zodiac-data.ts         # dieren, elementen, yin/yang, spreuken
+      vercel.ts              # dezelfde app als Vercel-functie
+    test/                    # API-tests (node --test)
+    .env.example
+  proxy.conf.json            # ng serve: /api naar http://localhost:3000
 ```
 
 ## Aan de slag
@@ -151,10 +151,10 @@ Alle routes staan onder `/api` en zijn `GET`. Fouten hebben altijd dezelfde vorm
 
 | Route                        | Parameters                                                                                                      | Antwoord                                          |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `/api`                       | –                                                                                                               | Overzicht van alle endpoints                      |
-| `/api/health`                | –                                                                                                               | `{ "status": "ok" }`                              |
-| `/api/weather`               | `city`: 2–80 tekens, alleen letters, spaties en `, . ' -`                                                       | Huidig weer in die stad                           |
-| `/api/zodiac`                | –                                                                                                               | De twaalf dieren                                  |
+| `/api`                       |                                                                                                                 | Overzicht van alle endpoints                      |
+| `/api/health`                |                                                                                                                 | `{ "status": "ok" }`                              |
+| `/api/weather`               | `city`: 2 tot 80 tekens, alleen letters, spaties en `, . ' -`                                                   | Huidig weer in die stad                           |
+| `/api/zodiac`                |                                                                                                                 | De twaalf dieren                                  |
 | `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | Eén dier                                          |
 | `/api/zodiac/:animal/saying` | zoals hierboven                                                                                                 | Willekeurige spreuk of eigenschap (niet gecachet) |
 | `/api/horoscope`             | `birthDate`: `JJJJ-MM-DD`, bestaande datum, vanaf 1900, niet in de toekomst                                     | Dier, element, yin/yang en een spreuk             |
@@ -197,7 +197,7 @@ De app moet slagen voor alle AXE-controles en voldoet aan WCAG 2.2 AA:
 ## PWA
 
 JiRi is een installeerbare Progressive Web App, op desktop (Chrome, Edge: het installatie-icoon
-in de adresbalk) en op mobiel (Android: _App installeren_; iOS Safari: _Deel → Zet op
+in de adresbalk) en op mobiel (Android: _App installeren_; iOS Safari: _Deel_ en dan _Zet op
 beginscherm_).
 
 - **Manifest**: [`public/site.webmanifest`](../public/site.webmanifest) met de naam, de kleuren
@@ -225,8 +225,8 @@ De app (Angular) en de API (Express) draaien samen op één Vercel-project: de A
 
 **Eenmalig instellen**
 
-1. Importeer de repository in Vercel (_Add New → Project_). Laat _Framework Preset_ op **Other** staan; `vercel.json` regelt de rest.
-2. Voeg bij _Settings → Environment Variables_ de variabele **`VISUAL_CROSSING_API_KEY`** toe (je sleutel van Visual Crossing), voor Production én Preview. Zonder sleutel werkt alles behalve het weer.
+1. Importeer de repository in Vercel (_Add New_ en dan _Project_). Laat _Framework Preset_ op **Other** staan; `vercel.json` regelt de rest.
+2. Voeg bij _Settings_ onder _Environment Variables_ de variabele **`VISUAL_CROSSING_API_KEY`** toe (je sleutel van Visual Crossing), voor Production én Preview. Zonder sleutel werkt alles behalve het weer.
 3. Deploy. Elke push naar `main` geeft daarna een nieuwe productie-deploy, elke andere branch een preview.
 
 **Wat de build doet** (`npm run build:vercel`, zie `scripts/vercel-build.mjs`)

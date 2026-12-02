@@ -118,7 +118,7 @@ export function beaufort(windSpeed: number): { force: number; name: string } {
             </div>
             <span class="skeleton sk-icon"></span>
           </div>
-          <p class="loading-text">Het weer in {{ city() }} ophalen…</p>
+          <p class="loading-text">Het weer in {{ city() }} wordt opgehaald</p>
           <div class="stats" aria-hidden="true">
             @for (stat of [1, 2, 3, 4, 5, 6]; track stat) {
               <span class="skeleton sk-stat"></span>

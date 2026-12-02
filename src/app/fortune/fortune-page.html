@@ -7,7 +7,7 @@
         </p>
         <h1>Welkom, {{ p.name }}</h1>
         <p class="lead">
-          {{ age() }} jaar · geboren {{ bornOn() }} · {{ p.city }}
+          {{ age() }} jaar, geboren op {{ bornOn() }}, uit {{ p.city }}
           @if (age() === 0) {
             <span class="fresh">Een kersvers leven: alles ligt nog open.</span>
           }
@@ -40,7 +40,7 @@
               <span class="skeleton sk-line sk-wide"></span>
             </div>
           </div>
-          <p class="loading-text">Je dier opzoeken<span aria-hidden="true">…</span></p>
+          <p class="loading-text">Je dier wordt opgezocht</p>
           <div class="sk-facts" aria-hidden="true">
             @for (fact of [1, 2, 3, 4]; track fact) {
               <span class="skeleton sk-fact"></span>

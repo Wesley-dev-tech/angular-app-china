@@ -96,10 +96,11 @@ export class LiveClock {
     const f = this.formats();
     // "2026丙午年十月廿四": the cycle name (丙午) already says the year, so drop the digits.
     const lunar = f.lunar.format(this.now()).replace(/^\d+/, '');
-    return `农历 ${lunar} · ${f.weekday.format(this.now())}`;
+    // A space before the weekday, as a Chinese calendar writes it: "农历 丙午年十月廿四 星期三".
+    return `农历 ${lunar} ${f.weekday.format(this.now())}`;
   });
   protected readonly iso = computed(() => new Date(this.now()).toISOString());
-  /** Only for a city elsewhere: "GMT+8", "EST"… */
+  /** Only for a city elsewhere: "GMT+8", "EST" and so on. */
   protected readonly zoneName = computed(() => {
     if (!this.timeZone() || safeZone(this.timeZone()) === undefined) return '';
     const own = Intl.DateTimeFormat().resolvedOptions().timeZone;

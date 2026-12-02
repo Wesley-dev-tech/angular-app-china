@@ -17,10 +17,10 @@
 :root {
   color-scheme: light;
 
-  /* ── theme roles: the house style "Sunny Beach Day", https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51 ──
-     Charcoal #264653 text · Persian Green #2a9d8f primary · Saffron #e9c46a accent ·
-     Sandy Brown #f4a261 secondary · Burnt Sienna #e76f51 errors. Fills that carry white text
-     are darkened just enough for 4.5:1 (Persian Green → #238276). */
+  /* Theme roles: the house style "Sunny Beach Day", https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51
+     Charcoal #264653 text, Persian Green #2a9d8f primary, Saffron #e9c46a accent,
+     Sandy Brown #f4a261 secondary, Burnt Sienna #e76f51 errors. Fills that carry white text
+     are darkened just enough for 4.5:1 (Persian Green becomes #238276). */
   --bg: #fcf8ed;
   --surface: #ffffff;
   --surface-2: #f6f8f8;
@@ -86,7 +86,7 @@
   /* Text and icons on an element fill (white: at least 4.6:1 on every --el-*). */
   --on-element: #ffffff;
 
-  /* ── shape ── */
+  /* Shape */
   --radius-lg: 24px;
   --radius: 16px;
   --radius-sm: 10px;
@@ -97,7 +97,7 @@
   --shadow-lg:
     0 2px 4px rgb(var(--shadow-colour) / 0.04), 0 24px 48px -20px rgb(var(--shadow-colour) / 0.3);
 
-  /* ── layout ── */
+  /* Layout */
   --container: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
   --header-h: 68px;
@@ -108,7 +108,7 @@
   /* The one inner padding of every card (20px on phones). */
   --card-pad: 28px;
 
-  /* ── type ── */
+  /* Type */
   /* House style: Outfit (round, geometric) for headings, Nunito Sans for text. Chinese characters
      fall back to Noto Serif SC; large decorative characters use the Ma Shan Zheng brush. */
   --font:
@@ -232,7 +232,7 @@ a {
   border: 0;
 }
 
-/* ── layout ─────────────────────────────────────────────────── */
+/* Layout */
 /* A page: centred, as wide as the container, with a responsive gutter. */
 .page {
   width: 100%;
@@ -283,7 +283,7 @@ a {
   color: var(--text-2);
 }
 
-/* ── cards ──────────────────────────────────────────────────── */
+/* Cards */
 .card,
 .cells {
   background: var(--surface);
@@ -352,7 +352,7 @@ a {
   font-size: 0.875rem;
 }
 
-/* ── buttons ────────────────────────────────────────────────── */
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -431,7 +431,7 @@ a {
   font-size: 1.0625rem;
 }
 
-/* ── form fields ────────────────────────────────────────────── */
+/* Form fields */
 .field {
   display: grid;
   gap: 8px;
@@ -481,7 +481,7 @@ a {
   background: var(--danger-soft);
 }
 
-/* ── small parts ────────────────────────────────────────────── */
+/* Small parts */
 .tag {
   display: inline-flex;
   align-items: center;

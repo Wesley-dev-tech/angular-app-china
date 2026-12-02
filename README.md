@@ -49,7 +49,7 @@ the menu sits in a sticky header; on phones it becomes a tab bar at the bottom.
     cycle of the five elements, and its **force** (yin or yang), each with the rule behind it;
   - a **share** card, and an **"Opnieuw"** (again) button back to the start.
 - **Shareable link**: everything is in the URL
-  (`/horoscoop?name=…&birthDate=YYYY-MM-DD&city=…`), so a link opens the same result. Share it
+  (`/horoscoop?name=...&birthDate=YYYY-MM-DD&city=...`), so a link opens the same result. Share it
   with the phone's own share sheet (Web Share API), copy it, or send it straight to WhatsApp,
   Facebook or X.
 - **Dierenriem** (`/dierenriem`): a grid of the twelve animals, each card with its year in the
@@ -95,19 +95,19 @@ All state and all asynchronous data in the frontend go through Angular signals:
 | Services                               | `@Service()` (Angular 22) and `inject()`                                          |
 | Templates                              | built-in control flow only: `@if`, `@for`, `@switch`, `@let`                      |
 
-There is no `import … from 'rxjs'`, `subscribe`, `HttpClient` or `NgModule` in the app code.
+There is no `import ... from 'rxjs'`, `subscribe`, `HttpClient` or `NgModule` in the app code.
 `rxjs` is still listed in `package.json` only because Angular itself depends on it.
 
 ## Architecture
 
 ```
 Browser
-  └─ Angular app (signals, resource + fetch)
-        │  /api/*   (same origin; `ng serve` proxies to :3000 in development)
-        ▼
-     Express API (Node 24)
-        ├─ Visual Crossing   current weather per city   (in-memory cache, 10 min)
-        └─ zodiac-data.ts    animals, elements, yin/yang, sayings
+  Angular app (signals, resource + fetch)
+    |  /api/*   (same origin; `ng serve` proxies to :3000 in development)
+    v
+  Express API (Node 24)
+    + Visual Crossing   current weather per city   (in-memory cache, 10 min)
+    + zodiac-data.ts    animals, elements, yin/yang, sayings
 ```
 
 Why an API in between instead of calling Visual Crossing from the browser?
@@ -127,34 +127,34 @@ The browser keeps one thing in `localStorage`, on this device only: your last de
 
 ```text
 .
-├── src/app/
-│   ├── app.ts / app.html      # shell: header with menu, skip link, <main>, footer
-│   ├── app.routes.ts          # /, /horoscoop, /dierenriem (lazy)
-│   ├── api/                   # API client and models (same shapes as the server)
-│   ├── brand/                 # app name (BRAND), logo, animated weather icon, animal picture
-│   ├── profile/               # profile, validation and ProfileStore (localStorage)
-│   ├── start/                 # Start: intro and form
-│   ├── fortune/               # Mijn lot: animal, weather and clock, saying, element and force
-│   ├── share/                 # share panel and share links
-│   ├── zodiac/                # Dierenriem: the twelve animals and the detail panel
-│   ├── theme/                 # house style: colour roles from the palette, contrast
-│   └── ui/date-picker/        # the accessible date picker
-├── public/brand/              # jiri-mark.svg, jiri-icon-512.png
-├── server/
-│   ├── src/
-│   │   ├── main.ts            # local server (port 3000)
-│   │   ├── app.ts             # Express app with all routes
-│   │   ├── validate.ts        # checks of query and route parameters
-│   │   ├── weather.ts         # Visual Crossing
-│   │   ├── zodiac.ts          # zodiac calculations
-│   │   ├── zodiac-data.ts     # animals, elements, yin/yang, sayings
-│   │   └── vercel.ts          # the same app as a Vercel function
-│   ├── test/                  # API tests (node:test)
-│   └── .env.example
-├── docs/                      # Dutch README and the brand guide (huisstijl.md)
-├── scripts/vercel-build.mjs   # build for Vercel (Build Output API)
-├── vercel.json
-└── proxy.conf.json            # ng serve: /api → http://localhost:3000
+  src/app/
+    app.ts / app.html        # shell: header with menu, skip link, <main>, footer
+    app.routes.ts            # /, /horoscoop, /dierenriem (lazy)
+    api/                     # API client and models (same shapes as the server)
+    brand/                   # app name (BRAND), logo, animated weather icon, animal picture
+    profile/                 # profile, validation and ProfileStore (localStorage)
+    start/                   # Start: intro and form
+    fortune/                 # Mijn lot: animal, weather and clock, saying, element and force
+    share/                   # share panel and share links
+    zodiac/                  # Dierenriem: the twelve animals and the detail panel
+    theme/                   # house style: colour roles from the palette, contrast
+    ui/date-picker/          # the accessible date picker
+  public/brand/              # jiri-mark.svg, jiri-icon-512.png
+  server/
+    src/
+      main.ts                # local server (port 3000)
+      app.ts                 # Express app with all routes
+      validate.ts            # checks of query and route parameters
+      weather.ts             # Visual Crossing
+      zodiac.ts              # zodiac calculations
+      zodiac-data.ts         # animals, elements, yin/yang, sayings
+      vercel.ts              # the same app as a Vercel function
+    test/                    # API tests (node:test)
+    .env.example
+  docs/                      # Dutch README and the brand guide (huisstijl.md)
+  scripts/vercel-build.mjs   # build for Vercel (Build Output API)
+  vercel.json
+  proxy.conf.json            # ng serve: /api to http://localhost:3000
 ```
 
 The app name lives in one place, `src/app/brand/brand.ts` (`BRAND`): the logo, page titles, footer
@@ -217,7 +217,7 @@ All routes are `GET` under `/api` and answer with JSON. Errors always have the s
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `/api`                       |                                                                                                                 | `200` Overview of all endpoints                 |
 | `/api/health`                |                                                                                                                 | `200` `{ "status": "ok" }`                      |
-| `/api/weather`               | `city`: 2–80 characters, letters, spaces and `, . ' -` only                                                     | Current weather in that city                    |
+| `/api/weather`               | `city`: 2 to 80 characters, letters, spaces and `, . ' -` only                                                  | Current weather in that city                    |
 | `/api/zodiac`                |                                                                                                                 | The twelve animals                              |
 | `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | One animal                                      |
 | `/api/zodiac/:animal/saying` | as above                                                                                                        | A random quote or characteristic (never cached) |
@@ -259,7 +259,7 @@ Built to pass the AXE checks and WCAG 2.2 AA:
 ## PWA
 
 JiRi is an installable Progressive Web App, on desktop (Chrome, Edge: the install icon in the
-address bar) and on mobile (Android: _Install app_; iOS Safari: _Share → Add to Home Screen_).
+address bar) and on mobile (Android: _Install app_; iOS Safari: _Share_, then _Add to Home Screen_).
 
 - **Manifest**: [`public/site.webmanifest`](public/site.webmanifest) with the name, the house
   style colours (`#fcf8ed` background and theme colour), the seal icons (`icon-192.png`,
@@ -286,9 +286,9 @@ a static site, the API as one Vercel Function under `/api`.
 
 **One-time setup**
 
-1. Import the repository in Vercel (_Add New → Project_), or run `vercel` in this folder. Leave
+1. Import the repository in Vercel (_Add New_, then _Project_), or run `vercel` in this folder. Leave
    the framework preset on **Other**; `vercel.json` does the rest.
-2. Add the environment variable **`VISUAL_CROSSING_API_KEY`** (_Settings → Environment
+2. Add the environment variable **`VISUAL_CROSSING_API_KEY`** (_Settings_, then _Environment
    Variables_) for Production and Preview. Without it, everything but the weather works.
 3. Deploy (`vercel --prod`, or from the dashboard). When the project is connected to the GitHub
    repository, every push to `main` gives a new production deploy.

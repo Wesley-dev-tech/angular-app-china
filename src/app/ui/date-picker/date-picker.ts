@@ -22,7 +22,7 @@ import {
 
 type View = 'days' | 'months' | 'years';
 
-/** A calendar day as numbers: month 0–11, like Date. */
+/** A calendar day as numbers: month 0 to 11, like Date. */
 interface Ymd {
   y: number;
   m: number;
@@ -39,7 +39,7 @@ interface DayCell {
 }
 
 interface PickCell {
-  /** Month 0–11 or a full year. */
+  /** Month 0 to 11 or a full year. */
   key: number;
   text: string;
   label: string;
@@ -112,7 +112,7 @@ function daysInMonth(y: number, m: number): number {
   return new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 }
 
-/** Month `m` may run outside 0–11; the day is clamped to the length of the new month. */
+/** Month `m` may run outside 0 to 11; the day is clamped to the length of the new month. */
 function setMonth(day: Ymd, y: number, m: number): Ymd {
   const date = new Date(Date.UTC(y, m, 1));
   const ny = date.getUTCFullYear();
@@ -125,7 +125,7 @@ function addDays(day: Ymd, n: number): Ymd {
   return { y: date.getUTCFullYear(), m: date.getUTCMonth(), d: date.getUTCDate() };
 }
 
-/** 0 = Monday … 6 = Sunday. */
+/** 0 = Monday up to 6 = Sunday. */
 function weekday(day: Ymd): number {
   return (new Date(Date.UTC(day.y, day.m, day.d)).getUTCDay() + 6) % 7;
 }
@@ -162,7 +162,7 @@ let nextId = 0;
  * A date picker for birth dates: a button that shows the chosen day and opens a small calendar
  * (non-modal dialog) with a day, month and year view. It follows the WAI-ARIA APG "Date Picker
  * Dialog" keyboard pattern and is a Signal Forms control:
- * `<app-date-picker id="birthDate" [minDate]="…" [maxDate]="…" [formField]="fields.birthDate" />`.
+ * `<app-date-picker id="birthDate" [minDate]="..." [maxDate]="..." [formField]="fields.birthDate" />`.
  * The value is YYYY-MM-DD, or '' when nothing is chosen.
  */
 @Component({
@@ -181,7 +181,7 @@ export class DatePicker implements FormValueControl<string> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
-  // ── Signal Forms contract ──
+  // Signal Forms contract
   /** YYYY-MM-DD or ''. */
   readonly value = model('');
   readonly touched = input(false);
@@ -193,7 +193,7 @@ export class DatePicker implements FormValueControl<string> {
   /** Emitted when the user is done with the control: Signal Forms marks the field as touched. */
   readonly touch = output<void>();
 
-  // ── extra inputs ──
+  // Extra inputs
   /**
    * Earliest and latest day that can be chosen (YYYY-MM-DD). Separate from min/max, because a
    * template may not bind [min]/[max] next to [formField]: those belong to Signal Forms.
@@ -259,7 +259,7 @@ export class DatePicker implements FormValueControl<string> {
         return String(y);
       case 'years': {
         const start = this.pageStart();
-        return `${start} – ${start + YEARS_PER_PAGE - 1}`;
+        return `${start}-${start + YEARS_PER_PAGE - 1}`;
       }
     }
   });
@@ -399,7 +399,7 @@ export class DatePicker implements FormValueControl<string> {
     if (returnFocus) this.focus();
   }
 
-  // ── header ──
+  // Header
   protected step(direction: -1 | 1): void {
     const day = this.active();
     switch (this.view()) {
@@ -420,7 +420,7 @@ export class DatePicker implements FormValueControl<string> {
     this.focusActiveLater();
   }
 
-  // ── picking ──
+  // Picking
   protected pickDay(cell: DayCell): void {
     if (cell.disabled) return;
     this.value.set(cell.iso);
@@ -444,7 +444,7 @@ export class DatePicker implements FormValueControl<string> {
     this.focusActiveLater();
   }
 
-  // ── keyboard (WAI-ARIA APG date picker dialog) ──
+  // Keyboard (WAI-ARIA APG date picker dialog)
   protected onPanelKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -553,7 +553,7 @@ export class DatePicker implements FormValueControl<string> {
     this.active.set(this.clamp(day));
   }
 
-  // ── closing from outside ──
+  // Closing from outside
   protected onDocumentPointerDown(event: Event): void {
     if (this.open() && !this.host.nativeElement.contains(event.target as Node | null)) {
       this.close(false);
@@ -575,7 +575,7 @@ export class DatePicker implements FormValueControl<string> {
     this.touch.emit();
   }
 
-  // ── helpers ──
+  // Helpers
   protected isActiveDay(cell: DayCell): boolean {
     return cell.iso === toIso(this.active());
   }

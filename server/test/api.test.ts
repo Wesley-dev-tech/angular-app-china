@@ -6,7 +6,7 @@ import { notFound } from '../src/errors.ts';
 import type { Weather } from '../src/types.ts';
 import type { WeatherSource } from '../src/weather.ts';
 
-// ── fakes: no network, no weather quota ───────────────────────────
+// Fakes: no network, no weather quota
 const sunny: Weather = {
   city: 'Balen, Vlaanderen, België',
   temperature: 16,
@@ -29,7 +29,7 @@ class FakeWeather implements WeatherSource {
   }
 }
 
-// ── server ───────────────────────────────────────────────────────
+// Server
 const weather = new FakeWeather();
 const app = createApp({
   weather,
@@ -50,7 +50,7 @@ const call = async (path: string) => {
   return { status: res.status, headers: res.headers, body: text ? JSON.parse(text) : null };
 };
 
-// ── tests ────────────────────────────────────────────────────────
+// Tests
 describe('index', () => {
   test('lists every route, with and without a trailing slash', async () => {
     for (const path of ['', '/']) {

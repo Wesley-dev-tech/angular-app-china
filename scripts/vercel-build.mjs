@@ -11,13 +11,13 @@
  * `.vercel/output` is what frameworks do: Vercel then deploys exactly that folder.
  *
  * Result:
- *   .vercel/output/config.json                  routes: headers, /api → function, SPA fallback
+ *   .vercel/output/config.json                  routes: headers, /api to function, SPA fallback
  *   .vercel/output/static/                      copy of dist/china-app/browser
  *   .vercel/output/functions/api.func/index.mjs server/src/vercel.ts bundled with express
  *   .vercel/output/functions/api.func/.vc-config.json
  *
  * Every /api request goes to the one function `api` (see ROUTES). Vercel passes the
- * original URL (`/api/zodiac/rat?…`) to it in `req.url`, which is what the Express app
+ * original URL (`/api/zodiac/rat?...`) to it in `req.url`, which is what the Express app
  * matches on.
  */
 import { spawnSync } from 'node:child_process';
@@ -74,7 +74,7 @@ const ROUTES = [
   // an /api URL never falls back to index.html (an unknown one gets the API's JSON 404).
   { src: '^/api(?:/.*)?$', dest: '/api' },
   { handle: 'filesystem' },
-  // SPA fallback for the Angular routes (/, /horoscoop, /dierenriem, …). A path that
+  // SPA fallback for the Angular routes (/, /horoscoop, /dierenriem and so on). A path that
   // looks like a file (has an extension) and does not exist stays a real 404.
   { src: '^/(?!.*\\.[A-Za-z0-9]+$).*$', dest: '/index.html' },
 ];
@@ -88,7 +88,7 @@ function fail(message, error) {
 }
 
 function buildAngular() {
-  step('Angular app bouwen (ng build) …');
+  step('Angular app bouwen (ng build)...');
   const ng = require.resolve('@angular/cli/bin/ng.js');
   // Run the CLI through this Node binary: no shell, so the same on Windows and Linux.
   const result = spawnSync(process.execPath, [ng, 'build'], { cwd: root, stdio: 'inherit' });
@@ -98,7 +98,7 @@ function buildAngular() {
 
 async function bundleApi() {
   step(
-    `API bundelen: ${relative(root, entry)} → ${relative(root, join(functionDir, 'index.mjs'))} …`,
+    `API bundelen: ${relative(root, entry)} naar ${relative(root, join(functionDir, 'index.mjs'))}...`,
   );
   if (!existsSync(join(root, 'server', 'node_modules', 'express'))) {
     fail('server/node_modules/express ontbreekt: voer eerst `npm ci --prefix server` uit');
@@ -132,7 +132,7 @@ async function bundleApi() {
     runtime: FUNCTION_RUNTIME,
     handler: 'index.mjs',
     launcherType: 'Nodejs',
-    // Express parses requests itself; Vercel's helpers (req.body, res.json, …) are not needed.
+    // Express parses requests itself; Vercel's helpers (req.body, res.json and so on) are not needed.
     shouldAddHelpers: false,
     maxDuration: 10,
   });
@@ -152,10 +152,10 @@ async function main() {
     fail(`${relative(root, browserDir)}/index.html bestaat niet: is de Angular-build gelukt?`);
   }
 
-  step(`${relative(root, outputDir)} opnieuw aanmaken …`);
+  step(`${relative(root, outputDir)} opnieuw aanmaken...`);
   rmSync(outputDir, { recursive: true, force: true });
 
-  step(`statische bestanden kopiëren uit ${relative(root, browserDir)} …`);
+  step(`statische bestanden kopiëren uit ${relative(root, browserDir)}...`);
   cpSync(browserDir, staticDir, { recursive: true });
 
   await bundleApi();

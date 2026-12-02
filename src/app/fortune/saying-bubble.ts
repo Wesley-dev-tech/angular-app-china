@@ -31,7 +31,7 @@ import type { AnimalKey, Saying } from '../api/china.models';
           (click)="more()"
         >
           <fa-icon [icon]="faRotateRight" [animation]="next.isLoading() ? 'spin' : undefined" />
-          {{ next.isLoading() ? 'Even schudden…' : 'Nieuwe wijsheid' }}
+          {{ next.isLoading() ? 'Even schudden...' : 'Nieuwe wijsheid' }}
         </button>
       </div>
     </section>

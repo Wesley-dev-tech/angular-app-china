@@ -2,7 +2,7 @@ import { Service, signal } from '@angular/core';
 import { Profile } from './profile';
 
 const STORAGE_KEY = 'jiri.profile';
-/** The key from before the app was renamed (FuXin → JiRi): still read, so nobody loses it. */
+/** The key from before the app was renamed (from FuXin to JiRi): still read, so nobody loses it. */
 const LEGACY_KEY = 'fuxin.profile';
 
 /**

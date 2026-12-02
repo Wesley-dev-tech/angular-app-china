@@ -1,4 +1,4 @@
-# 吉日 JiRi · House style
+# 吉日 JiRi: house style
 
 JiRi (吉日, _jí rì_, "lucky day") shows the weather right now, your Chinese zodiac animal, your
 element and a saying. The house style is **sunny, clean and tight**: the coolors.co palette
@@ -140,7 +140,14 @@ hand-drawn, animated SVGs (`src/app/brand/weather-icon.ts`).
 
 ## What we never use
 
-- Em-dashes, in the app or the docs. Use a colon, a comma or a middle dot (·).
+- Em-dashes and en-dashes as a pause, in the app, the docs or the code. Use a full stop, a
+  comma, a colon or brackets.
+- Middle dots as separators. In running text use a comma or a full stop; between two parts of
+  the interface use spacing or a thin CSS divider. Page titles read "Page | 吉日 JiRi".
+- The ellipsis character, text arrows, bullet characters, check marks and stars. Write three
+  plain dots or reword ("wordt geladen"); arrows and bullets become words or real lists.
+- Curly quotes: use the plain " and '.
+- Box-drawing characters in comments: a comment heading is plain text ("/* Page head */").
 - Emoji as pictures or in texts, sparkle or magic-wand icons.
 - Decorative gradients, glows and glossy effects. Fills are flat; depth comes only from soft
   shadows and liquid glass.

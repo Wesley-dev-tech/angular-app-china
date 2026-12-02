@@ -12,7 +12,7 @@ export const BRAND = {
   meaning: 'geluksdag',
 } as const;
 
-/** "吉日 JiRi · <page>" for the browser tab. */
+/** "<page> | 吉日 JiRi" for the browser tab. */
 export function pageTitle(page: string): string {
-  return `${BRAND.hanzi} ${BRAND.latin} · ${page}`;
+  return `${page} | ${BRAND.hanzi} ${BRAND.latin}`;
 }

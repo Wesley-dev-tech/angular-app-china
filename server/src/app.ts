@@ -81,14 +81,14 @@ export function createApp({
     res.json({ status: 'ok' });
   });
 
-  // ── weather (read-only proxy over Visual Crossing) ───────────
+  // Weather (read-only proxy over Visual Crossing)
   api.get('/weather', async (req, res) => {
     const city = v.city(req.query['city']);
     const result = await weather.current(city, abortOnClose(req, res));
     res.set('Cache-Control', 'no-cache').json(result);
   });
 
-  // ── zodiac (the twelve animals) ──────────────────────────────
+  // Zodiac (the twelve animals)
   api.get('/zodiac', (_req, res) => {
     const year = chineseYearOf(today());
     res.json(ANIMALS.map((animal) => toAnimal(animal, year)));
@@ -105,7 +105,7 @@ export function createApp({
     res.set('Cache-Control', 'no-store').json(randomSaying(findAnimal(key), random));
   });
 
-  // ── horoscope (animal, element and force of one birth date) ──
+  // Horoscope (animal, element and force of one birth date)
   api.get('/horoscope', (req, res) => {
     // One day of room: somewhere in the world it is already tomorrow.
     const latest = isoDay(new Date(now().getTime() + DAY_MS));
@@ -121,7 +121,7 @@ export function createApp({
 
   app.use('/api', api);
 
-  // ── production: serve the Angular build with an SPA fallback ─
+  // Production: serve the Angular build with an SPA fallback
   if (staticDir && existsSync(join(staticDir, 'index.html'))) {
     app.use(express.static(staticDir, { index: false, maxAge: '1h' }));
     app.get('/{*path}', (_req, res) => res.sendFile(join(staticDir, 'index.html')));

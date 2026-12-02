@@ -6,7 +6,7 @@
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 }
 
-/* ── skip link: hidden until it gets keyboard focus ── */
+/* Skip link: hidden until it gets keyboard focus */
 .skip-link {
   position: absolute;
   left: var(--gutter);
@@ -34,7 +34,7 @@
   top: 10px;
 }
 
-/* ── header ── */
+/* Header */
 .site-header {
   position: sticky;
   top: 0;
@@ -99,7 +99,7 @@
   border-radius: var(--radius-sm);
 }
 
-/* ── main menu: pills in the header (768px and wider) ── */
+/* Main menu: pills in the header (768px and wider) */
 /*
  * Liquid glass menu (the same build as Filmkompas): one capsule of glass at rest, only a
  * hairline; hover and the current page are a raised piece of glass inside it (translucent fill,
@@ -216,7 +216,7 @@
   }
 }
 
-/* ── small screens: logo in the header, the menu becomes a bottom tab bar ── */
+/* Small screens: logo in the header, the menu becomes a bottom tab bar */
 @media (max-width: 767.98px) {
   /* A floating tab bar of liquid glass, clear of the screen edges (like iOS). --tabbar-h is
      the room it takes at the bottom of the page: 64px bar + 10px margin + 6px air. */
@@ -282,8 +282,8 @@ main {
   outline: none;
 }
 
-/* ── footer: one row on the page container: logo | meaning of the name ... copyright. Every item
-   is on the same baseline as the wordmark; below 1120px it stacks, left aligned. ── */
+/* Footer: one row on the page container: logo, meaning of the name, copyright. Every item is on
+   the same baseline as the wordmark; below 1120px it stacks, left aligned. */
 .site-footer {
   width: 100%;
   border-top: 1px solid var(--line);
@@ -305,6 +305,30 @@ main {
 .tagline,
 .copyright {
   margin: 0;
+}
+
+/*
+ * Copyright and credit side by side, a thin divider in the gap between them. If the two do not
+ * fit on one line, the credit wraps and its divider falls outside the clipped box.
+ */
+.copyright {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 25px;
+  overflow: hidden;
+}
+
+.credit {
+  position: relative;
+}
+
+.credit::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: -13px;
+  border-left: 1px solid var(--line);
 }
 
 /* The pronunciation in the same size as the line, and the characters (a taller Chinese font)

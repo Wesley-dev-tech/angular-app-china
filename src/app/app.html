@@ -56,8 +56,13 @@
         brand.pinyin
       }}</span>
       is Chinees voor
-      “{{ brand.meaning }}”. Elke dag je weer en je Chinese horoscoop op één plek.
+      "{{ brand.meaning }}". Elke dag je weer en je Chinese horoscoop op één plek.
     </p>
-    <p class="copyright">© {{ year }} {{ brand.latin }} · Designed by Wesley Bogaerts</p>
+    <!-- Two parts with a thin divider between them (&ngsp; keeps a space for screen readers). -->
+    <p class="copyright">
+      <span>© {{ year }} {{ brand.latin }}</span>&ngsp;<span class="credit"
+        >Designed by Wesley Bogaerts</span
+      >
+    </p>
   </div>
 </footer>

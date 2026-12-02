@@ -1,4 +1,4 @@
-/* ── page head: greeting on the left, actions on the right (below it on small screens) ── */
+/* Page head: greeting on the left, actions on the right (below it on small screens) */
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -38,7 +38,8 @@ h1 {
   gap: 8px;
 }
 
-/* ── the dashboard: a bento grid on one 12-column grid ─────────────────────────────────
+/*
+ * The dashboard: a bento grid on one 12-column grid.
  * Every row uses the same columns, so the card edges line up from row to row, and cards in
  * one row stretch to the same height (each card is height: 100% of its cell). Cards that are
  * stretched grow a filled part (tiles, a panel), never an empty band.
@@ -116,7 +117,7 @@ h1 {
   }
 }
 
-/* ── loading: skeletons in the shapes of the cards ───────────────────────────────────── */
+/* Loading: skeletons in the shapes of the cards */
 .loading {
   gap: 16px;
   height: 100%;
@@ -243,7 +244,7 @@ h1 {
   border-radius: var(--radius);
 }
 
-/* ── the horoscope could not be loaded ──────────────────────────────────────────────── */
+/* The horoscope could not be loaded */
 .problem {
   gap: 12px;
   height: 100%;
@@ -261,7 +262,7 @@ h1 {
   gap: 8px;
 }
 
-/* ── empty state: no (good) details in the link ─────────────────────────────────────── */
+/* Empty state: no (good) details in the link */
 .empty {
   max-width: calc(560px + 2 * var(--gutter));
   padding-top: clamp(32px, 8vw, 96px);
