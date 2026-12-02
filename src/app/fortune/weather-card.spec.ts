@@ -116,4 +116,12 @@ describe('WeatherCard', () => {
     expect(root.textContent).not.toContain('Gemeten om');
     expect(root.querySelector('.stats time')).toBeNull();
   });
+
+  it('shows the weather and the date in Dutch only, without Chinese characters', async () => {
+    const root = await render(balen);
+    expect(root.querySelector('.label')?.textContent?.trim()).toBe('Bewolkt');
+    expect(root.querySelector('.lunar')).toBeNull();
+    expect(root.querySelector('[lang^="zh"]')).toBeNull();
+    expect(root.textContent).not.toMatch(/\p{Script=Han}/u);
+  });
 });

@@ -73,9 +73,7 @@ export function beaufort(windSpeed: number): { force: number; name: string } {
           <div class="now">
             <div class="reading">
               <p class="temp">{{ round(w.temperature) }}°</p>
-              <p class="label">
-                {{ w.label }} <span class="hanzi" lang="zh-Hans">{{ w.hanzi }}</span>
-              </p>
+              <p class="label">{{ w.label }}</p>
             </div>
             <app-weather-icon [kind]="w.kind" [size]="64" />
           </div>
@@ -214,10 +212,6 @@ export function beaufort(windSpeed: number): { force: number; name: string } {
     .label {
       color: var(--text-2);
       font-weight: 600;
-    }
-    .label .hanzi {
-      margin-left: 4px;
-      color: var(--text);
     }
     .stats {
       display: grid;

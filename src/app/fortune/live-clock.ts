@@ -4,7 +4,7 @@ import { faClock } from '@fortawesome/free-regular-svg-icons';
 
 /**
  * Date and time right now, ticking every second, in the time zone of the city
- * (or of this browser until the weather is in). Under it the date in the Chinese calendar.
+ * (or of this browser until the weather is in), with the date below it.
  */
 @Component({
   selector: 'app-live-clock',
@@ -18,7 +18,6 @@ import { faClock } from '@fortawesome/free-regular-svg-icons';
       }
     </p>
     <p class="date">{{ date() }}</p>
-    <p class="lunar" lang="zh-Hans">{{ lunar() }}</p>
   `,
   styles: `
     :host {
@@ -54,10 +53,6 @@ import { faClock } from '@fortawesome/free-regular-svg-icons';
       font-size: 0.875rem;
       font-weight: 600;
     }
-    .lunar {
-      color: var(--text-2);
-      font-size: 0.8125rem;
-    }
   `,
 })
 export class LiveClock {
@@ -85,20 +80,11 @@ export class LiveClock {
       time: new Intl.DateTimeFormat('nl-BE', { timeStyle: 'medium', timeZone }),
       date: new Intl.DateTimeFormat('nl-BE', { dateStyle: 'full', timeZone }),
       zone: new Intl.DateTimeFormat('nl-BE', { timeZoneName: 'short', timeZone }),
-      lunar: new Intl.DateTimeFormat('zh-Hans-CN-u-ca-chinese', { dateStyle: 'long', timeZone }),
-      weekday: new Intl.DateTimeFormat('zh-Hans-CN', { weekday: 'long', timeZone }),
     };
   });
 
   protected readonly time = computed(() => this.formats().time.format(this.now()));
   protected readonly date = computed(() => this.formats().date.format(this.now()));
-  protected readonly lunar = computed(() => {
-    const f = this.formats();
-    // "2026丙午年十月廿四": the cycle name (丙午) already says the year, so drop the digits.
-    const lunar = f.lunar.format(this.now()).replace(/^\d+/, '');
-    // A space before the weekday, as a Chinese calendar writes it: "农历 丙午年十月廿四 星期三".
-    return `农历 ${lunar} ${f.weekday.format(this.now())}`;
-  });
   protected readonly iso = computed(() => new Date(this.now()).toISOString());
   /** Only for a city elsewhere: "GMT+8", "EST" and so on. */
   protected readonly zoneName = computed(() => {
