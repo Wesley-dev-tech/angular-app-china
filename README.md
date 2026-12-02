@@ -1,358 +1,215 @@
 # 吉日 JiRi
 
-> Your weather and Chinese horoscope, for a lucky day
+Your weather and Chinese horoscope, for a lucky day. JiRi (吉日, _jí rì_, "lucky day") is a small installable web app (PWA): enter your name, birth date and city and you get the weather in your city right now, your Chinese zodiac animal, the element and the force (yin or yang) of your birth year, and a saying about your animal. It is built in Angular 22 with signals only (no RxJS). The app consumes its own REST API in Node and Express, and that API in turn consumes two external APIs: the [Visual Crossing weather API](https://www.visualcrossing.com/weather-api) for the weather and the [Open-Meteo geocoder](https://open-meteo.com/en/docs/geocoding-api) to find a city by its name.
 
-JiRi (吉日, _jí rì_, "lucky day") is a small Dutch-language web app. You enter your name, birth
-date and city and get the weather in your city right now, your Chinese zodiac animal, the element
-and the force (yin or yang) of your birthday, and a saying about your animal. The frontend is
-built with **Angular 22** using **signals only** (no RxJS in the app code) and talks to its own
-**Express REST API**, which sits in front of the
-[Visual Crossing weather API](https://www.visualcrossing.com/weather-api).
+The assignment started from one user story: "As a user I want to enter my name, birth date and city so that I can get personalised weather and fortune."
 
-_Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
+The interface is in Dutch (nl-BE).
 
-> Screenshots will be added here (Start, Mijn geluk, Dierenriem).
+**[Open the live app](https://angular-app-china.vercel.app)**
 
-**Live app:** https://angular-app-china.vercel.app<br>
-**Repository:** https://github.com/Wesley-dev-tech/angular-app-china
+## What's in the app
 
-## User story
+- **Start:** three fields (name, birth date and city) and a GO button, with error messages in Dutch. Type the birth date or pick it in the calendar. The city field gives suggestions while you type, with Dutch names and always the country (`Aken, Duitsland`). Next to the form sits a live preview of your result, and below it the twelve animals of the current cycle.
+- **Mijn geluk (My luck):** your result as a dashboard of cards. Your animal with its seal, element and force, the weather now with an animated weather icon and a live clock in the time zone of the city, a random quote and a characteristic of your animal, and the element and yin or yang of your birth year with the rule behind it. Born in January or February, before Chinese New Year? Then you get the animal of the year before.
+- **Dierenriem (Zodiac):** the twelve animals in a grid, each with its year in the current cycle. Pick one to see its element, force, traits, lucky numbers, years, a quote and a characteristic.
+- **Share:** everything is in the link (`/horoscoop?name=...&birthDate=YYYY-MM-DD&city=...`), so a link opens the same result. Share it with the share sheet of the phone, copy it, or send it straight to WhatsApp, Facebook or LinkedIn.
+- **Saved profile:** your last details are filled in again when you come back. _Wissen_ on Start and _Opnieuw_ on Mijn geluk forget them.
+- **Phone and desktop:** from 768 px the menu sits in a sticky header. On a phone it is a floating glass tab bar at the bottom, and you swipe sideways from tab to tab.
+- **Installable:** add it to the home screen of an iPhone or Android phone, or install it on desktop, and it opens like an app. An installed app updates itself after every deploy, without throwing away what you typed.
 
-> As a user I want to enter my name, birth date and city so that I can get personalised
-> weather and fortune.
+JiRi is responsive and has its own house style, see [docs/huisstijl.md](docs/huisstijl.md). The colour palette comes from [Coolors](https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51): charcoal, Persian green, saffron, sandy brown and burnt sienna, and all five are in use.
 
-## Features
+## Built with
 
-The layout is responsive and built on a 1200 px container. From 768 px wide (tablet and desktop)
-the menu sits in a sticky header; on phones it becomes a floating glass tab bar at the bottom, and
-you can swipe sideways to the next or previous tab (not on fields, the calendar or the suggestion
-list, and without motion when "reduce motion" is on).
-
-- **Start** (`/`): a short intro next to a form card on desktop; on phones and tablets the
-  heading first, then your details, then the preview. Three fields (name, birth date, city) and a
-  GO button. Signal Forms with Dutch error messages; after a failed GO the focus moves to the first
-  field to fix. Your last details are filled in again when you come back, and **"Wissen"** (clear)
-  empties the form and forgets the saved profile.
-  - **Birth date**: type it (`dd-mm-jjjj`; the dashes are put in while you type, and `17/01/1987`
-    or `17.01.1987` work too) or pick it in our own **calendar** (`<app-date-picker>`): a year, a
-    month, then a day, fully usable with the keyboard (WAI-ARIA date picker pattern).
-  - **City**: suggestions while you type (`<app-city-field>`, from `/api/places`), with the Dutch
-    names of the Taalunie and always the country (`Aken, Duitsland`); a city that is not
-    suggested can still be typed freely.
-  - Next to the form, a **live preview of your result** (`<app-result-preview>`): the weather now
-    in your city, your animal with the element of your birth year (e.g. Vuur-Tijger, Chinese year
-    1986), and your element and force. It uses the same API answers as Mijn geluk, so the preview
-    and the result always agree.
-
-  Below, the **twelve animals** of the current cycle in order (e.g. 2020 to 2031), each a link to
-  its page. The page always fills the screen up to the footer: no empty bands.
-- **Mijn geluk** (`/horoscoop`), your result as a dashboard of cards:
-  - "Welkom &lt;name&gt;" with your age, and your **Chinese animal** with its seal, its character
-    before the pinyin, the element and animal of your birth year (e.g. Vuur-Tijger), its place in
-    the cycle, the next year of your animal, its fixed element and force, its years and traits.
-    Born in January or February before Chinese New Year? Then you get the animal of the year
-    before;
-  - the **current weather**: temperature, feels like, the low and high of today, humidity, dew
-    point, wind and wind force (Beaufort), and our own **animated weather icon** (sun, clear night,
-    partly cloudy by day and night, cloudy, rain, snow, fog, wind, storm) that stands still when
-    "reduce motion" is on. With it a **live clock** and the date in the time zone of the city;
-  - a random **quote** and a random **characteristic** of your animal, each in its own box with a
-    button for a new one;
-  - the **element** (wood, fire, earth, metal, water) of your birth year, with its place in the
-    cycle of the five elements, and its **force** (yin or yang), each with the rule behind it;
-  - **"Delen"** (share) at the top and a **share** card, and **"Opnieuw"** (again), which forgets
-    the saved profile and goes back to an empty start.
-- **Shareable link**: everything is in the URL
-  (`/horoscoop?name=...&birthDate=YYYY-MM-DD&city=...`), so a link opens the same result. Share it
-  with the phone's own share sheet (Web Share API), copy it, or send it straight to WhatsApp,
-  Facebook or LinkedIn.
-- **Dierenriem** (`/dierenriem`): a grid of the twelve animals, each tile with its year in the
-  current cycle and the element and force of that year (Rat 2020: Metal, Yang). Pointing at a
-  tile turns its seal over to show the animal. Pick one to see its fixed element, force, traits,
-  lucky numbers, years, a quote and a characteristic, in a card right below the grid. The chosen
-  animal is in the URL (`?dier=snake`).
-- **Footer** on every page: the logo, what the name means and the copyright; on phones a card
-  with its content centred.
-- **Own house style** on the coolors.co palette
-  [Sunny Beach Day](https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51), all five colours in
-  use: a seal with the character 吉 ("luck") as logo and favicon, the zodiac animals as seals with
-  their brush character, liquid glass for the header, menu, floating tab bar and buttons, colour
-  roles instead of fixed colours (measured for WCAG AA), self-hosted fonts (Outfit for
-  headings, Nunito Sans for text, Noto Serif SC and the Ma Shan Zheng brush for Chinese, no
-  request to Google) and Font Awesome icons. Everything is documented in the
-  [brand guide](docs/huisstijl.md).
-- Fully **Dutch UI** (`nl-BE` formatting for dates and times).
-
-## Tech stack
-
-| Layer    | Technology                                                                                                                                                       |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes                                                          |
-| Design   | Colour roles in CSS custom properties (house style Sunny Beach Day); self-hosted fonts via `@fontsource`, Font Awesome (`@fortawesome/angular-fontawesome`), `NgOptimizedImage` |
-| Testing  | Vitest + jsdom (Angular), `node:test` (API), axe-core for AXE checks                                                                                             |
-| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                                                                               |
-| Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own                                                         |
-| Hosting  | Vercel: the app as static files, the API as one function (Build Output API, bundled with esbuild)                                                                |
-| Tooling  | TypeScript 6, Prettier                                                                                                                                           |
-
-## Signals, no RxJS
-
-All state and all asynchronous data in the frontend go through Angular signals:
-
-| Need                                   | API used                                                                          |
-| -------------------------------------- | --------------------------------------------------------------------------------- |
-| State                                  | `signal`, `computed`                                                              |
-| Fetching data                          | `resource()` with `fetch` and its `AbortSignal`, so stale requests are cancelled  |
-| Query params (name, birth date, city)  | `input()` via `withComponentInputBinding()`                                       |
-| The form                               | Signal Forms: `form()`, `validate()`, `maxLength()`, `submit()` and `[formField]` |
-| The date picker                        | a Signal Forms `FormValueControl` with `model()`, so `[formField]` works on it    |
-| "New quote", reset for a new horoscope | `linkedSignal`                                                                    |
-| The ticking clock                      | a `signal` set every whole second, cleaned up with `DestroyRef`                   |
-| Services                               | `@Service()` (Angular 22) and `inject()`                                          |
-| Templates                              | built-in control flow only: `@if`, `@for`, `@switch`, `@let`                      |
-
-There is no `import ... from 'rxjs'`, `subscribe`, `HttpClient` or `NgModule` in the app code.
-`rxjs` is still listed in `package.json` only because Angular itself depends on it.
-
-## Architecture
-
-```
-Browser
-  Angular app (signals, resource + fetch)
-    |  /api/*   (same origin; `ng serve` proxies to :3000 in development)
-    v
-  Express API (Node 24)
-    + Open-Meteo        city name to coordinates, Dutch names, no key   (in-memory cache, 1 day)
-    + Visual Crossing   current weather per city   (in-memory cache, 10 min)
-    + zodiac-data.ts    animals, elements, yin/yang, sayings
-```
-
-Why an API in between instead of calling Visual Crossing from the browser?
-
-- **The API key stays on the server** (`server/.env`, not in git). The browser never sees it.
-- **Our own response shape**: one `kind` per kind of weather the app can draw, with a Dutch and
-  a Chinese label, instead of Visual Crossing's icon names.
-- **Fewer requests**: the weather of a city is cached for ten minutes, which helps with the free
-  tier's 1,000 records a day.
-- **The zodiac is computed once, in one place**: the year of the Chinese calendar comes from
-  `Intl` (ICU), so someone born before Chinese New Year gets the right animal.
-
-The browser keeps one thing in `localStorage`, on this device only: your last details
-(`jiri.profile`; the old key `fuxin.profile` is still read). The start form and the "Mijn geluk"
-tab always follow them, after a reload too. "Wissen" on the start and "Opnieuw" on Mijn geluk
-remove them, so both are empty again.
-
-## Project structure
-
-```text
-.
-  src/app/
-    app.ts / app.html        # shell: header with menu, skip link, <main>, footer
-    app.routes.ts            # /, /horoscoop, /dierenriem (lazy)
-    api/                     # API client and models (same shapes as the server)
-    brand/                   # app name (BRAND), logo, animated weather icon, animal picture
-    profile/                 # profile, validation and ProfileStore (localStorage)
-    start/                   # Start: intro, form and preview
-    fortune/                 # Mijn geluk: animal, weather and clock, wisdom, element and force
-    pwa/                     # automatic updates of the installed app
-    share/                   # share panel and share links
-    zodiac/                  # Dierenriem: the twelve animals and the detail panel
-    theme/                   # house style: colour roles from the palette, contrast
-    ui/date-picker/          # the birth date field: type it or pick it in the calendar
-    ui/city-field/           # the city field with suggestions (combobox)
-    ui/saying-box/           # a box with a quote or a characteristic
-    ui/swipe-tabs/           # swipe between the tabs on phones
-  public/brand/              # jiri-mark.svg, jiri-icon-512.png
-  server/
-    src/
-      main.ts                # local server (port 3000)
-      app.ts                 # Express app with all routes
-      validate.ts            # checks of query and route parameters
-      geocode.ts             # Open-Meteo geocoder: city name to coordinates, suggestions
-      place-names-nl.ts      # Dutch names of countries and cities (Taalunie)
-      weather.ts             # Visual Crossing
-      zodiac.ts              # zodiac calculations
-      zodiac-data.ts         # animals, elements, yin/yang, sayings
-      vercel.ts              # the same app as a Vercel function
-    test/                    # API tests (node:test)
-    .env.example
-  docs/                      # Dutch README and the brand guide (huisstijl.md)
-  scripts/vercel-build.mjs   # build for Vercel (Build Output API)
-  vercel.json
-  proxy.conf.json            # ng serve: /api to http://localhost:3000
-```
-
-The app name lives in one place, `src/app/brand/brand.ts` (`BRAND`): the logo, page titles, footer
-and share texts all read it.
+- [Angular 22](https://angular.dev/) with signals only, standalone components, Signal Forms and the new control flow
+- [Node](https://nodejs.org/) 24+ and [Express 5](https://expressjs.com/) for the REST API, in TypeScript that Node runs directly
+- [Visual Crossing](https://www.visualcrossing.com) for the weather
+- [Open-Meteo](https://open-meteo.com) to find cities (no key needed)
+- Its own zodiac data in Dutch: animals, elements, yin and yang, and sayings
+- [Font Awesome](https://fontawesome.com) Free icons, plus its own animated weather icons (SVG)
+- Outfit, Nunito Sans, Noto Serif SC and Ma Shan Zheng, hosted with the app via [Fontsource](https://fontsource.org) (no request to Google)
+- Colour palette from [Coolors](https://coolors.co)
+- Angular service worker for the PWA
+- [Vitest](https://vitest.dev/) for the app, the Node test runner for the API and [axe-core](https://github.com/dequelabs/axe-core) for the accessibility checks
+- [Vercel](https://vercel.com/) for hosting, with esbuild to bundle the API
 
 ## Getting started
 
-**Prerequisites:** Node.js 24 or newer (the server runs TypeScript directly with Node) and a
-free [Visual Crossing](https://www.visualcrossing.com/sign-up) key.
+You need **Node 24 or newer** (the server runs TypeScript directly with Node).
 
 ```bash
-# 1. Install dependencies (frontend and server)
+git clone https://github.com/Wesley-dev-tech/angular-app-china.git
+cd angular-app-china
 npm install
 npm --prefix server install
-
-# 2. Configure the API key
-cp server/.env.example server/.env
-#    VISUAL_CROSSING_API_KEY   required for the weather
-#    PORT                      optional, default 3000
-
-# 3. Run (two terminals)
-npm run api     # REST API on http://localhost:3000/api
-npm start       # Angular on http://localhost:4200 (proxies /api to port 3000)
 ```
 
-Then open <http://localhost:4200>. Without a key the API still starts, but `/api/weather`
-answers with an error (`503`); everything else works.
-
-**Production:** run `npm run build`, then `npm --prefix server start`. The Express server
-serves both the API and the built app (with an SPA fallback) on one port.
-
-## Scripts
-
-| Script                 | What                                                 |
-| ---------------------- | ---------------------------------------------------- |
-| `npm start`            | Angular dev server on port 4200 (with the API proxy) |
-| `npm run build`        | Production build to `dist/china-app/`                |
-| `npm test`             | Angular unit tests (Vitest)                          |
-| `npm run api`          | Express API in watch mode, reads `server/.env`       |
-| `npm run test:api`     | API tests (`node:test`)                              |
-| `npm run build:vercel` | Build for Vercel into `.vercel/output` (see below)   |
-
-## Tests
+Set the API key:
 
 ```bash
-npm test          # Angular unit tests (Vitest): 224 tests in 25 files
-npm run test:api  # API tests (node:test) against a fake weather service and geocoder: 96 tests
+cp server/.env.example server/.env
+# VISUAL_CROSSING_API_KEY -> free at https://www.visualcrossing.com/sign-up
+# PORT                    -> optional, 3000 by default
 ```
 
-The Angular tests include a check of every colour pair of the house style (`themes.spec.ts`),
-so a colour change cannot break the contrast. The API tests never call the real Visual Crossing
-or Open-Meteo, so they need no key and no network.
+Start the API and the app in two terminals:
+
+```bash
+npm run api   # REST API on http://localhost:3000/api
+npm start     # Angular on http://localhost:4200 (passes /api on to port 3000)
+```
+
+The key lives **only on the server** (`server/.env`, not in git). The browser never sees it. Without a key the API still starts: only `/api/weather` answers with an error (`503`), everything else works.
+
+Other scripts:
+
+```bash
+npm run build              # production build in dist/china-app/
+npm --prefix server start  # serves the API and the built app together
+npm test                   # Angular unit tests (Vitest)
+npm run test:api           # API tests (Node test runner, with a fake weather service and geocoder: no real requests)
+npm run build:vercel       # the build for Vercel, in .vercel/output
+```
+
+The Angular tests also check every colour pair of the house style (`themes.spec.ts`), so a colour change cannot break the contrast.
+
+## Online (Vercel)
+
+The app runs on Vercel from this repository: the Angular build as static files and the Express API as one serverless function. When the Vercel project is connected to this repository, every push to `main` goes live automatically.
+
+- `scripts/vercel-build.mjs` builds the app and bundles the API (`server/src/vercel.ts`) with esbuild.
+- `/api/...` goes to the function. Any other path without a file (for example `/horoscoop`) goes to `index.html`, so the Angular router takes over.
+- The key is an environment variable in the Vercel project: `VISUAL_CROSSING_API_KEY`, for Production. A new or changed variable only counts for deploys made after it was set. Without it everything but the weather works.
+- The weather of a city is cached for ten minutes on the Vercel CDN, and the list of animals for a day (cleared on every deploy).
 
 ## REST API
 
-All routes are `GET` under `/api` and answer with JSON. Errors always have the shape
-`{ "error": { "code": "...", "message": "..." } }` (messages are in Dutch).
+All routes are `GET` and all answers are JSON. Errors always have the shape `{ "error": { "code", "message" } }`, with the message in Dutch.
 
-| Path                         | Parameters                                                                                                      | Response                                        |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `/api`                       |                                                                                                                 | `200` Overview of all endpoints                 |
-| `/api/health`                |                                                                                                                 | `200` `{ "status": "ok" }`                      |
-| `/api/weather`               | `city`: 2 to 80 characters, letters, spaces and `, . ' -` only                                                  | Current weather in that city, with the low and high of today in its own time zone (`todayMin`, `todayMax`, °C). The city is looked up first with the [Open-Meteo geocoder](https://open-meteo.com/en/docs/geocoding-api) (no key needed), so Dutch names such as Aken or Luik work too; `city` is the city and its country with the Dutch names of the Taalunie (`Aken, Duitsland`, `Balen, België`, `Shanghai, China`, see `server/src/place-names-nl.ts`) |
-| `/api/places`                | `q`: the typed text, at most 80 characters; shorter than 2 gives an empty list                                 | At most 5 cities for suggestions while typing, Belgian and Dutch towns first: `{ places: [{ label, name, country, countryCode, latitude, longitude }] }`, e.g. `Aken, Duitsland` for `q=Ake` |
-| `/api/zodiac`                |                                                                                                                 | The twelve animals                              |
-| `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | One animal                                      |
-| `/api/zodiac/:animal/saying` | as above                                                                                                        | A random quote or characteristic (never cached) |
-| `/api/zodiac/:animal/sayings` | as above, plus optional `kind`: `quote` or `feature`                                                           | Every quote, then every characteristic (or one kind only); the app shuffles each kind so none repeats before all were shown |
-| `/api/horoscope`             | `birthDate`: `YYYY-MM-DD`, a real date, from 1900, not in the future                                            | Animal, element, yin/yang and a saying          |
-
-Examples:
+| Path | Parameters | What |
+| --- | --- | --- |
+| `/api` | | Overview of all endpoints |
+| `/api/health` | | `{ "status": "ok" }` |
+| `/api/weather` | `city`: 2 to 80 characters | Current weather in that city, with the low and high of today in its own time zone |
+| `/api/places` | `q`: what was typed, at most 80 characters | At most 5 cities as suggestions, Belgian and Dutch towns first |
+| `/api/zodiac` | | The twelve animals |
+| `/api/zodiac/:animal` | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog` or `pig` | One animal |
+| `/api/zodiac/:animal/saying` | | A random quote or characteristic (never cached) |
+| `/api/zodiac/:animal/sayings` | optional `kind`: `quote` or `feature` | Every quote and every characteristic, or one kind only |
+| `/api/horoscope` | `birthDate`: `YYYY-MM-DD`, from 1900 and not in the future | Animal, element, yin or yang and a saying |
 
 ```bash
 curl "http://localhost:3000/api/weather?city=Balen"
 curl "http://localhost:3000/api/places?q=Ake"
 curl "http://localhost:3000/api/zodiac/snake"
-curl "http://localhost:3000/api/zodiac/snake/saying"
-curl "http://localhost:3000/api/zodiac/snake/sayings?kind=quote"
 curl "http://localhost:3000/api/horoscope?birthDate=1990-05-12"
 ```
 
-An invalid parameter gives `400` (`VALIDATION_ERROR`), an unknown animal or city `404`
-(`NOT_FOUND`). A problem with the weather service gives `UPSTREAM_ERROR`: `503` without a key,
-with an invalid key or when the daily limit is reached, `502` otherwise.
+An invalid parameter gives `400` (`VALIDATION_ERROR`), an unknown animal or city `404` (`NOT_FOUND`). A problem with the weather service gives `UPSTREAM_ERROR`: `503` without a key, with an invalid key or when the daily limit is reached, `502` otherwise.
+
+The Angular app never calls Visual Crossing or Open-Meteo directly: it only consumes these endpoints (`src/app/api/china-api.ts`). Why an API of its own between the app and those two?
+
+- The **key** of Visual Crossing stays on the server.
+- The answers have their **own shape**: one `kind` per kind of weather the app can draw, with a Dutch and a Chinese label, instead of the icon names of Visual Crossing.
+- The server **caches** the weather of a city for ten minutes and a city lookup for a day. That keeps the app within the 1,000 records a day of the free plan.
+- Cities are looked up with Open-Meteo first, so **Dutch names** such as Aken or Luik work too. The answer uses the names of the Taalunie, always with the country (`Aken, Duitsland`, see `server/src/place-names-nl.ts`).
+- The **zodiac is computed in one place**: the year of the Chinese calendar comes from `Intl` (ICU), so someone born before Chinese New Year gets the right animal.
+
+## Signals, no RxJS
+
+All state and all async data run through signals:
+
+| Needed for | Used |
+| --- | --- |
+| State | `signal`, `computed` |
+| Fetching data | `resource()` with `fetch` and `AbortSignal`: old requests are cancelled |
+| Query parameters (name, birth date, city) | `input()` via `withComponentInputBinding()` |
+| The form | Signal Forms: `form()`, `validate()`, `maxLength()`, `submit()` and `[formField]` |
+| The date picker | a Signal Forms `FormValueControl` with `model()`, so `[formField]` works on it |
+| A new quote, a reset for a new horoscope | `linkedSignal` |
+| The ticking clock | a `signal` that is set every whole second, cleaned up with `DestroyRef` |
+| Services | `@Service()` (Angular 22) and `inject()` |
+| Templates | only `@if`, `@for`, `@switch`, `@let` |
+
+The code has no `import ... from 'rxjs'`, `subscribe`, `HttpClient` or `NgModule` anywhere. (The `rxjs` package is still in `package.json` because Angular needs it internally.)
 
 ## Accessibility
 
-Built to pass the AXE checks and WCAG 2.2 AA:
+Every page is built to pass the AXE checks and WCAG 2.2 AA:
 
-- a "Naar de inhoud" skip link to `<main>`; focused items are never hidden behind the sticky
-  header or the tab bar (`scroll-padding`);
-- one menu, `<nav aria-label="Hoofdmenu">`; the active page gets `aria-current="page"`;
-- every page has its own `<h1>` and page title;
-- Chinese characters have `lang="zh-Hans"`; decorative characters and icons are `aria-hidden`;
-- form errors are linked to their field (`aria-describedby`, `aria-invalid`) and announced;
-- the city field follows the WAI-ARIA combobox pattern: arrow keys through the suggestions, Enter
-  to choose, Escape to close, and the number of suggestions is announced;
-- the date picker follows the WAI-ARIA date picker dialog pattern: arrow keys, Page Up/Down,
-  Home/End, Enter and Escape, with focus back on the button when it closes;
-- colour contrast is at least AA. Colours that carry text are adjusted
-  until they reach 4.5:1, borders of form fields 3:1, and a unit test checks every pair (see the
-  [brand guide](docs/huisstijl.md));
-- axe-core (WCAG 2.2 AA + best practices) finds 0 violations on `/`, `/horoscoop`,
-  and `/dierenriem`, from phone (280 px) to wide desktop sizes;
-- nothing scrolls sideways, down to 280 px wide;
-- animations stop when the system asks for reduced motion.
+- A skip link (_Naar de inhoud_) to `<main>`, and focus is never hidden behind the sticky header or the tab bar.
+- One menu (`<nav aria-label="Hoofdmenu">`) with `aria-current="page"` on the active page, and every page has its own `<h1>` and page title.
+- Chinese characters carry `lang="zh-Hans"`. Decorative characters and icons are `aria-hidden`.
+- Form errors are linked to their field (`aria-describedby`, `aria-invalid`) and announced.
+- The city field follows the WAI-ARIA combobox pattern and the date picker the WAI-ARIA date picker dialog pattern, both fully usable with the keyboard.
+- Colour contrast is at least AA: 4.5:1 for text and 3:1 for the borders of form fields. A unit test checks every pair.
+- axe-core (WCAG 2.2 AA and best practices) finds 0 violations on `/`, `/horoscoop` and `/dierenriem`, from 280 px wide to a wide desktop.
+- Nothing scrolls sideways, and animations stop when the system asks for reduced motion.
 
-## PWA
+## Project structure
 
-JiRi is an installable Progressive Web App, on desktop (Chrome, Edge: the install icon in the
-address bar) and on mobile (Android: _Install app_; iOS Safari: _Share_, then _Add to Home Screen_).
+```text
+src/app/
+  app.ts, app.html  Shell: header with menu, skip link, main and footer
+  app.routes.ts     /, /horoscoop and /dierenriem (lazy)
+  api/              API client and models (the same shapes as the server)
+  brand/            App name (BRAND), logo, animated weather icon, animal seals
+  profile/          Profile, validation and ProfileStore (localStorage)
+  start/            Start: intro, form and preview
+  fortune/          Mijn geluk: animal, weather and clock, sayings, element and force
+  zodiac/           Dierenriem: the twelve animals and the detail card
+  share/            Share panel and share links
+  pwa/              Automatic updates of the installed app
+  theme/            House style: colour roles from the palette, contrast
+  ui/               Date picker, city field, saying box, swipe between tabs
+server/src/
+  app.ts            Express routes and error handling
+  validate.ts       Checks of query and route parameters
+  geocode.ts        Open-Meteo: city name to coordinates, suggestions
+  place-names-nl.ts Dutch names of countries and cities (Taalunie)
+  weather.ts        Visual Crossing client
+  zodiac.ts, zodiac-data.ts   Zodiac calculations and data
+  main.ts           Local server (port 3000)
+  vercel.ts         Entry point for the Vercel function
+server/test/        API tests
+scripts/            Vercel build
+docs/               House style
+```
 
-- **Manifest**: [`public/site.webmanifest`](public/site.webmanifest) with the name, the house
-  style colours (`#fcf8ed` background and theme colour), the seal icons (`icon-192.png`,
-  `icon-512.png` and a full-bleed `icon-maskable-512.png` for Android's round and squircle masks)
-  and shortcuts to _Dierenriem_ and _Start_.
-- **Service worker**: Angular's `@angular/service-worker`, configured in
-  [`ngsw-config.json`](ngsw-config.json) and registered in `app.config.ts`. It only runs in
-  production builds, so `ng serve` stays plain.
-  - The app shell (HTML, JS, CSS, manifest and the Latin subsets of the self-hosted fonts) is
-    prefetched, so the app opens offline. Images and the Chinese font subsets are cached the
-    first time they are used.
-  - `/api/weather` uses _freshness_: the network first (5 s timeout), the cached answer when
-    offline, for at most one hour. Every other `/api` call: the same, for at most 7 days.
-- **Updates**: the Vercel build sends `ngsw-worker.js`, `ngsw.json`, `safety-worker.js`,
-  `index.html` and `site.webmanifest` with `Cache-Control: no-cache`, so the browser always asks
-  the server for the newest version.
+The app name lives in one place, `src/app/brand/brand.ts` (`BRAND`): the logo, page titles, footer and share texts all read it.
 
-**Automatic updates of the installed app.** You never need to reinstall JiRi after a deploy.
-[`src/app/pwa/app-updates.ts`](src/app/pwa/app-updates.ts) asks the service worker for a new
-version when the app starts, every time it comes back to the foreground, when the device is
-online again and every 15 minutes while it is open. A downloaded version is switched to on its
-own, at a moment that costs nothing: right away when it is ready within 3 seconds after the start
-(before you did anything), otherwise when the app goes to the background or at the next tap on a
-tab or link (that page then loads with the new version). Text you typed but did not send yet is
-never thrown away by an update, and the saved profile stays. The manifest keeps a fixed `id`
-(`/`), so the home screen icon stays the same app.
+## Privacy
 
-Try it locally: `ng build`, then serve `dist/china-app/browser` with any static server that
-falls back to `index.html` (a service worker needs `localhost` or HTTPS).
+There is no account and no login. Your last details (name, birth date and city) are kept in the browser (`localStorage`), on that device only, until you choose _Wissen_ or _Opnieuw_ or clear the browser data. Only these requests leave the device:
 
-## Deploying to Vercel
+- **Weather and city suggestions:** the city, or what you typed so far, goes to the JiRi API on Vercel, which asks Open-Meteo and Visual Crossing. The API key is never sent to the browser.
+- **Horoscope:** the birth date goes to the JiRi API, which computes the animal itself. Your name is not sent to the API.
+- **Fonts and icons:** they come with the app. Nothing is loaded from Google or another service.
 
-The app (Angular) and the API (Express) run together in one Vercel project: the Angular files as
-a static site, the API as one Vercel Function under `/api`.
+A link you share holds the name, birth date and city, so whoever gets the link can read them.
 
-**One-time setup**
+## How it was made
 
-1. Import the repository in Vercel (_Add New_, then _Project_), or run `vercel` in this folder. Leave
-   the framework preset on **Other**; `vercel.json` does the rest.
-2. The owner sets the environment variable **`VISUAL_CROSSING_API_KEY`** in the Vercel dashboard
-   (_Project Settings_, then _Environment Variables_), for Production, with their own
-   key from Visual Crossing. The key never goes into the repository or into `vercel.json`.
-   Without it, everything but the weather works.
-3. Redeploy (_Deployments_, then _Redeploy_ on the latest deploy, or `vercel --prod`): a new or
-   changed environment variable only counts for deploys made after it was set. When the project
-   is connected to the GitHub repository, every push to `main` gives a new production deploy.
+I made the decisions and approved every step. The code was written together with Claude (Anthropic) as an AI assistant. Nothing was committed or published without my approval.
 
-**What the build does** (`npm run build:vercel`, see
-[`scripts/vercel-build.mjs`](scripts/vercel-build.mjs))
+## Third-party licences
 
-- installs the packages of the app and of `server/`;
-- builds the Angular app (`ng build`);
-- bundles the API (`server/src/vercel.ts` + Express) into one file with esbuild;
-- writes everything to `.vercel/output` (Vercel's Build Output API): static files, the function
-  and the routing. `/api/...` goes to the function; any other path without a file (e.g.
-  `/horoscoop`) goes to `index.html`, so the Angular router takes over.
+| Package | Licence | Used for |
+| --- | --- | --- |
+| Angular | MIT | the app |
+| Express | MIT | the REST API |
+| Font Awesome Free | icons CC BY 4.0, code MIT | icons |
+| Outfit, Nunito Sans | SIL OFL 1.1 | headings and text |
+| Noto Serif SC, Ma Shan Zheng | SIL OFL 1.1 | Chinese characters |
 
-The weather of a city is kept in Vercel's CDN for ten minutes and the list of animals for a day;
-a new deploy clears that cache.
+Weather data by [Visual Crossing](https://www.visualcrossing.com), place names by [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 
-## Credits
+## Licence
 
-Weather data by [Visual Crossing](https://www.visualcrossing.com), place names by
-[Open-Meteo](https://open-meteo.com) (CC BY 4.0). Colour palettes from
-[coolors.co](https://coolors.co). Designed and built by Wesley Bogaerts as a SyntraPXL assignment.
+The source can be read here, but it is not open source: nobody may use, copy or distribute it without my permission. The licences of the libraries, icons, fonts and data above still apply to those parts.
+
+## Author
+
+Wesley Bogaerts, Full Stack & AI automation student at SyntraPXL. JiRi is an assignment for that course.
+See more of my work in my [portfolio](https://wesley-dev-tech.github.io/).
