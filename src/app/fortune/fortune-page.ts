@@ -6,7 +6,7 @@ import { ChinaApi, errorMessage } from '../api/china-api';
 import { ageOn, isoDay, profileFromParams } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
 import { SharePanel } from '../share/share-panel';
-import { AnimalCard } from './animal-card';
+import { AnimalCard, chineseYearOf } from './animal-card';
 import { ElementForce } from './element-force';
 import { SayingBubble } from './saying-bubble';
 import { WeatherCard } from './weather-card';
@@ -48,6 +48,8 @@ export class FortunePage {
   private readonly sharePanel = viewChild(SharePanel);
 
   private readonly today = isoDay(new Date());
+  /** The year of the Chinese calendar that today falls in (for "your next animal year"). */
+  protected readonly thisChineseYear = chineseYearOf(this.today);
 
   /** The details of the link, or null when one is missing or wrong. */
   protected readonly profile = computed(() =>
@@ -84,7 +86,7 @@ export class FortunePage {
     const p = this.profile();
     const h = this.current();
     if (!p || !h) return undefined;
-    return `${p.name} is een ${h.animal.name} ${h.animal.emoji} (${h.animal.hanzi})`;
+    return `${p.name} is een ${h.animal.name} (${h.animal.hanzi})`;
   });
 
   constructor() {

@@ -5,12 +5,13 @@ import {
   faCheck,
   faMoon,
   faPalette,
+  faHouse,
   faSun,
 } from '@fortawesome/free-solid-svg-icons';
 import { Logo } from '../brand/logo';
 import { contrast } from './color';
 import { ThemeStore } from './theme.store';
-import { coolorsUrl, Theme, themeVars } from './themes';
+import { coolorsUrl, DEFAULT_THEME, Theme, themeVars } from './themes';
 
 /** WCAG AA for normal text. */
 const AA = 4.5;
@@ -53,6 +54,16 @@ export function themeCard(theme: Theme): ThemeCard {
   };
 }
 
+/** The colour roles of the app, as the "Huidig palet" card lists them. */
+const ROLES = [
+  { token: '--bg', name: 'Achtergrond' },
+  { token: '--surface', name: 'Vlak' },
+  { token: '--text', name: 'Tekst' },
+  { token: '--primary', name: 'Primair' },
+  { token: '--accent', name: 'Accent' },
+  { token: '--secondary', name: 'Secundair' },
+] as const;
+
 /** The Stijlen page: the coolors.co palettes, each shown as a live preview of the app. */
 @Component({
   selector: 'app-theme-page',
@@ -68,13 +79,21 @@ export class ThemePage {
   protected readonly faCheck = faCheck;
   protected readonly faMoon = faMoon;
   protected readonly faSun = faSun;
+  protected readonly faHouse = faHouse;
   protected readonly faExternal = faArrowUpRightFromSquare;
 
   protected readonly cards = computed(() => this.store.themes.map(themeCard));
   protected readonly activeId = this.store.id;
+  /** The house style of the app: the default palette. */
+  protected readonly houseId = DEFAULT_THEME;
+  protected readonly houseName = this.store.themes.find((t) => t.id === DEFAULT_THEME)?.name;
+  /** The active palette, with which of its colours plays which role in the app. */
   protected readonly current = computed(() => {
-    const theme = this.store.theme();
-    return { theme, url: coolorsUrl(theme) };
+    const card = themeCard(this.store.theme());
+    return {
+      ...card,
+      roles: ROLES.map(({ token, name }) => ({ token, name, colour: card.style[token]! })),
+    };
   });
 
   /** Read out by the polite live region after a choice. */

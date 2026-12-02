@@ -29,28 +29,27 @@ type CopyState = 'idle' | 'copied' | 'failed';
   template: `
     <section #card class="card share" aria-labelledby="share-title" tabindex="-1">
       <div class="intro">
+        <p class="card-label">Delen</p>
         <h2 id="share-title">Deel je geluksbericht</h2>
         <p class="note">
           De link bevat je naam, geboortedatum en stad. Wie hem opent, ziet dit scherm.
         </p>
       </div>
 
-      <div class="buttons">
-        <div class="group">
-          @if (canShare) {
-            <button type="button" class="btn btn-primary" (click)="share()">
-              <fa-icon [icon]="faShareNodes" /> Delen…
-            </button>
-          }
-          <button type="button" class="btn btn-secondary" (click)="copy()">
-            <fa-icon [icon]="faLink" /> Link kopiëren
+      <div class="card-actions">
+        @if (canShare) {
+          <button type="button" class="btn btn-primary" (click)="share()">
+            <fa-icon [icon]="faShareNodes" /> Delen…
           </button>
-        </div>
+        }
+        <button type="button" class="btn btn-secondary" (click)="copy()">
+          <fa-icon [icon]="faLink" /> Link kopiëren
+        </button>
 
-        <ul class="group networks" aria-label="Delen via">
+        <ul class="networks" aria-label="Delen via">
           <li>
             <a
-              class="btn net whatsapp"
+              class="btn btn-secondary net"
               [href]="links().whatsapp"
               target="_blank"
               rel="noopener noreferrer"
@@ -61,7 +60,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
           </li>
           <li>
             <a
-              class="btn net facebook"
+              class="btn btn-secondary net"
               [href]="links().facebook"
               target="_blank"
               rel="noopener noreferrer"
@@ -71,7 +70,12 @@ type CopyState = 'idle' | 'copied' | 'failed';
             </a>
           </li>
           <li>
-            <a class="btn net x" [href]="links().x" target="_blank" rel="noopener noreferrer">
+            <a
+              class="btn btn-secondary net"
+              [href]="links().x"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <fa-icon [icon]="faXTwitter" />
               X<span class="sr-only"> (opent in een nieuw venster)</span>
             </a>
@@ -101,77 +105,82 @@ type CopyState = 'idle' | 'copied' | 'failed';
     </section>
   `,
   styles: `
+    /* The card is as wide as its grid cell: narrow (a third) on desktop, the full row on
+       tablets and phones. A container query picks the layout from the card's own width. */
     :host {
       display: grid;
       min-width: 0;
+      container-type: inline-size;
     }
+    /* Narrow: a flex column (from .card), the buttons pinned to the bottom. */
     .share {
-      display: grid;
-      gap: 16px 32px;
-      align-items: center;
-    }
-    @media (min-width: 1024px) {
-      .share {
-        grid-template-columns: minmax(0, 1fr) auto;
-      }
-      .status,
-      .manual {
-        grid-column: 1 / -1;
-      }
+      gap: 12px;
+      height: 100%;
     }
     .intro {
       display: grid;
       gap: 6px;
       min-width: 0;
     }
+    .card-label {
+      margin: 0;
+    }
     .note {
       color: var(--text-2);
+      font-size: 0.9375rem;
       max-width: 60ch;
     }
-    .buttons,
-    .group {
-      display: flex;
-      flex-wrap: wrap;
+    .card-actions {
       gap: 8px;
-      min-width: 0;
+      padding-top: 8px;
+    }
+    .card-actions > .btn {
+      flex: 1 1 auto;
     }
     .networks {
+      display: flex;
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      gap: 8px;
       margin: 0;
       padding: 0;
       list-style: none;
     }
+    .networks li {
+      display: grid;
+      flex: 1 1 auto;
+    }
     .btn {
       gap: 8px;
     }
-    /*
-     * The one exception to "role tokens only": the networks' own brand colours, kept in custom
-     * properties here on purpose. Each is darkened where needed so its white text keeps at least
-     * 4.5:1 (WCAG AA) in every theme: WhatsApp #0f7a40 (5.4:1), Facebook #1565d8 (5.4:1),
-     * X #000 (21:1).
-     */
     .net {
-      --brand-whatsapp: #0f7a40;
-      --brand-facebook: #1565d8;
-      --brand-x: #000;
-      --brand-text: #fff;
-      color: var(--brand-text);
-      transition:
-        filter 0.18s var(--ease),
-        transform 0.18s var(--ease);
+      padding: 0 12px;
     }
-    .net:hover {
-      color: var(--brand-text);
-      filter: brightness(0.88);
+    /* From a third of the desktop grid on: the three networks on one row. */
+    @container (min-width: 20rem) {
+      .networks {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        gap: 6px;
+      }
     }
-    .whatsapp {
-      background: var(--brand-whatsapp);
-    }
-    .facebook {
-      background: var(--brand-facebook);
-    }
-    .x {
-      background: var(--brand-x);
-      box-shadow: inset 0 0 0 1px var(--line);
+    /* Wide: the text on the left, the buttons on the right, on one line. */
+    @container (min-width: 46rem) {
+      .share {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px 32px;
+      }
+      .card-actions {
+        margin-top: 0;
+        padding-top: 0;
+        max-width: 30rem;
+      }
+      .status,
+      .manual {
+        grid-column: 1 / -1;
+      }
     }
     .status {
       color: var(--secondary-ink);
@@ -195,7 +204,7 @@ export class SharePanel {
   private readonly router = inject(Router);
 
   readonly profile = input.required<Profile>();
-  /** E.g. "Wesley is een Paard 🐴 (马)". Without it, a general line. */
+  /** E.g. "Wesley is een Paard (马)". Without it, a general line. */
   readonly headline = input<string>();
 
   private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');

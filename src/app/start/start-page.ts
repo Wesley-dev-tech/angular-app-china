@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { form, FormField, maxLength, submit, validate } from '@angular/forms/signals';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faArrowRight,
@@ -12,6 +12,8 @@ import {
   faUser,
   faYinYang,
 } from '@fortawesome/free-solid-svg-icons';
+import { ChinaApi } from '../api/china-api';
+import { AnimalPicture } from '../brand/animal-picture';
 import { BRAND } from '../brand/brand';
 import {
   birthDateProblem,
@@ -26,20 +28,25 @@ import {
 } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
 import { DatePicker } from '../ui/date-picker/date-picker';
+import { chineseYear } from '../zodiac/zodiac';
 
 /** A validator result from a "problem" function: null when the value is fine. */
 const asError = (kind: string, message: string | null) => (message ? { kind, message } : null);
 
-/** Screen 1: a short introduction next to the form (name, birth date and city), then GO. */
+/**
+ * Screen 1: an introduction with the animal of this year next to the form (name, birth date and
+ * city), then GO. Below them, three tiles with what the result page shows.
+ */
 @Component({
   selector: 'app-start-page',
-  imports: [FormField, FaIconComponent, DatePicker],
+  imports: [FormField, FaIconComponent, DatePicker, AnimalPicture, RouterLink],
   templateUrl: './start-page.html',
   styleUrl: './start-page.css',
 })
 export class StartPage {
   private readonly router = inject(Router);
   private readonly profiles = inject(ProfileStore);
+  private readonly api = inject(ChinaApi);
 
   /** Decorative icons (Font Awesome renders them with aria-hidden="true"). */
   protected readonly faUser = faUser;
@@ -47,15 +54,45 @@ export class StartPage {
   protected readonly faLocationDot = faLocationDot;
   protected readonly faArrowRight = faArrowRight;
   protected readonly faLock = faLock;
+  protected readonly faDragon = faDragon;
 
   protected readonly brand = BRAND;
 
-  /** What the result page shows, as three short lines next to the form. */
+  /** What the result page shows: three equal tiles below the hero and the form. */
   protected readonly features = [
-    { icon: faCloudSun, text: 'Het weer van nu in jouw stad' },
-    { icon: faDragon, text: 'Je Chinese dier en zijn eigenschappen' },
-    { icon: faYinYang, text: 'Je element, yin of yang en een wijsheid' },
+    {
+      icon: faCloudSun,
+      label: 'Het weer',
+      title: 'Het weer van nu in jouw stad',
+      text: 'Temperatuur, gevoelstemperatuur, wind en vocht, met de lokale tijd van je stad.',
+    },
+    {
+      icon: faDragon,
+      label: 'Dierenriem',
+      title: 'Je Chinese dier',
+      text: 'Gerekend vanaf Chinees Nieuwjaar, met zijn eigenschappen en je geluksgetallen.',
+    },
+    {
+      icon: faYinYang,
+      label: 'Element & kracht',
+      title: 'Je element, yin of yang',
+      text: 'Het element en de kracht van je geboortejaar, en een wijsheid voor jouw dier.',
+    },
   ] as const;
+
+  /** The twelve animals, for "Dier van dit jaar" in the hero. */
+  protected readonly animals = resource({
+    loader: ({ abortSignal }) => this.api.animals(abortSignal),
+  });
+
+  /** The animal of the current Chinese year (from the API data, not this device's clock). */
+  protected readonly yearAnimal = computed(() => {
+    if (!this.animals.hasValue()) return undefined;
+    const list = this.animals.value();
+    const year = chineseYear(list);
+    const animal = list.find((a) => a.years[0] === year);
+    return animal ? { year, animal } : undefined;
+  });
 
   protected readonly today = isoDay(new Date());
   protected readonly minDate = MIN_BIRTH_DATE;

@@ -4,6 +4,7 @@ import {
   faDroplet,
   faLocationDot,
   faRotateRight,
+  faSatelliteDish,
   faTemperatureHalf,
   faWind,
 } from '@fortawesome/free-solid-svg-icons';
@@ -17,7 +18,9 @@ import { LiveClock } from './live-clock';
   imports: [WeatherIcon, LiveClock, FaIconComponent],
   template: `
     <section class="card weather" aria-labelledby="weather-title">
-      <h2 id="weather-title" class="sr-only">Weer en tijd in {{ city() }}</h2>
+      <h2 id="weather-title" class="card-label">
+        Weer en tijd<span class="sr-only"> in {{ city() }}</span>
+      </h2>
       <div class="top">
         <p class="place">
           <fa-icon class="pin" [icon]="faLocationDot" />
@@ -35,7 +38,7 @@ import { LiveClock } from './live-clock';
                 {{ w.label }} <span class="hanzi" lang="zh-Hans">{{ w.hanzi }}</span>
               </p>
             </div>
-            <app-weather-icon [kind]="w.kind" [size]="104" />
+            <app-weather-icon [kind]="w.kind" [size]="88" />
           </div>
           <ul class="stats">
             <li>
@@ -53,6 +56,11 @@ import { LiveClock } from './live-clock';
               <span class="stat-label">Wind</span>
               <span class="stat-value">{{ round(w.windSpeed) }} km/u</span>
             </li>
+            <li>
+              <fa-icon class="stat-icon" [icon]="faSatelliteDish" />
+              <span class="stat-label">Gemeten om</span>
+              <time class="stat-value" [attr.datetime]="w.observedAt">{{ measuredAt() }}</time>
+            </li>
           </ul>
         } @else if (weather.isLoading()) {
           <div class="now" aria-hidden="true">
@@ -67,33 +75,42 @@ import { LiveClock } from './live-clock';
             <span class="skeleton sk-stat"></span>
             <span class="skeleton sk-stat"></span>
             <span class="skeleton sk-stat"></span>
+            <span class="skeleton sk-stat"></span>
           </div>
         } @else if (weather.error()) {
           <p class="error" role="alert">{{ problem() }}</p>
-          <button type="button" class="btn btn-secondary retry" (click)="weather.reload()">
-            <fa-icon [icon]="faRotateRight" />
-            Opnieuw proberen
-          </button>
+          <div class="card-actions">
+            <button type="button" class="btn btn-secondary" (click)="weather.reload()">
+              <fa-icon [icon]="faRotateRight" />
+              Opnieuw proberen
+            </button>
+          </div>
         }
       </div>
     </section>
   `,
   styles: `
+    /* The card is as wide as its grid cell: a third on desktop, the full row on tablets. */
     :host {
       display: grid;
       min-width: 0;
+      container-type: inline-size;
     }
+    /* A flex column (from .card). When the row is taller than the content, the four reading
+       tiles grow (filled tiles, no empty band). */
     .weather {
-      display: grid;
-      align-content: start;
-      gap: 20px;
+      gap: 16px;
+      height: 100%;
+    }
+    .card-label {
+      margin: 0;
+      font-family: var(--font);
+      line-height: 1.6;
     }
     .top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px 16px;
+      display: grid;
+      align-content: start;
+      gap: 6px;
     }
     .place {
       display: flex;
@@ -111,24 +128,26 @@ import { LiveClock } from './live-clock';
       min-width: 0;
     }
     .body {
-      display: grid;
-      gap: 20px;
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: 16px;
     }
     .now {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px 16px;
     }
     .reading {
       display: grid;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
     .temp {
       font-family: var(--font-display);
-      font-size: clamp(3.25rem, 2.6rem + 2.4vw, 4.25rem);
+      font-size: clamp(3rem, 2.5rem + 2vw, 3.75rem);
       font-weight: 700;
       line-height: 0.95;
       letter-spacing: -0.04em;
@@ -144,7 +163,9 @@ import { LiveClock } from './live-clock';
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+      flex: 1 0 auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
       gap: 8px;
       margin: 0;
       padding: 0;
@@ -152,15 +173,16 @@ import { LiveClock } from './live-clock';
     }
     .stats li {
       display: grid;
+      align-content: center;
       gap: 2px;
       min-width: 0;
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-radius: var(--radius);
       background: var(--surface-2);
     }
     .stat-icon {
       color: var(--accent-ink);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     .stat-label {
       color: var(--text-2);
@@ -172,6 +194,34 @@ import { LiveClock } from './live-clock';
       font-size: 1.0625rem;
       font-variant-numeric: tabular-nums;
     }
+    @container (max-width: 15rem) {
+      .stats {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    /* Wide (the full row on tablets): place and clock on the left, the readings on the right. */
+    @container (min-width: 44rem) {
+      .weather {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        align-content: start;
+        gap: 16px 24px;
+      }
+      .card-label {
+        grid-column: 1 / -1;
+      }
+      .body {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: stretch;
+        gap: 16px 24px;
+      }
+      .body > .loading-text,
+      .body > .error,
+      .body > .card-actions {
+        grid-column: 1 / -1;
+      }
+    }
     .loading-text {
       color: var(--text-2);
       font-weight: 600;
@@ -181,7 +231,7 @@ import { LiveClock } from './live-clock';
     }
     .sk-temp {
       width: 120px;
-      height: 60px;
+      height: 56px;
     }
     .sk-label {
       width: 140px;
@@ -189,16 +239,18 @@ import { LiveClock } from './live-clock';
       height: 16px;
     }
     .sk-icon {
-      width: 104px;
-      height: 104px;
-      border-radius: 29px;
+      width: 88px;
+      height: 88px;
+      border-radius: 25px;
     }
     .sk-stat {
-      height: 76px;
+      min-height: 76px;
       border-radius: var(--radius);
     }
-    .retry {
-      justify-self: start;
+    .card-actions {
+      padding-top: 0;
+    }
+    .card-actions .btn {
       gap: 8px;
     }
   `,
@@ -212,6 +264,7 @@ export class WeatherCard {
   protected readonly faTemperatureHalf = faTemperatureHalf;
   protected readonly faDroplet = faDroplet;
   protected readonly faWind = faWind;
+  protected readonly faSatelliteDish = faSatelliteDish;
   protected readonly faRotateRight = faRotateRight;
 
   protected readonly weather = resource({
@@ -226,4 +279,19 @@ export class WeatherCard {
   protected readonly timeZone = computed(() => this.current()?.timezone);
   protected readonly problem = computed(() => errorMessage(this.weather.error()));
   protected readonly round = Math.round;
+
+  /** When the weather service measured it, as a time in the city ("13:00"). */
+  protected readonly measuredAt = computed(() => {
+    const w = this.current();
+    if (!w) return '';
+    const at = new Date(w.observedAt);
+    try {
+      return new Intl.DateTimeFormat('nl-BE', { timeStyle: 'short', timeZone: w.timezone }).format(
+        at,
+      );
+    } catch {
+      // A time zone this browser does not know: the browser's own.
+      return new Intl.DateTimeFormat('nl-BE', { timeStyle: 'short' }).format(at);
+    }
+  });
 }

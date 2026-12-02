@@ -38,16 +38,20 @@ h1 {
   gap: 8px;
 }
 
-/* ── the dashboard: a bento grid ──────────────────────────────────────────────────────
- * Mobile: one column in DOM order (weather, animal, wisdom, element, share).
- * Tablet: 6 + 6. Desktop: 12 columns, the animal as the hero on the left (7), weather and
- * wisdom stacked on the right (5), element and force side by side, share across the width.
+/* ── the dashboard: a bento grid on one 12-column grid ─────────────────────────────────
+ * Every row uses the same columns, so the card edges line up from row to row, and cards in
+ * one row stretch to the same height (each card is height: 100% of its cell). Cards that are
+ * stretched grow a filled part (tiles, a panel), never an empty band.
+ *
+ * Mobile (below 768px): one column in DOM order: weather, animal, wisdom, element, force, share.
+ * Tablet (768 to 1023px): animal 12 / weather 12 / wisdom 12 / element 6 + force 6 / share 12.
+ * Desktop (from 1024px): animal 8 + weather 4 / wisdom 4 + element 4 + force 4 / share 12.
+ * The pairs in a row have about the same natural height, so little has to stretch.
  */
 .bento {
-  --bento-gap: 16px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--bento-gap);
+  gap: var(--gap);
   align-items: stretch;
 }
 
@@ -57,47 +61,62 @@ h1 {
 
 @media (min-width: 768px) {
   .bento {
-    --bento-gap: 24px;
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
-  .tile-animal {
-    grid-column: 1 / span 6;
-    grid-row: 1 / span 2;
-  }
-
-  .tile-weather {
-    grid-column: 7 / span 6;
+  .tile-animal,
+  .tile-problem {
+    grid-column: 1 / -1;
     grid-row: 1;
   }
 
-  .tile-wisdom {
-    grid-column: 7 / span 6;
-    grid-row: 2;
-  }
-
-  .tile-element,
+  .tile-weather,
+  .tile-wisdom,
   .tile-share {
     grid-column: 1 / -1;
+  }
+
+  .tile-element {
+    grid-column: 1 / span 6;
+  }
+
+  .tile-force {
+    grid-column: 7 / span 6;
   }
 }
 
 @media (min-width: 1024px) {
-  .tile-animal {
-    grid-column: 1 / span 7;
+  .tile-animal,
+  .tile-problem {
+    grid-column: 1 / span 8;
   }
 
-  .tile-weather,
+  .tile-weather {
+    grid-column: 9 / span 4;
+    grid-row: 1;
+  }
+
   .tile-wisdom {
-    grid-column: 8 / span 5;
+    grid-column: 1 / span 4;
+  }
+
+  .tile-element {
+    grid-column: 5 / span 4;
+  }
+
+  .tile-force {
+    grid-column: 9 / span 4;
   }
 }
 
 /* ── loading: skeletons in the shapes of the cards ───────────────────────────────────── */
 .loading {
-  display: grid;
-  align-content: start;
   gap: 16px;
+  height: 100%;
+}
+
+.loading .card-label {
+  margin: 0;
 }
 
 .loading-text {
@@ -109,17 +128,23 @@ h1 {
   display: block;
 }
 
-.sk-head {
+.sk-head,
+.sk-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
+  gap: 16px 24px;
+}
+
+.sk-row {
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .sk-picture {
-  width: clamp(112px, 18vw, 168px);
+  width: clamp(112px, 12vw, 144px);
   aspect-ratio: 1;
-  border-radius: 50%;
+  border-radius: 25%;
 }
 
 .sk-lines {
@@ -134,6 +159,11 @@ h1 {
   width: 100%;
 }
 
+.sk-label {
+  width: 45%;
+  height: 12px;
+}
+
 .sk-short {
   width: 40%;
 }
@@ -144,11 +174,39 @@ h1 {
 
 .sk-title {
   height: 40px;
-  width: 70%;
+  width: 50%;
+}
+
+.sk-name {
+  height: 28px;
+  width: 55%;
 }
 
 .sk-quote {
   height: 24px;
+}
+
+.sk-rule {
+  margin-top: auto;
+  width: 85%;
+}
+
+.sk-middle {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: center;
+  gap: 12px;
+}
+
+.sk-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 8px;
+}
+
+.sk-fact {
+  height: 76px;
+  border-radius: var(--radius);
 }
 
 .sk-chips {
@@ -158,8 +216,8 @@ h1 {
 }
 
 .sk-chip {
-  width: 84px;
-  height: 28px;
+  width: 72px;
+  height: 32px;
   border-radius: var(--radius-pill);
 }
 
@@ -167,39 +225,29 @@ h1 {
   width: 180px;
   max-width: 100%;
   height: 44px;
+  margin-top: auto;
   border-radius: var(--radius-pill);
-}
-
-.sk-pair {
-  display: grid;
-  gap: var(--bento-gap);
-}
-
-@media (min-width: 768px) {
-  .sk-pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.sk-element {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
 }
 
 .sk-badge {
   flex: none;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: var(--radius);
 }
 
 /* ── the horoscope could not be loaded ──────────────────────────────────────────────── */
 .problem {
-  display: grid;
-  align-content: center;
-  justify-items: start;
   gap: 12px;
+  height: 100%;
+}
+
+.problem .card-label {
+  margin: 0;
+}
+
+.problem .card-actions {
+  padding-top: 0;
 }
 
 .problem .btn {

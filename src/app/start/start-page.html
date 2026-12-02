@@ -1,7 +1,7 @@
 <div class="page start">
-  <section class="hero" aria-labelledby="start-title">
-    <p class="eyebrow">
-      <span class="eyebrow-hanzi brush" lang="zh-Hans" aria-hidden="true">{{ brand.hanzi }}</span>
+  <section class="card hero" aria-labelledby="start-title">
+    <p class="card-label hero-label">
+      <span class="label-hanzi brush" lang="zh-Hans" aria-hidden="true">{{ brand.hanzi }}</span>
       Weer &amp; Chinese horoscoop
     </p>
     <h1 id="start-title">Jouw weer en Chinese horoscoop</h1>
@@ -10,90 +10,147 @@
       en een wijsheid die bij je past.
     </p>
 
-    <ul class="features" aria-label="Wat je krijgt">
-      @for (feature of features; track feature.text) {
-        <li class="feature">
-          <span class="feature-icon"><fa-icon [icon]="feature.icon" /></span>
-          <span class="feature-text">{{ feature.text }}</span>
-        </li>
+    <!-- Useful content in the hero: the animal of the current Chinese year, from the API. -->
+    <section class="year" aria-labelledby="year-title" [attr.aria-busy]="animals.isLoading()">
+      <h2 id="year-title" class="card-label year-title">Dier van dit jaar</h2>
+
+      @if (yearAnimal(); as y) {
+        <app-animal-picture class="year-picture" [animal]="y.animal" [size]="88" />
+        <div class="year-body">
+          <p class="year-name">
+            <strong>{{ y.animal.name }}</strong>
+            <span class="brush year-hanzi" lang="zh-Hans" aria-hidden="true">{{
+              y.animal.hanzi
+            }}</span>
+            <span class="tag tag-accent">{{ y.year }}</span>
+          </p>
+          <dl class="year-facts">
+            <div class="year-fact">
+              <dt>Element</dt>
+              <dd>{{ y.animal.element.name }}</dd>
+            </div>
+            <div class="year-fact">
+              <dt>Kracht</dt>
+              <dd>{{ y.animal.force.name }}</dd>
+            </div>
+            <div class="year-fact">
+              <dt>Geluksgetallen</dt>
+              <dd>{{ y.animal.luckyNumbers.join(', ') }}</dd>
+            </div>
+            <div class="year-fact year-fact-wide">
+              <dt>Jaren van dit dier</dt>
+              <dd>{{ y.animal.years.join(' · ') }}</dd>
+            </div>
+          </dl>
+          <ul class="year-traits" aria-label="Eigenschappen">
+            @for (trait of y.animal.traits; track trait) {
+              <li class="tag">{{ trait }}</li>
+            }
+          </ul>
+        </div>
+        <a class="year-link" routerLink="/dierenriem" [queryParams]="{ dier: y.animal.key }">
+          Alles over het dier van dit jaar
+          <fa-icon class="go-icon" [icon]="faArrowRight" />
+        </a>
+      } @else if (animals.isLoading()) {
+        <span class="skeleton year-picture year-picture-skeleton" aria-hidden="true"></span>
+        <div class="year-body" aria-hidden="true">
+          <span class="skeleton skeleton-line wide"></span>
+          <span class="skeleton skeleton-line"></span>
+          <span class="skeleton skeleton-line"></span>
+        </div>
+        <p class="sr-only">Het dier van dit jaar wordt geladen…</p>
+      } @else {
+        <span class="year-picture year-picture-fallback">
+          <fa-icon [icon]="faDragon" />
+        </span>
+        <div class="year-body">
+          <p class="year-error">Het dier van dit jaar kon niet geladen worden.</p>
+          <p class="year-note">De twaalf dieren staan ook in de dierenriem.</p>
+        </div>
+        <a class="year-link" routerLink="/dierenriem">
+          Naar de dierenriem
+          <fa-icon class="go-icon" [icon]="faArrowRight" />
+        </a>
       }
-    </ul>
+    </section>
   </section>
 
-  <div class="form-col">
-    <form class="card form" novalidate (submit)="go($event)" aria-labelledby="form-title">
-      <div class="form-head">
-        <h2 id="form-title">Jouw gegevens</h2>
-        <p class="form-help">Drie velden, en je geluksbericht staat klaar.</p>
-      </div>
+  <form class="card form" novalidate (submit)="go($event)" aria-labelledby="form-title">
+    <p class="card-label">Begin hier</p>
+    <div class="form-head">
+      <h2 id="form-title">Jouw gegevens</h2>
+      <p class="form-help">Drie velden, en je geluksbericht staat klaar.</p>
+    </div>
 
-      @let name = fields.name();
-      <div class="field">
-        <label class="field-label" for="name">
-          <fa-icon class="label-icon" [icon]="faUser" />
-          Naam
-        </label>
-        <input
-          id="name"
-          class="input"
-          type="text"
-          autocomplete="given-name"
-          placeholder="bv. Wesley"
-          [formField]="fields.name"
-          [attr.aria-invalid]="name.touched() && name.invalid()"
-          aria-describedby="name-error"
-        />
-        <p id="name-error" class="error field-error" aria-live="polite">
-          @if (name.touched() && name.invalid()) {
-            {{ name.errors()[0]?.message }}
-          }
-        </p>
-      </div>
+    @let name = fields.name();
+    <div class="field">
+      <label class="field-label" for="name">
+        <fa-icon class="label-icon" [icon]="faUser" />
+        Naam
+      </label>
+      <input
+        id="name"
+        class="input"
+        type="text"
+        autocomplete="given-name"
+        placeholder="bv. Wesley"
+        [formField]="fields.name"
+        [attr.aria-invalid]="name.touched() && name.invalid()"
+        aria-describedby="name-error"
+      />
+      <p id="name-error" class="error field-error" aria-live="polite">
+        @if (name.touched() && name.invalid()) {
+          {{ name.errors()[0]?.message }}
+        }
+      </p>
+    </div>
 
-      @let birthDate = fields.birthDate();
-      <div class="field">
-        <label id="birthDate-label" class="field-label" for="birthDate">
-          <fa-icon class="label-icon" [icon]="faCakeCandles" />
-          Geboortedatum
-        </label>
-        <app-date-picker
-          id="birthDate"
-          labelledBy="birthDate-label"
-          describedBy="birthDate-error"
-          [minDate]="minDate"
-          [maxDate]="today"
-          [formField]="fields.birthDate"
-        />
-        <p id="birthDate-error" class="error field-error" aria-live="polite">
-          @if (birthDate.touched() && birthDate.invalid()) {
-            {{ birthDate.errors()[0]?.message }}
-          }
-        </p>
-      </div>
+    @let birthDate = fields.birthDate();
+    <div class="field">
+      <label id="birthDate-label" class="field-label" for="birthDate">
+        <fa-icon class="label-icon" [icon]="faCakeCandles" />
+        Geboortedatum
+      </label>
+      <app-date-picker
+        id="birthDate"
+        labelledBy="birthDate-label"
+        describedBy="birthDate-error"
+        [minDate]="minDate"
+        [maxDate]="today"
+        [formField]="fields.birthDate"
+      />
+      <p id="birthDate-error" class="error field-error" aria-live="polite">
+        @if (birthDate.touched() && birthDate.invalid()) {
+          {{ birthDate.errors()[0]?.message }}
+        }
+      </p>
+    </div>
 
-      @let city = fields.city();
-      <div class="field">
-        <label class="field-label" for="city">
-          <fa-icon class="label-icon" [icon]="faLocationDot" />
-          Stad
-        </label>
-        <input
-          id="city"
-          class="input"
-          type="text"
-          autocomplete="address-level2"
-          placeholder="bv. Balen"
-          [formField]="fields.city"
-          [attr.aria-invalid]="city.touched() && city.invalid()"
-          aria-describedby="city-error"
-        />
-        <p id="city-error" class="error field-error" aria-live="polite">
-          @if (city.touched() && city.invalid()) {
-            {{ city.errors()[0]?.message }}
-          }
-        </p>
-      </div>
+    @let city = fields.city();
+    <div class="field">
+      <label class="field-label" for="city">
+        <fa-icon class="label-icon" [icon]="faLocationDot" />
+        Stad
+      </label>
+      <input
+        id="city"
+        class="input"
+        type="text"
+        autocomplete="address-level2"
+        placeholder="bv. Balen"
+        [formField]="fields.city"
+        [attr.aria-invalid]="city.touched() && city.invalid()"
+        aria-describedby="city-error"
+      />
+      <p id="city-error" class="error field-error" aria-live="polite">
+        @if (city.touched() && city.invalid()) {
+          {{ city.errors()[0]?.message }}
+        }
+      </p>
+    </div>
 
+    <div class="card-actions form-actions">
       <button type="submit" class="btn btn-primary btn-block go" [disabled]="fields().submitting()">
         Toon mijn geluksbericht
         <fa-icon class="go-icon" [icon]="faArrowRight" />
@@ -103,6 +160,19 @@
         <fa-icon class="privacy-icon" [icon]="faLock" />
         Je gegevens blijven in deze browser en in de link die je zelf deelt.
       </p>
-    </form>
-  </div>
+    </div>
+  </form>
+
+  <ul class="features" aria-label="Wat je krijgt">
+    @for (feature of features; track feature.title) {
+      <li class="card feature">
+        <p class="card-label">{{ feature.label }}</p>
+        <h2 class="feature-title">
+          <span class="feature-icon"><fa-icon [icon]="feature.icon" /></span>
+          {{ feature.title }}
+        </h2>
+        <p class="feature-text">{{ feature.text }}</p>
+      </li>
+    }
+  </ul>
 </div>

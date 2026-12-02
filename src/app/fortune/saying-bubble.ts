@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faQuoteLeft, faRotateRight, faStar } from '@fortawesome/free-solid-svg-icons';
+import { faPaw, faQuoteLeft, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey, Saying } from '../api/china.models';
 
@@ -13,25 +13,27 @@ import type { AnimalKey, Saying } from '../api/china.models';
   imports: [FaIconComponent],
   template: `
     <section class="card wisdom" aria-labelledby="wisdom-title">
-      <h2 id="wisdom-title" class="section-title">
+      <h2 id="wisdom-title" class="card-label">
         {{ saying().kind === 'quote' ? 'Wijsheid voor jou' : 'Eigenschap van je dier' }}
       </h2>
       <div class="quote">
-        <fa-icon class="mark" [icon]="saying().kind === 'quote' ? faQuoteLeft : faStar" />
+        <fa-icon class="mark" [icon]="saying().kind === 'quote' ? faQuoteLeft : faPaw" />
         <p class="text" aria-live="polite">{{ saying().text }}</p>
       </div>
       @if (next.error()) {
         <p class="error" role="alert">{{ problem() }}</p>
       }
-      <button
-        type="button"
-        class="btn btn-secondary again"
-        [attr.aria-disabled]="next.isLoading()"
-        (click)="more()"
-      >
-        <fa-icon [icon]="faRotateRight" [animation]="next.isLoading() ? 'spin' : undefined" />
-        {{ next.isLoading() ? 'Even schudden…' : 'Nieuwe wijsheid' }}
-      </button>
+      <div class="card-actions">
+        <button
+          type="button"
+          class="btn btn-secondary again"
+          [attr.aria-disabled]="next.isLoading()"
+          (click)="more()"
+        >
+          <fa-icon [icon]="faRotateRight" [animation]="next.isLoading() ? 'spin' : undefined" />
+          {{ next.isLoading() ? 'Even schudden…' : 'Nieuwe wijsheid' }}
+        </button>
+      </div>
     </section>
   `,
   styles: `
@@ -39,19 +41,33 @@ import type { AnimalKey, Saying } from '../api/china.models';
       display: grid;
       min-width: 0;
     }
+    /* A flex column (from .card): label on top, the quote fills the middle, the button is
+       pinned to the bottom so it lines up with the other cards in the row. */
     .wisdom {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      justify-items: start;
       gap: 16px;
+      height: 100%;
     }
+    .card-actions {
+      padding-top: 0;
+    }
+    .card-label {
+      margin: 0;
+      font-family: var(--font);
+      line-height: 1.6;
+    }
+    /* A filled panel: when the row is taller than the text, the panel grows (no empty band). */
     .quote {
-      display: grid;
+      display: flex;
+      flex: 1 0 auto;
+      flex-direction: column;
+      justify-content: center;
       gap: 12px;
-      align-content: start;
+      padding: 20px;
+      border-radius: var(--radius);
+      background: var(--surface-2);
     }
     .mark {
-      font-size: 2rem;
+      font-size: 1.75rem;
       line-height: 1;
       color: var(--accent-ink);
     }
@@ -78,7 +94,7 @@ export class SayingBubble {
   private readonly api = inject(ChinaApi);
 
   protected readonly faQuoteLeft = faQuoteLeft;
-  protected readonly faStar = faStar;
+  protected readonly faPaw = faPaw;
   protected readonly faRotateRight = faRotateRight;
 
   readonly animal = input.required<AnimalKey>();

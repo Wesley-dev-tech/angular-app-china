@@ -64,6 +64,36 @@ describe('ThemePage', () => {
     expect(document.activeElement).toBe(button(target.id));
   });
 
+  it('marks the default palette as the house style, also in "Huidig palet" while it is active', async () => {
+    const { fixture, el, store } = await render();
+    const house = [...el.querySelectorAll('li.theme')].filter((c) => c.querySelector('.house'));
+    expect(house.map((c) => c.getAttribute('data-theme'))).toEqual([DEFAULT_THEME]);
+    expect(house[0]!.querySelector('.house')!.textContent).toContain('Huisstijl');
+    const current = el.querySelector('section.current')!;
+    expect(current.querySelector('.house')?.textContent).toContain('Huisstijl');
+
+    store.use(THEMES.find((t) => t.id !== DEFAULT_THEME)!.id);
+    await fixture.whenStable();
+    expect(current.querySelector('.house')).toBeNull();
+  });
+
+  it('lists which colour of the active palette plays which role', async () => {
+    const { el, store } = await render();
+    const vars = themeVars(store.theme());
+    const roles = [...el.querySelectorAll('.roles .role')].map((r) => [
+      r.querySelector('.role-name')!.textContent!.trim(),
+      r.querySelector('.hex')!.textContent!.trim(),
+    ]);
+    expect(roles).toEqual([
+      ['Achtergrond', vars['--bg']],
+      ['Vlak', vars['--surface']],
+      ['Tekst', vars['--text']],
+      ['Primair', vars['--primary']],
+      ['Accent', vars['--accent']],
+      ['Secundair', vars['--secondary']],
+    ]);
+  });
+
   it('links every palette to coolors.co in a new tab', async () => {
     const { card } = await render();
     for (const theme of THEMES) {

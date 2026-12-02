@@ -1,0 +1,103 @@
+import { TestBed } from '@angular/core/testing';
+import type { Horoscope } from '../api/china.models';
+import { AnimalCard, chineseYearOf, nextAnimalYear } from './animal-card';
+
+const fire = { key: 'fire', name: 'Vuur', hanzi: '火', pinyin: 'huǒ', description: '' } as const;
+const metal = { key: 'metal', name: 'Metaal', hanzi: '金', pinyin: 'jīn', description: '' } as const;
+const yang = { key: 'yang', name: 'Yang', hanzi: '阳', pinyin: 'yáng', description: '' } as const;
+
+const horse: Horoscope = {
+  birthDate: '1990-05-12',
+  birthYear: 1990,
+  chineseYear: 1990,
+  beforeChineseNewYear: false,
+  animal: {
+    key: 'horse',
+    order: 7,
+    name: 'Paard',
+    hanzi: '马',
+    pinyin: 'mǎ',
+    emoji: '🐎',
+    element: fire,
+    force: yang,
+    traits: ['energiek', 'vrij'],
+    luckyNumbers: [2, 3, 7],
+    years: [2026, 2014, 2002, 1990, 1978],
+  },
+  element: metal,
+  force: yang,
+  yearName: '金马年',
+  saying: { animal: 'horse', kind: 'quote', text: 'Verre reizen.' },
+};
+
+describe('chineseYearOf', () => {
+  it('counts January and early February before Chinese New Year to the year before', () => {
+    expect(chineseYearOf('1987-01-17')).toBe(1986);
+    expect(chineseYearOf('1977-02-17')).toBe(1976);
+    expect(chineseYearOf('1977-02-18')).toBe(1977);
+    expect(chineseYearOf('2026-12-02')).toBe(2026);
+  });
+});
+
+describe('nextAnimalYear', () => {
+  it('is this year when this year is a year of the animal', () => {
+    expect(nextAnimalYear(1990, 2026)).toBe(2026);
+  });
+
+  it('is the next year of the 12-year cycle otherwise', () => {
+    expect(nextAnimalYear(1986, 2026)).toBe(2034);
+    expect(nextAnimalYear(1991, 2026)).toBe(2027);
+  });
+});
+
+describe('AnimalCard', () => {
+  async function render(thisYear: number, horoscope = horse): Promise<HTMLElement> {
+    const fixture = TestBed.createComponent(AnimalCard);
+    fixture.componentRef.setInput('horoscope', horoscope);
+    fixture.componentRef.setInput('thisYear', thisYear);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('shows the place in the cycle, the next year and the animal’s own element and force', async () => {
+    const root = await render(2030);
+    const facts = Array.from(root.querySelectorAll('.fact')).map((f) =>
+      f.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+
+    expect(facts[0]).toContain('7 van 12');
+    expect(facts[1]).toContain('2038 over 8 jaar');
+    expect(facts[2]).toContain('Vast element van je dier Vuur');
+    expect(facts[3]).toContain('Vaste kracht van je dier Yang');
+  });
+
+  it('says "dit jaar" when this is a year of the animal', async () => {
+    const root = await render(2026);
+
+    expect(root.querySelectorAll('.fact')[1]?.textContent).toContain('dit jaar');
+  });
+
+  it('lists the years oldest first and marks the birth year, not by colour alone', async () => {
+    const root = await render(2026);
+    const pills = Array.from(root.querySelectorAll('[aria-labelledby="years-title"] li'));
+
+    expect(pills.map((li) => li.textContent?.match(/\d{4}/)?.[0])).toEqual([
+      '1978',
+      '1990',
+      '2002',
+      '2014',
+      '2026',
+    ]);
+    const mine = root.querySelector('.year-pill.mine');
+    expect(mine?.textContent).toContain('1990');
+    expect(mine?.querySelector('.sr-only')?.textContent).toContain('jouw jaar');
+    expect(mine?.querySelector('fa-icon')).not.toBeNull();
+    expect(root.querySelector('.year-pill.now')?.textContent).toContain('nu');
+  });
+
+  it('has no decorative watermark', async () => {
+    const root = await render(2026);
+
+    expect(root.querySelector('.watermark')).toBeNull();
+  });
+});

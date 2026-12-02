@@ -1,78 +1,51 @@
-/* ── current palette strip ──────────────────────────────────── */
-.current {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 28px;
-  padding: 18px clamp(20px, 2.5vw, 28px);
-}
-
-.current-text {
+/*
+ * ── the board ─────────────────────────────────────────────────
+ * 3 columns on a desktop, 2 on a tablet, 1 on a phone. "Huidig palet" spans two columns on a
+ * desktop: with the seven palettes that makes three full rows (and four on a tablet).
+ * Every card spans six rows of the board and shares them (subgrid): visual, name, mood,
+ * swatches, contrast and actions line up across a row, and all cards of a row are equally tall.
+ */
+.board {
   display: grid;
-  gap: 2px;
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--gap);
+  /* The cards keep one gap below them (see .theme); the last one needs none. */
+  margin-bottom: calc(-1 * var(--gap));
 }
 
-.current-name {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dot {
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-}
-
-.current .ext-link {
-  margin-left: auto;
-}
-
-/* ── grid of palettes ───────────────────────────────────────── */
-.all {
-  display: grid;
-  gap: 16px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (max-width: 1023.98px) {
-  .grid {
+@media (min-width: 768px) {
+  .board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 767.98px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 1200px) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .current {
+    grid-column: span 2;
   }
 }
 
-.theme {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+/* The list only groups the palettes for assistive tech; its items sit on the board. */
+.grid {
+  display: contents;
+}
+
+.theme,
+.current {
+  grid-row: span 6;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: 12px;
   min-width: 0;
-  padding: 14px 14px 20px;
+  margin: 0 0 var(--gap);
+  padding: 8px var(--card-pad) var(--card-pad);
+}
+
+.theme {
   transition:
     border-color 0.2s var(--ease),
     box-shadow 0.2s var(--ease);
@@ -85,8 +58,11 @@
     var(--shadow);
 }
 
-.theme > :not(.preview) {
-  margin-inline: 6px;
+/* The visual on top (preview or roles) runs to 8px from the card edge. */
+.preview,
+.roles {
+  margin-inline: calc(8px - var(--card-pad));
+  margin-bottom: 4px;
 }
 
 .theme-head {
@@ -95,12 +71,81 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  margin-top: 4px;
 }
 
 .theme-head h3 {
   font-size: 1.25rem;
   min-width: 0;
+}
+
+/* ── "Huidig palet" ─────────────────────────────────────────── */
+.current-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 1.25rem;
+}
+
+.current-label {
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+/* Which colour plays which role: a box as tall as the previews next to it. */
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  min-height: 220px;
+  margin-top: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  list-style: none;
+}
+
+/* Six roles as 3 + 3 in the wide card on a desktop. */
+@media (min-width: 1200px) {
+  .roles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.role {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  align-content: center;
+  min-width: 0;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.role-chip {
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.role-name {
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.role .hex {
+  line-height: 1.3;
 }
 
 .badges {
@@ -114,18 +159,17 @@
   font-size: 0.9375rem;
 }
 
-/* The five coolors.co colours with their hex code. */
+/* The five coolors.co colours with their hex code: one row, or 3 + 2 on the smallest phones. */
 .swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .swatch {
-  flex: 1 1 52px;
   display: grid;
   gap: 4px;
   min-width: 0;
@@ -139,7 +183,7 @@
 
 .hex {
   font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   color: var(--text-2);
   overflow-wrap: anywhere;
 }
@@ -179,8 +223,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-self: end;
   gap: 12px 20px;
-  margin-top: auto;
   padding-top: 4px;
 }
 
@@ -203,7 +247,8 @@
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  height: 220px;
+  /* At least 220px; as tall as the roles box when that is taller in the same row. */
+  min-height: 220px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);

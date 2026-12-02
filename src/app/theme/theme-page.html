@@ -3,36 +3,77 @@
     <p class="eyebrow"><fa-icon [icon]="faPalette" /> Stijlen</p>
     <h1>Kies een kleurenpalet</h1>
     <p class="lead">
-      Deze paletten zijn trending op coolors.co, aangevuld met ons eigen Lak &amp; Goud. Kies er één
-      en de hele app neemt meteen die kleuren over. Je keuze wordt op dit toestel onthouden. Elk
-      palet is bijgestuurd zodat alles leesbaar blijft (WCAG AA).
+      De huisstijl van de app is {{ houseName }}. De andere paletten zijn alternatieven om uit te
+      proberen: trending op coolors.co, aangevuld met ons eigen Lak &amp; Goud. Kies er één en de
+      hele app neemt meteen die kleuren over; je keuze wordt op dit toestel onthouden. Elk palet is
+      bijgestuurd zodat alles leesbaar blijft (WCAG AA).
     </p>
   </header>
 
-  @let now = current();
-  <section class="current card" aria-labelledby="current-title">
-    <div class="current-text">
-      <h2 id="current-title" class="section-title">Huidig palet</h2>
-      <p class="current-name">{{ now.theme.name }}</p>
-    </div>
-    <ul class="dots" role="list" aria-label="Kleuren van {{ now.theme.name }}">
-      @for (colour of now.theme.palette; track $index) {
-        <li class="dot" [style.background-color]="colour">
-          <span class="sr-only">{{ colour }}</span>
-        </li>
-      }
-    </ul>
-    <a class="ext-link" [href]="now.url" target="_blank" rel="noopener noreferrer">
-      Bekijk op coolors.co
-      <fa-icon [icon]="faExternal" />
-      <span class="sr-only">(opent in nieuw tabblad)</span>
-    </a>
-  </section>
+  <!--
+    One board on the page grid: "Huidig palet" takes two cells next to the first palette, so
+    the seven palettes fill whole rows. Every card has the same six rows (a subgrid), so the
+    swatches, checks and buttons of cards side by side line up.
+  -->
+  <div class="board">
+    @let now = current();
+    <section class="current card" aria-labelledby="current-title">
+      <ul class="roles" role="list" aria-label="Kleuren per rol in de app">
+        @for (role of now.roles; track role.token) {
+          <li class="role">
+            <span class="role-chip" [style.background-color]="role.colour"></span>
+            <span class="role-name">{{ role.name }}</span>
+            <span class="hex">{{ role.colour }}</span>
+          </li>
+        }
+      </ul>
 
-  <section class="all" aria-labelledby="all-title">
-    <h2 id="all-title" class="section-title">Alle paletten</h2>
+      <div class="theme-head">
+        <h2 id="current-title" class="current-title">
+          <span class="current-label">Huidig palet<span class="sr-only">:</span></span>
+          <span class="current-name">{{ now.theme.name }}</span>
+        </h2>
+        <span class="badges">
+          @if (now.theme.id === houseId) {
+            <span class="tag tag-accent house"><fa-icon [icon]="faHouse" /> Huisstijl</span>
+          }
+          @if (now.theme.scheme === 'dark') {
+            <span class="tag tag-secondary"><fa-icon [icon]="faMoon" /> Donker thema</span>
+          }
+        </span>
+      </div>
+      <p class="mood">{{ now.theme.mood }}</p>
 
-    <ul class="grid" role="list">
+      <ul class="swatches" role="list" aria-label="Kleuren op coolors.co">
+        @for (colour of now.theme.palette; track $index) {
+          <li class="swatch">
+            <span class="chip" [style.background-color]="colour"></span>
+            <span class="hex">{{ colour }}</span>
+          </li>
+        }
+      </ul>
+
+      <ul class="checks" role="list" aria-label="Contrast">
+        <li class="check">Tekst {{ now.textRatio }}</li>
+        <li class="check">Knop {{ now.buttonRatio }}</li>
+        @if (now.passes) {
+          <li class="check check-ok">
+            <fa-icon [icon]="faCheck" /> <span class="sr-only">Voldoet aan WCAG</span> AA
+          </li>
+        }
+      </ul>
+
+      <div class="actions">
+        <a class="ext-link" [href]="now.url" target="_blank" rel="noopener noreferrer">
+          Bekijk op coolors.co
+          <fa-icon [icon]="faExternal" />
+          <span class="sr-only">(opent in nieuw tabblad)</span>
+        </a>
+      </div>
+    </section>
+
+    <h2 id="all-title" class="sr-only">Alle paletten</h2>
+    <ul class="grid" role="list" aria-labelledby="all-title">
       @for (card of cards(); track card.theme.id) {
         @let active = activeId() === card.theme.id;
         <li class="theme card" [class.is-active]="active" [attr.data-theme]="card.theme.id">
@@ -70,6 +111,9 @@
           <div class="theme-head">
             <h3 [id]="'theme-' + card.theme.id">{{ card.theme.name }}</h3>
             <span class="badges">
+              @if (card.theme.id === houseId) {
+                <span class="tag tag-accent house"><fa-icon [icon]="faHouse" /> Huisstijl</span>
+              }
               @if (card.theme.scheme === 'dark') {
                 <span class="tag tag-secondary"><fa-icon [icon]="faMoon" /> Donker thema</span>
               }
@@ -108,9 +152,8 @@
               [attr.aria-pressed]="active"
               (click)="apply(card.theme)"
             >
-              @if (active) {
-                <fa-icon [icon]="faCheck" />
-              }
+              <!-- Always an icon, so every button is equally wide and the rows wrap alike. -->
+              <fa-icon [icon]="active ? faCheck : faPalette" />
               Toepassen<span class="sr-only">: {{ card.theme.name }}</span>
             </button>
             <a class="ext-link" [href]="card.url" target="_blank" rel="noopener noreferrer">
@@ -122,7 +165,7 @@
         </li>
       }
     </ul>
-  </section>
+  </div>
 
   <p class="sr-only" role="status">{{ announcement() }}</p>
 </div>

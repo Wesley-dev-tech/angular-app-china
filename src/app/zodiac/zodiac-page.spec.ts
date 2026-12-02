@@ -92,6 +92,9 @@ describe('ZodiacPage', () => {
     return Array.from(root.querySelectorAll<HTMLButtonElement>('button.animal'));
   }
 
+  /** Index in the cycle of the animal of `year` (1984 was a rat year). */
+  const indexOf = (year: number) => (((year - 1984) % 12) + 12) % 12;
+
   it('renders the 12 animals in the order of the cycle, with one h1', async () => {
     const { root } = await open();
 
@@ -99,12 +102,36 @@ describe('ZodiacPage', () => {
     const buttons = animalButtons(root);
     expect(buttons).toHaveLength(12);
     expect(buttons.map((b) => b.querySelector('.name')?.textContent?.trim())).toEqual(NAMES);
-    expect(buttons.every((b) => !b.hasAttribute('aria-current'))).toBe(true);
-    expect(root.querySelector('app-zodiac-detail')).toBeNull();
   });
 
-  /** Index in the cycle of the animal of `year` (1984 was a rat year). */
-  const indexOf = (year: number) => (((year - 1984) % 12) + 12) % 12;
+  it('shows the animal of this year in the panel until one is chosen, without a link', async () => {
+    const year = new Date().getFullYear();
+    const { root } = await open();
+
+    expect(TestBed.inject(Router).url).toBe('/dierenriem');
+    expect(root.querySelector('.panel-label')?.textContent?.trim()).toBe('Dier van dit jaar');
+    const heading = root.querySelector<HTMLElement>('app-zodiac-detail h2')!;
+    expect(heading.textContent).toContain(NAMES[indexOf(year)]);
+    expect(root.querySelector('app-zodiac-detail .now')?.textContent).toContain('Dier van dit jaar');
+    // Nothing was clicked: the focus stays where it was.
+    expect(document.activeElement).not.toBe(heading);
+
+    // The grid tells which animal is in the panel.
+    const shown = animalButtons(root).filter((b) => b.getAttribute('aria-current') === 'true');
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toBe(animalButtons(root)[indexOf(year)]);
+    expect(root.querySelector('.panel-empty')).toBeNull();
+  });
+
+  it('falls back to the animal of this year for an unknown animal in the link', async () => {
+    const year = new Date().getFullYear();
+    const { root } = await open('/dierenriem?dier=unicorn');
+
+    expect(root.querySelector('app-zodiac-detail h2')?.textContent).toContain(
+      NAMES[indexOf(year)],
+    );
+    expect(root.querySelector('.panel-label')?.textContent?.trim()).toBe('Dier van dit jaar');
+  });
 
   it('marks the animal of this year', async () => {
     const year = new Date().getFullYear();
@@ -147,6 +174,8 @@ describe('ZodiacPage', () => {
     );
     expect(router.url).toBe('/dierenriem?dier=tiger');
     expect(animalButtons(root)[2]!.getAttribute('aria-current')).toBe('true');
+    expect(animalButtons(root).filter((b) => b.hasAttribute('aria-current'))).toHaveLength(1);
+    expect(root.querySelector('.panel-label')?.textContent?.trim()).toBe('Gekozen dier');
     const heading = root.querySelector<HTMLElement>('app-zodiac-detail h2')!;
     expect(heading.textContent).toContain('Tijger');
     expect(document.activeElement).toBe(heading);
@@ -158,32 +187,41 @@ describe('ZodiacPage', () => {
     ]);
   });
 
-  it('suggests the animal of this year while nothing is chosen', async () => {
+  it('choosing the animal of this year writes it to the link and focuses its details', async () => {
     const year = new Date().getFullYear();
     const { harness, root } = await open();
 
-    const empty = root.querySelector<HTMLElement>('.panel-empty')!;
-    expect(empty.querySelector('h2')?.textContent).toContain('Kies een dier');
-    const suggest = empty.querySelector<HTMLButtonElement>('button')!;
-    expect(suggest.textContent).toContain(NAMES[indexOf(year)]);
-    suggest.click();
+    animalButtons(root)[indexOf(year)]!.click();
     await harness.fixture.whenStable();
 
-    expect(root.querySelector('.panel-empty')).toBeNull();
+    expect(TestBed.inject(Router).url).toBe(`/dierenriem?dier=${KEYS[indexOf(year)]}`);
+    expect(root.querySelector('.panel-label')?.textContent?.trim()).toBe('Gekozen dier');
     const heading = root.querySelector<HTMLElement>('app-zodiac-detail h2')!;
     expect(heading.textContent).toContain(NAMES[indexOf(year)]);
     expect(document.activeElement).toBe(heading);
   });
 
+  function backButton(root: HTMLElement): HTMLButtonElement {
+    return Array.from(root.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Ander dier kiezen'),
+    )!;
+  }
+
   it('"Ander dier kiezen" puts the focus back on the chosen animal', async () => {
     const { root } = await open('/dierenriem?dier=dog');
 
-    const back = Array.from(root.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Ander dier kiezen'),
-    )!;
-    back.click();
+    backButton(root).click();
 
     expect(document.activeElement).toBe(animalButtons(root)[10]);
+  });
+
+  it('"Ander dier kiezen" on the default panel focuses the animal of this year', async () => {
+    const year = new Date().getFullYear();
+    const { root } = await open();
+
+    backButton(root).click();
+
+    expect(document.activeElement).toBe(animalButtons(root)[indexOf(year)]);
   });
 
   it('opens a shared link on that animal', async () => {

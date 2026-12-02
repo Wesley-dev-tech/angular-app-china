@@ -17,7 +17,7 @@ import {
   faQuoteLeft,
   faRotateRight,
   faShapes,
-  faStar,
+  faTags,
   faYinYang,
 } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
@@ -49,7 +49,7 @@ export class ZodiacDetail {
 
   protected readonly faShapes = faShapes;
   protected readonly faYinYang = faYinYang;
-  protected readonly faStar = faStar;
+  protected readonly faTags = faTags;
   protected readonly faHashtag = faHashtag;
   protected readonly faCalendarDays = faCalendarDays;
   protected readonly faQuoteLeft = faQuoteLeft;

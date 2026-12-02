@@ -25,22 +25,32 @@
       <app-weather-card class="tile-weather" [city]="p.city" />
 
       @if (current(); as h) {
-        <app-animal-card class="tile-animal" [horoscope]="h" />
+        <app-animal-card class="tile-animal" [horoscope]="h" [thisYear]="thisChineseYear" />
         <app-saying-bubble class="tile-wisdom" [animal]="h.animal.key" [initial]="h.saying" />
-        <app-element-force class="tile-element" [horoscope]="h" />
+        <app-element-force class="tile-element" kind="element" [horoscope]="h" />
+        <app-element-force class="tile-force" kind="force" [horoscope]="h" />
       } @else if (horoscope.isLoading()) {
         <div class="card tile-animal loading" aria-busy="true">
+          <p class="card-label">Je Chinese dier</p>
           <div class="sk-head">
             <span class="skeleton sk-picture"></span>
             <div class="sk-lines">
-              <span class="skeleton sk-line sk-short"></span>
               <span class="skeleton sk-line sk-title"></span>
               <span class="skeleton sk-line sk-short"></span>
+              <span class="skeleton sk-line sk-wide"></span>
             </div>
           </div>
           <p class="loading-text">Je dier opzoeken<span aria-hidden="true">…</span></p>
-          <span class="skeleton sk-line"></span>
-          <span class="skeleton sk-line sk-wide"></span>
+          <div class="sk-facts" aria-hidden="true">
+            @for (fact of [1, 2, 3, 4]; track fact) {
+              <span class="skeleton sk-fact"></span>
+            }
+          </div>
+          <div class="sk-chips" aria-hidden="true">
+            @for (chip of [1, 2, 3, 4, 5, 6, 7, 8]; track chip) {
+              <span class="skeleton sk-chip"></span>
+            }
+          </div>
           <div class="sk-chips" aria-hidden="true">
             <span class="skeleton sk-chip"></span>
             <span class="skeleton sk-chip"></span>
@@ -48,31 +58,38 @@
           </div>
         </div>
         <div class="card tile-wisdom loading" aria-hidden="true">
-          <span class="skeleton sk-line sk-short"></span>
-          <span class="skeleton sk-line sk-quote"></span>
-          <span class="skeleton sk-line sk-quote sk-wide"></span>
+          <span class="skeleton sk-line sk-label"></span>
+          <div class="sk-middle">
+            <span class="skeleton sk-line sk-quote"></span>
+            <span class="skeleton sk-line sk-quote sk-wide"></span>
+          </div>
           <span class="skeleton sk-button"></span>
         </div>
-        <div class="tile-element sk-pair" aria-hidden="true">
-          @for (tile of [1, 2]; track tile) {
-            <div class="card loading sk-element">
+        @for (tile of ['tile-element', 'tile-force']; track tile) {
+          <div class="card loading" [class]="tile" aria-hidden="true">
+            <span class="skeleton sk-line sk-label"></span>
+            <div class="sk-row">
               <span class="skeleton sk-badge"></span>
               <div class="sk-lines">
-                <span class="skeleton sk-line sk-short"></span>
-                <span class="skeleton sk-line sk-title"></span>
+                <span class="skeleton sk-line sk-name"></span>
                 <span class="skeleton sk-line"></span>
+                <span class="skeleton sk-line sk-wide"></span>
               </div>
             </div>
-          }
-        </div>
+            <span class="skeleton sk-line sk-rule"></span>
+          </div>
+        }
       } @else if (horoscope.error()) {
-        <section class="card tile-animal problem" aria-labelledby="horoscope-problem">
+        <section class="card tile-problem problem" aria-labelledby="horoscope-problem">
+          <p class="card-label">Je Chinese dier</p>
           <h2 id="horoscope-problem">Je dier kon niet geladen worden</h2>
           <p class="error" role="alert">{{ problem() }}</p>
-          <button type="button" class="btn btn-secondary" (click)="horoscope.reload()">
-            <fa-icon [icon]="faRotateRight" />
-            Opnieuw proberen
-          </button>
+          <div class="card-actions">
+            <button type="button" class="btn btn-secondary" (click)="horoscope.reload()">
+              <fa-icon [icon]="faRotateRight" />
+              Opnieuw proberen
+            </button>
+          </div>
         </section>
       }
 

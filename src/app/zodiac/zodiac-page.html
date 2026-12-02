@@ -23,7 +23,8 @@
   <!-- Always there, outside the busy section: only its text changes. -->
   <p class="sr-only" role="status">{{ status() }}</p>
 
-  <div class="layout">
+  <!-- Desktop: grid and detail side by side, tops aligned, both as tall as the taller one. -->
+  <div class="layout" [class.split]="!animals.error()">
     <section class="animals" aria-labelledby="animals-title" [attr.aria-busy]="animals.isLoading()">
       <h2 id="animals-title" #animalsTitle class="section-title" tabindex="-1">
         De cyclus van twaalf jaar
@@ -33,16 +34,16 @@
         <ul class="grid">
           @for (a of list(); track a.key) {
             @let isCurrent = a === current();
-            @let isChosen = a === selected();
+            @let isShown = a === shown();
             <li>
               <button
                 type="button"
                 class="animal"
                 [class.current]="isCurrent"
-                [attr.aria-current]="isChosen ? 'true' : null"
+                [attr.aria-current]="isShown ? 'true' : null"
                 (click)="select(a.key)"
               >
-                @if (isChosen) {
+                @if (isShown) {
                   <!-- Decoration: aria-current tells the state, the check shows it without colour. -->
                   <span class="check" aria-hidden="true"><fa-icon [icon]="faCheck" /></span>
                 }
@@ -85,8 +86,12 @@
       }
     </section>
 
-    @if (selected(); as a) {
+    @if (shown(); as a) {
+      <!-- Never empty: without a choice in the link it shows the animal of this year. -->
       <div class="panel">
+        <p class="section-title panel-label">
+          {{ selected() ? 'Gekozen dier' : 'Dier van dit jaar' }}
+        </p>
         <app-zodiac-detail
           [animal]="a"
           [isCurrent]="a === current()"
@@ -94,25 +99,15 @@
           (back)="focusChosen()"
         />
       </div>
-    } @else if (animals.hasValue()) {
-      <!-- Desktop only: the empty detail panel next to the grid. -->
-      <div class="panel panel-empty">
-        <section class="card empty" aria-labelledby="empty-title">
-          <span class="empty-icon" aria-hidden="true"><fa-icon [icon]="faHandPointer" /></span>
-          <h2 id="empty-title">Kies een dier</h2>
-          <p class="empty-text">
-            Klik op een van de twaalf dieren voor zijn element, kracht, eigenschappen,
-            geluksgetallen en jaren.
-          </p>
-          @if (current(); as now) {
-            <button type="button" class="btn btn-secondary suggest" (click)="select(now.key)">
-              <span class="suggest-picture" aria-hidden="true">
-                <app-animal-picture [animal]="now" [size]="32" />
-              </span>
-              Begin met het dier van dit jaar: {{ now.name }}
-            </button>
-          }
-        </section>
+    } @else if (animals.isLoading()) {
+      <div class="panel" aria-hidden="true">
+        <span class="skeleton line label-skeleton"></span>
+        <div class="card panel-skeleton">
+          <span class="skeleton circle"></span>
+          <span class="skeleton line"></span>
+          <span class="skeleton line"></span>
+          <span class="skeleton line short"></span>
+        </div>
       </div>
     }
   </div>

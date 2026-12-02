@@ -1,12 +1,18 @@
-/* The layout follows the width of the panel (420px next to the grid, full width below it). */
+/*
+ * The layout follows the width of the panel (half the page next to the grid, full width below
+ * it). The card fills the height it gets: when the grid next to it is taller, the wisdom box
+ * grows, with its buttons pinned to the bottom.
+ */
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   container-type: inline-size;
 }
 
 .detail {
   position: relative;
-  display: grid;
+  flex: 1;
   padding: 0;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
@@ -29,10 +35,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 24px;
-  padding: 32px clamp(20px, 6cqi, 32px) 24px;
+  gap: 12px 20px;
+  padding: 24px var(--card-pad) 20px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--primary-soft), var(--surface));
+  background: var(--primary-soft);
 }
 
 /* A thin primary line on top of the band. */
@@ -51,8 +57,9 @@
   min-width: 0;
 }
 
+/* On the --primary-soft band: --primary-ink and --text keep 4.5:1 in every theme. */
 .order {
-  color: var(--text-2);
+  color: var(--primary-ink);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -64,7 +71,7 @@ h2 {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
-  font-size: clamp(2rem, 1.6rem + 2cqi, 2.75rem);
+  font-size: clamp(1.75rem, 1.4rem + 2cqi, 2.5rem);
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
@@ -73,6 +80,10 @@ h2 .big {
   color: var(--primary-ink);
   font-size: 1.15em;
   line-height: 1;
+}
+
+.head .pinyin {
+  color: var(--text);
 }
 
 h2:focus {
@@ -88,7 +99,7 @@ h2:focus-visible {
 /* "Dier van dit jaar": a fill gets its own text colour. */
 .now {
   justify-self: start;
-  margin-top: 6px;
+  margin-top: 4px;
   padding: 2px 12px;
   border-radius: var(--radius-pill);
   background: var(--primary);
@@ -99,9 +110,24 @@ h2:focus-visible {
 
 /* ── body ── */
 .body {
-  display: grid;
-  gap: 24px;
-  padding: 8px clamp(20px, 6cqi, 32px) clamp(20px, 6cqi, 32px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px var(--card-pad) var(--card-pad);
+}
+
+/* Full width (below the grid): the wisdom box next to the facts, as tall as they are. */
+@container (min-width: 820px) {
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 22rem);
+    gap: var(--gap);
+  }
+
+  .wisdom {
+    margin-top: 12px;
+  }
 }
 
 /* ── facts as a clean definition list ── */
@@ -112,8 +138,8 @@ h2:focus-visible {
 
 .fact {
   display: grid;
-  gap: 10px;
-  padding: 18px 0;
+  gap: 8px;
+  padding: 12px 0;
   min-width: 0;
 }
 
@@ -121,9 +147,9 @@ h2:focus-visible {
   border-top: 1px solid var(--line);
 }
 
-@container (min-width: 560px) {
+@container (min-width: 500px) {
   .fact {
-    grid-template-columns: 12rem minmax(0, 1fr);
+    grid-template-columns: 10.5rem minmax(0, 1fr);
     gap: 16px;
   }
 }
@@ -276,9 +302,12 @@ dd {
 }
 
 /* ── wisdom ── */
+/* Grows into any height left in the card; the buttons stay at its bottom. */
 .wisdom {
-  display: grid;
-  gap: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -336,6 +365,7 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: auto;
 }
 
 .actions .btn {

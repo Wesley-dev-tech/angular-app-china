@@ -1,76 +1,191 @@
 /*
- * Start: a landing layout. Phones and tablets: the introduction, then the form. Desktop
- * (1024px and wider): two columns, the introduction left and the form card right.
+ * Start: one 12-column grid with one gap (--gap).
+ *   desktop (1024px+): hero card 8 + form card 4, the same height; below them three equal
+ *                      feature tiles 4 + 4 + 4, so the 8|4 edge runs through to the tiles.
+ *   tablet:            hero and form full width, the three tiles side by side.
+ *   phones:            one column, every card full width.
  */
 .start {
-  align-items: start;
-  gap: clamp(28px, 4vw, 48px);
+  gap: var(--gap);
 }
 
-/* ── hero ── */
+/* ── hero card ── */
 .hero {
-  display: grid;
-  align-content: start;
   gap: 16px;
-  max-width: 60ch;
 }
 
-.eyebrow-hanzi {
-  font-size: 1.5rem;
+.hero .card-label {
+  margin: 0;
+}
+
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label-hanzi {
+  color: var(--primary-ink);
+  font-size: 1.25rem;
   line-height: 1;
   letter-spacing: 0;
   text-transform: none;
 }
 
 .hero h1 {
-  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.5rem);
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
   line-height: 1.08;
 }
 
-.features {
+.hero .lead {
+  max-width: 60ch;
+}
+
+/* "Dier van dit jaar": a panel that fills the rest of the hero, so the hero ends with content. */
+.year {
+  flex: 1;
   display: grid;
-  gap: 12px;
-  margin: 8px 0 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  gap: 12px 20px;
+  margin-top: 8px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.year-title {
+  grid-column: 1 / -1;
+  font-family: var(--font);
+  line-height: 1.6;
+}
+
+.year-picture {
+  grid-column: 1;
+}
+
+.year-picture-skeleton,
+.year-picture-fallback {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+}
+
+.year-picture-fallback {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 2rem;
+}
+
+.year-body {
+  grid-column: 2;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.year-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.year-hanzi {
+  color: var(--primary-ink);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.year-name .tag {
+  font-family: var(--font);
+}
+
+.year-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+}
+
+.year-fact {
+  min-width: 0;
+}
+
+.year-fact-wide {
+  flex-basis: 100%;
+}
+
+.year-fact dt {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.year-fact dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.year-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.feature {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
+.year-error {
+  color: var(--danger);
   font-weight: 600;
 }
 
-.feature-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  background: var(--primary-soft);
-  color: var(--primary-ink);
-  font-size: 1.125rem;
+.year-note {
+  color: var(--text-2);
 }
 
-.feature-text {
-  min-width: 0;
+/* The link sits at the bottom of the panel (row 3 takes the free space). */
+.year-link {
+  grid-column: 1 / -1;
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
 }
 
-/* ── form ── */
-.form-col {
-  display: grid;
-  min-width: 0;
+.year-link:hover .go-icon {
+  transform: translateX(3px);
 }
 
+.skeleton-line {
+  display: block;
+  width: 60%;
+  height: 14px;
+}
+
+.skeleton-line.wide {
+  width: 40%;
+  height: 26px;
+}
+
+/* ── form card ── */
 .form {
-  display: grid;
   gap: 20px;
-  width: 100%;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+}
+
+.form .card-label {
+  margin: 0;
 }
 
 .form-head {
@@ -105,8 +220,12 @@
   margin-top: 6px;
 }
 
-.go {
-  margin-top: 4px;
+/* Button and privacy note pinned to the bottom, level with the bottom of the hero. */
+.form-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding-top: 0;
 }
 
 .go-icon {
@@ -134,67 +253,102 @@
   color: var(--secondary-ink);
 }
 
-/* ── phones: a shorter hero, the features as a compact list ── */
+/* ── feature tiles: three equal cards ── */
+.features {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  min-width: 0;
+}
+
+.feature-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 1.125rem;
+}
+
+.feature-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 1.0625rem;
+}
+
+.feature-text {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+/* ── phones: a compact panel, the picture above the facts on the narrowest screens ── */
 @media (max-width: 767.98px) {
-  .hero {
-    gap: 12px;
+  .year {
+    gap: 10px 16px;
+    padding: 16px;
   }
 
-  .features {
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  .feature {
-    gap: 10px;
-    font-size: 0.9375rem;
-  }
-
-  .feature-icon {
-    width: 32px;
-    height: 32px;
-    font-size: 0.875rem;
+  .year-name {
+    font-size: 1.25rem;
   }
 }
 
-/* ── tablets: stacked, the features side by side, the form centred ── */
-@media (min-width: 768px) and (max-width: 1023.98px) {
+@media (max-width: 359.98px) {
+  .year {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .year-body {
+    grid-column: 1;
+  }
+}
+
+/* ── desktop: one 12-column grid, hero 8 + form 4 above tiles 4 + 4 + 4 (on tablets the tiles
+   would be too narrow for their titles, so they stay full width like the cards above) ── */
+@media (min-width: 1024px) {
   .features {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
   }
 
-  .feature {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 0.9375rem;
-  }
-
-  .form-col {
-    justify-items: center;
-  }
-
-  .form {
-    max-width: 560px;
-  }
-}
-
-/* ── desktop: two columns ── */
-@media (min-width: 1024px) {
   .start {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: center;
-    column-gap: clamp(48px, 6vw, 96px);
-    min-height: calc(100dvh - var(--header-h) - var(--tabbar-h));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
   }
 
   .hero {
-    gap: 20px;
+    grid-column: span 8;
   }
 
   .form {
-    gap: 22px;
-    padding: 36px;
+    grid-column: span 4;
+  }
+
+  .features {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Small desktops: the 4-column form card is narrow, keep "Toon mijn geluksbericht" on one line. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .go {
+    gap: 8px;
+    padding: 0 14px;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go-icon {
+    transition: none;
   }
 }

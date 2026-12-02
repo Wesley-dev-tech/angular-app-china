@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCheck, faHandPointer, faRotateRight } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
@@ -37,7 +37,6 @@ export class ZodiacPage {
 
   protected readonly faCheck = faCheck;
   protected readonly faRotateRight = faRotateRight;
-  protected readonly faHandPointer = faHandPointer;
 
   protected readonly placeholders = Array.from({ length: 12 }, (_, i) => i);
   protected readonly errorMessage = errorMessage;
@@ -59,7 +58,15 @@ export class ZodiacPage {
     this.list().find((a) => a.years[0] === this.currentYear()),
   );
 
+  /** The animal of `?dier=`; undefined when the link names none (or an unknown one). */
   protected readonly selected = computed(() => this.list().find((a) => a.key === this.dier()));
+
+  /**
+   * The animal in the detail panel: the chosen one, or else the animal of this year, so the
+   * panel is never empty. The default is not written to the link: `?dier=` only appears once
+   * the user picks an animal.
+   */
+  protected readonly shown = computed(() => this.selected() ?? this.current());
 
   /** Text of the polite status message outside the busy section. */
   protected readonly status = computed(() =>
@@ -86,7 +93,7 @@ export class ZodiacPage {
     afterNextRender(() => this.animalsTitle().nativeElement.focus(), { injector: this.injector });
   }
 
-  /** "Ander dier kiezen": back to the button of the chosen animal. */
+  /** "Ander dier kiezen": back to the button of the animal in the panel. */
   protected focusChosen(): void {
     this.host.nativeElement.querySelector<HTMLElement>('.animal[aria-current="true"]')?.focus();
   }

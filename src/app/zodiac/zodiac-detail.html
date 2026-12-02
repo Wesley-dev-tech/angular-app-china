@@ -1,7 +1,7 @@
 @let a = animal();
 <section #card class="card detail" aria-labelledby="detail-title">
   <header class="head">
-    <app-animal-picture class="portrait" [animal]="a" [size]="104" />
+    <app-animal-picture class="portrait" [animal]="a" [size]="88" />
     <div class="titles">
       <p class="order">Dier {{ a.order }} van 12</p>
       <h2 id="detail-title" #heading tabindex="-1">
@@ -59,7 +59,7 @@
 
       <div class="fact">
         <dt>
-          <span class="fact-icon"><fa-icon [icon]="faStar" /></span> Eigenschappen
+          <span class="fact-icon"><fa-icon [icon]="faTags" /></span> Eigenschappen
         </dt>
         <dd>
           <ul class="chips">
