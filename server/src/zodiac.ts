@@ -78,12 +78,17 @@ export function findAnimal(key: AnimalKey): AnimalRecord {
   return ANIMALS.find((a) => a.key === key)!;
 }
 
-/** A random quote or feature of one animal. */
-export function randomSaying(record: AnimalRecord, random: Random = Math.random): Saying {
-  const pool: Saying[] = [
+/** Every quote and feature of one animal, in a fixed order: the quotes, then the features. */
+export function sayingsOf(record: AnimalRecord): Saying[] {
+  return [
     ...record.quotes.map((text) => ({ animal: record.key, kind: 'quote' as const, text })),
     ...record.features.map((text) => ({ animal: record.key, kind: 'feature' as const, text })),
   ];
+}
+
+/** A random quote or feature of one animal. */
+export function randomSaying(record: AnimalRecord, random: Random = Math.random): Saying {
+  const pool = sayingsOf(record);
   return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]!;
 }
 

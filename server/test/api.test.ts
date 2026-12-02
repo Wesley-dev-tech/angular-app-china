@@ -18,6 +18,8 @@ const sunny: Weather = {
   hanzi: '晴',
   timezone: 'Europe/Brussels',
   observedAt: '2026-12-02T10:38:00.000Z',
+  todayMin: 9,
+  todayMax: 18,
 };
 
 class FakeWeather implements WeatherSource {
@@ -66,6 +68,7 @@ describe('index', () => {
           '/api/zodiac',
           '/api/zodiac/:animal',
           '/api/zodiac/:animal/saying',
+          '/api/zodiac/:animal/sayings',
           '/api/horoscope?birthDate=',
         ],
       );
@@ -141,6 +144,22 @@ describe('zodiac', () => {
   test('an unknown animal is a 404', async () => {
     assert.equal((await call('/zodiac/unicorn')).status, 404);
     assert.equal((await call('/zodiac/unicorn/saying')).status, 404);
+    assert.equal((await call('/zodiac/unicorn/sayings')).status, 404);
+  });
+
+  test('gives every saying of an animal: the quotes, then the features', async () => {
+    const res = await call('/zodiac/tiger/sayings');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.length, 6);
+    assert.deepEqual(
+      res.body.map((s: { kind: string }) => s.kind),
+      ['quote', 'quote', 'quote', 'feature', 'feature', 'feature'],
+    );
+    for (const saying of res.body) {
+      assert.equal(saying.animal, 'tiger');
+      assert.ok(saying.text.length > 10);
+    }
+    assert.equal(new Set(res.body.map((s: { text: string }) => s.text)).size, 6);
   });
 
   test('gives a saying that is never cached', async () => {

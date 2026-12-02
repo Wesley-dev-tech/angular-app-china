@@ -11,6 +11,7 @@ import {
   findAnimal,
   horoscopeFor,
   randomSaying,
+  sayingsOf,
   toAnimal,
   type Random,
 } from './zodiac.ts';
@@ -46,6 +47,11 @@ const API_INDEX: ApiIndex = {
       method: 'GET',
       path: '/api/zodiac/:animal/saying',
       description: 'Een willekeurig gezegde of kenmerk van een dier.',
+    },
+    {
+      method: 'GET',
+      path: '/api/zodiac/:animal/sayings',
+      description: 'Alle gezegden en kenmerken van een dier: eerst de gezegden, dan de kenmerken.',
     },
     {
       method: 'GET',
@@ -103,6 +109,12 @@ export function createApp({
   api.get('/zodiac/:animal/saying', (req, res) => {
     const key = v.animalKey(req.params['animal']);
     res.set('Cache-Control', 'no-store').json(randomSaying(findAnimal(key), random));
+  });
+
+  /** Every quote and feature in a fixed order: the app shuffles them itself. */
+  api.get('/zodiac/:animal/sayings', (req, res) => {
+    const key = v.animalKey(req.params['animal']);
+    res.json(sayingsOf(findAnimal(key)));
   });
 
   // Horoscope (animal, element and force of one birth date)

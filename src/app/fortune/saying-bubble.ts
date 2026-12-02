@@ -1,12 +1,23 @@
-import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  resource,
+  untracked,
+  type Signal,
+  type WritableSignal,
+} from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPaw, faQuoteLeft, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey, Saying } from '../api/china.models';
 
 /**
- * Dashboard card: a random quote or characteristic of the animal, set large. "Nieuwe wijsheid"
- * asks the API for another one; a new horoscope starts again from the saying that came with it.
+ * Dashboard card: a quote or characteristic of the animal, set large. "Nieuwe wijsheid" deals
+ * the next one from a shuffled stack of all its wisdoms; a new horoscope starts again from the
+ * saying that came with it.
  */
 @Component({
   selector: 'app-saying-bubble',
@@ -104,17 +115,32 @@ export class SayingBubble {
   /** How many times "Nieuwe wijsheid" was pressed for this horoscope: back to 0 for a new one. */
   private readonly asked = linkedSignal({ source: this.initial, computation: () => 0 });
 
+  /**
+   * The next wisdom from the shuffled stack of the animal: all of them come once before any
+   * comes back, and the one on screen (at first the one of the horoscope) never comes right back.
+   */
   protected readonly next = resource({
     params: () => (this.asked() > 0 ? { animal: this.animal(), n: this.asked() } : undefined),
-    loader: ({ params, abortSignal }) => this.api.saying(params.animal, abortSignal),
+    loader: ({ params, abortSignal }): Promise<Saying> =>
+      this.api.saying(params.animal, abortSignal, untracked(this.saying)),
   });
 
-  /** The last new saying, or the first one; a failed request keeps what was shown. */
-  private readonly shown = linkedSignal<Saying | undefined, Saying>({
-    source: () => (this.next.hasValue() ? this.next.value() : undefined),
-    computation: (fresh, previous) => fresh ?? previous?.value ?? this.initial(),
+  /**
+   * What is on screen: the saying of the horoscope, then the last new one. A failed request
+   * keeps what was shown; a new horoscope starts again from its own saying.
+   */
+  private readonly shown: WritableSignal<Saying> = linkedSignal<
+    { initial: Saying; fresh: Saying | undefined },
+    Saying
+  >({
+    source: () => ({
+      initial: this.initial(),
+      fresh: this.next.hasValue() ? this.next.value() : undefined,
+    }),
+    computation: ({ initial, fresh }, previous) =>
+      fresh ?? (previous?.source.initial === initial ? previous.value : initial),
   });
-  protected readonly saying = computed(() => (this.asked() === 0 ? this.initial() : this.shown()));
+  protected readonly saying: Signal<Saying> = this.shown.asReadonly();
 
   protected readonly problem = computed(() => errorMessage(this.next.error()));
 

@@ -79,7 +79,9 @@ export class ZodiacDetail {
 
   /**
    * A wisdom of the animal right away (so the wisdom box is never an empty frame); every click
-   * on "Nieuwe wijsheid" loads a new one.
+   * on "Nieuwe wijsheid" deals the next one. Every animal has its own shuffled stack (see
+   * ChinaApi.saying): all its wisdoms come once before any comes back, and the one on screen
+   * never comes right back.
    */
   protected readonly saying = resource({
     params: () => ({ key: this.animal().key, n: this.asked() }),

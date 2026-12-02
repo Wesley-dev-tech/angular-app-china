@@ -1,5 +1,6 @@
 import { Service } from '@angular/core';
 import type { Animal, AnimalKey, ApiErrorBody, Horoscope, Saying, Weather } from './china.models';
+import { deal, newDeck, type SayingDeck } from './saying-deck';
 
 /** Same origin: `ng serve` proxies /api to the Express server (proxy.conf.json). */
 const BASE = '/api';
@@ -17,11 +18,14 @@ export class ApiError extends Error {
 }
 
 /**
- * Promise-based client for our REST API on native fetch. It holds no state: components
- * call it from resource() loaders, which pass their abort signal along.
+ * Promise-based client for our REST API on native fetch. Components call it from resource()
+ * loaders, which pass their abort signal along. Its only state is the shuffled stack of wisdoms
+ * of every animal asked for, kept for the whole visit.
  */
 @Service()
 export class ChinaApi {
+  private readonly decks = new Map<AnimalKey, SayingDeck>();
+
   weather(city: string, signal?: AbortSignal): Promise<Weather> {
     return request<Weather>(`${BASE}/weather?${new URLSearchParams({ city })}`, signal);
   }
@@ -34,9 +38,28 @@ export class ChinaApi {
     return request<Animal[]>(`${BASE}/zodiac`, signal);
   }
 
-  /** A random quote or feature of one animal: a new one on every call. */
-  saying(animal: AnimalKey, signal?: AbortSignal): Promise<Saying> {
-    return request<Saying>(`${BASE}/zodiac/${animal}/saying`, signal);
+  /** Every quote and feature of one animal, in a fixed order: the quotes, then the features. */
+  sayings(animal: AnimalKey, signal?: AbortSignal): Promise<Saying[]> {
+    return request<Saying[]>(`${BASE}/zodiac/${animal}/sayings`, signal);
+  }
+
+  /**
+   * The next wisdom of one animal, from a shuffled stack (see saying-deck.ts): every wisdom
+   * comes once, in a random order, before any comes back. `onScreen` is the wisdom shown now
+   * when it did not come from this stack (the one of the horoscope): it is never the next one.
+   * The wisdoms are loaded once per animal.
+   */
+  async saying(animal: AnimalKey, signal?: AbortSignal, onScreen?: Saying): Promise<Saying> {
+    let deck = this.decks.get(animal);
+    if (!deck) {
+      const all = await this.sayings(animal, signal);
+      signal?.throwIfAborted();
+      // Another request may have been first while this one loaded.
+      deck = this.decks.get(animal) ?? newDeck(all);
+    }
+    const next = deal(deck, Math.random, onScreen);
+    this.decks.set(animal, next.deck);
+    return next.saying;
   }
 }
 

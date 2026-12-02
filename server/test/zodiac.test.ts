@@ -8,6 +8,7 @@ import {
   forceOfYear,
   horoscopeFor,
   randomSaying,
+  sayingsOf,
   toAnimal,
 } from '../src/zodiac.ts';
 
@@ -75,6 +76,20 @@ describe('animals', () => {
     assert.deepEqual(snake.years.slice(0, 4), [2025, 2013, 2001, 1989]);
     const horse = toAnimal(animalOfYear(2026), 2026);
     assert.equal(horse.years[0], 2026);
+  });
+
+  test('sayingsOf lists every quote, then every feature', () => {
+    for (const animal of ANIMALS) {
+      const sayings = sayingsOf(animal);
+      assert.deepEqual(
+        sayings.map((s) => s.text),
+        [...animal.quotes, ...animal.features],
+        animal.key,
+      );
+      assert.ok(sayings.every((s) => s.animal === animal.key));
+      assert.equal(sayings.filter((s) => s.kind === 'quote').length, animal.quotes.length);
+      assert.equal(new Set(sayings.map((s) => s.text)).size, sayings.length, animal.key);
+    }
   });
 
   test('randomSaying picks from quotes and features', () => {
