@@ -130,10 +130,19 @@
 
 @media (max-width: 767.98px) {
   :root {
-    --tabbar-h: 80px;
+    --tabbar-h: 84px;
     --header-h: 60px;
     --gap: 16px;
     --card-pad: 20px;
+  }
+}
+
+/* A phone on its side: the header scrolls away (it covers nothing, so --header-h is 0) and the
+   tab bar is compact: 48px bar + 8px margin + 8px air. */
+@media (max-width: 767.98px) and (max-height: 500px) {
+  :root {
+    --tabbar-h: 64px;
+    --header-h: 0px;
   }
 }
 

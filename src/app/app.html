@@ -8,32 +8,45 @@
       <span class="sr-only">, naar de start</span>
     </a>
 
-    <!-- One menu: pills in the header from 768px, a fixed tab bar at the bottom below that. -->
-    <nav class="main-nav" aria-label="Hoofdmenu">
+    <!-- One menu: pills in the header from 768px, a fixed tab bar at the bottom below that.
+         On phones one piece of glass marks the current tab and slides along (also during a swipe). -->
+    <nav
+      class="main-nav"
+      aria-label="Hoofdmenu"
+      [class.is-swiping]="swiping()"
+      [style.--tab-pos]="indicatorPosition()"
+    >
+      <span class="nav-indicator" [class.is-hidden]="activeTab() < 0" aria-hidden="true"></span>
       <a
+        #tab
         routerLink="/"
         routerLinkActive="active"
         [routerLinkActiveOptions]="homeMatch"
         ariaCurrentWhenActive="page"
+        (isActiveChange)="tabActive(0, $event)"
       >
         <span class="nav-icon"><fa-icon [icon]="faHouse" /></span>
         <span class="nav-label">Start</span>
       </a>
       <a
+        #tab
         routerLink="/horoscoop"
         [queryParams]="lastProfile()"
         routerLinkActive="active"
         [routerLinkActiveOptions]="tabMatch"
         ariaCurrentWhenActive="page"
+        (isActiveChange)="tabActive(1, $event)"
       >
         <span class="nav-icon"><fa-icon [icon]="faScroll" /></span>
         <span class="nav-label">Mijn geluk</span>
       </a>
       <a
+        #tab
         routerLink="/dierenriem"
         routerLinkActive="active"
         [routerLinkActiveOptions]="tabMatch"
         ariaCurrentWhenActive="page"
+        (isActiveChange)="tabActive(2, $event)"
       >
         <span class="nav-icon"><fa-icon [icon]="faDragon" /></span>
         <span class="nav-label">Dierenriem</span>
@@ -42,7 +55,15 @@
   </div>
 </header>
 
-<main id="inhoud" tabindex="-1">
+<!-- On phones a sideways swipe over the page goes to the neighbouring tab (an extra to a tap). -->
+<main
+  id="inhoud"
+  tabindex="-1"
+  appSwipeTabs
+  [canSwipePrevious]="activeTab() > 0"
+  [canSwipeNext]="activeTab() >= 0 && activeTab() < tabCount - 1"
+  (swipeTab)="swipeTo($event)"
+>
   <router-outlet />
 </main>
 

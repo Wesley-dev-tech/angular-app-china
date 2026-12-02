@@ -217,26 +217,64 @@
 }
 
 /* Small screens: logo in the header, the menu becomes a bottom tab bar */
+.nav-indicator {
+  display: none;
+}
+
 @media (max-width: 767.98px) {
-  /* A floating tab bar of liquid glass, clear of the screen edges (like iOS) and on the same
-     gutter as the cards, so its edges line up with theirs. --tabbar-h is the room it takes at
-     the bottom of the page: 64px bar + 10px margin + 6px air. */
+  /*
+   * A floating tab bar, 12px clear of the screen edges. Sober frosted glass: one flat fill of
+   * the surface at 95% (so every label keeps 4.5:1 whatever scrolls underneath, even the darkest
+   * tile), a blur of what lies behind, a 1px line and the soft shadow of the cards. No highlight,
+   * no gradient. --tabbar-h (84px) is the room it takes at the bottom of the page: 64px bar +
+   * 12px margin + 8px air.
+   */
   .main-nav {
+    --bar-inset: 6px;
     position: fixed;
-    left: var(--gutter);
-    right: var(--gutter);
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     z-index: 20;
-    gap: 2px;
+    gap: 0;
     height: 64px;
-    padding: 5px;
-    border-radius: 32px;
-    background: var(--glass-panel);
-    box-shadow: var(--glass-shadow);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
   }
 
-  /* Every tab takes a third of the bar (the whole third is the touch target), icon and label
-     centred, the label under the icon. */
+  /*
+   * The current tab: one flat pill in the pale primary colour, a third of the bar minus 6px on
+   * every side, so icon and label sit well inside it. It slides from tab to tab, and follows a
+   * swipe over the page (--tab-pos, in tabs, set by the app).
+   */
+  .nav-indicator {
+    display: block;
+    position: absolute;
+    top: var(--bar-inset);
+    bottom: var(--bar-inset);
+    left: var(--bar-inset);
+    width: calc(100% / 3 - 2 * var(--bar-inset));
+    border-radius: 15px;
+    background: var(--primary-soft);
+    transform: translateX(calc(var(--tab-pos, 0) * (100% + 2 * var(--bar-inset))));
+    transition: transform 0.28s var(--ease);
+  }
+
+  /* During a swipe the pill follows the finger directly. */
+  .main-nav.is-swiping .nav-indicator {
+    transition: none;
+  }
+
+  .nav-indicator.is-hidden {
+    visibility: hidden;
+  }
+
+  /* Three equal columns, icon above label, centred; the whole column is the touch target. */
   .main-nav a {
     flex: 1 1 0;
     min-width: 0;
@@ -244,20 +282,22 @@
     justify-content: center;
     gap: 4px;
     height: 100%;
-    padding: 0 2px;
-    border-radius: 27px;
+    padding: 0 var(--bar-inset);
+    border-radius: 18px;
     font-size: 0.75rem;
-    font-weight: 600;
   }
 
-  /* The current page is marked compactly: a small pill of raised glass around the icon only,
-     not the whole third. The tab itself stays clear. */
+  /* No glass of their own: the pill behind marks the current tab. */
   .main-nav a.active,
   .main-nav a:hover {
     background: none;
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  .main-nav a.active {
+    color: var(--primary-ink);
   }
 
   .main-nav a::after {
@@ -269,42 +309,85 @@
   }
 
   .nav-icon {
-    width: 52px;
-    height: 28px;
-    border-radius: var(--radius-pill);
+    width: 20px;
+    height: 20px;
     font-size: 1.125rem;
-    transition:
-      background-color 0.2s var(--ease),
-      box-shadow 0.2s var(--ease);
   }
 
-  /* Raised glass with a hint of the primary colour, as a quiet button on hover. */
-  .main-nav a.active .nav-icon {
-    background: color-mix(in srgb, var(--primary-soft) 70%, var(--glass-bg));
-    box-shadow: var(--glass-shadow);
-  }
-
-  @media (hover: hover) {
-    .main-nav a:hover:not(.active) .nav-icon {
-      background: var(--glass-bg);
-      box-shadow: var(--glass-edge);
-    }
-  }
-
-  /* The label is never cut off: the longest one fits a third of the bar down to 280px wide, and
-     the descenders (the g of "geluk") hang below the trimmed text box, so nothing may clip. */
+  /* The label is never cut off: the longest one fits its pill down to 280px wide. Its box runs
+     from the cap height down to the descenders (the g of "geluk"), so icon and label together
+     sit in the middle of the pill, with the same room above and below. */
   .nav-label {
-    max-width: 100%;
-    overflow: visible;
-    white-space: nowrap;
+
   }
 
   .main-nav a.active .nav-label {
     font-weight: 700;
   }
+
+  /* A solid bar where the blur is missing, or less transparency or more contrast is asked. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .main-nav {
+      background: var(--surface);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .main-nav {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .main-nav {
+      background: var(--surface);
+      border-color: var(--field-border);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .nav-indicator {
+      box-shadow: inset 0 0 0 1px var(--primary-ink);
+    }
+  }
+
+  /* A sideways swipe over the page is ours (it goes to the next tab); scrolling up and down and
+     zooming stay with the browser. */
+  main {
+    touch-action: pan-y pinch-zoom;
+  }
 }
 
-/* The narrowest phones: slightly smaller labels, so "Dierenriem" still fits. */
+/*
+ * Low screens (a phone on its side): the header scrolls away with the page and the tab bar is
+ * compact, 48px with icon and label side by side, 8px from the bottom. --tabbar-h follows
+ * (src/styles.css), so the room under the page and the scroll padding shrink with it.
+ */
+@media (max-width: 767.98px) and (max-height: 500px) {
+  /* Not sticky: --header-h is 0 here (what the header covers), the header keeps its 60px. */
+  .site-header {
+    position: relative;
+    height: 60px;
+  }
+
+  .main-nav {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    height: 48px;
+  }
+
+  .main-nav a {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .nav-label {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+/* The narrowest phones: slightly smaller labels, so "Dierenriem" keeps its margin in the pill. */
 @media (max-width: 359.98px) {
   .main-nav a {
     font-size: 0.6875rem;
@@ -319,7 +402,7 @@ main {
 }
 
 /* Footer: one row on the page container: logo, meaning of the name, copyright. Every item is on
-   the same baseline as the wordmark; below 1120px it stacks, left aligned. */
+   the same baseline as the wordmark; below 1120px it stacks, left aligned (centred on phones). */
 .site-footer {
   width: 100%;
   border-top: 1px solid var(--line);
@@ -383,6 +466,51 @@ main {
   flex: none;
 }
 
+/*
+ * Phones: logo, meaning and copyright stacked and centred on one axis, 12px apart, on the page
+ * container and gutter of the cards above; 24px above and below. The room for the floating tab
+ * bar lies below the footer, set once on the host (--tabbar-h + the safe area).
+ */
+@media (max-width: 767.98px) {
+  .footer-inner {
+    align-items: center;
+    gap: 12px;
+    padding-block: 24px;
+    text-align: center;
+    container: footer / inline-size;
+  }
+
+  /* Two or three even lines, never one word alone on the last. */
+  .tagline {
+    max-width: 34ch;
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+
+  /* Copyright and credit under each other where they do not fit on one line, no divider. */
+  .copyright {
+    flex-direction: column;
+    align-items: center;
+    row-gap: 4px;
+    overflow: visible;
+  }
+
+  .credit::before {
+    content: none;
+  }
+
+  /* Side by side as soon as both fit on one line (measured: 288px), with the thin divider. */
+  @container footer (min-width: 290px) {
+    .copyright {
+      flex-direction: row;
+    }
+
+    .credit::before {
+      content: '';
+    }
+  }
+}
+
 /* One row from 1120px: the widest that the three parts need on one line (1103px). */
 @media (min-width: 1120px) {
   .footer-inner {
@@ -418,7 +546,8 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .skip-link,
   .main-nav a,
-  .nav-icon {
+  .nav-icon,
+  .nav-indicator {
     transition: none;
   }
 }

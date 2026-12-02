@@ -1,10 +1,27 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { BRAND } from './brand/brand';
 import { Profile } from './profile/profile';
 import { ProfileStore } from './profile/profile.store';
+
+@Component({ template: '<p class="page">Page</p>' })
+class Page {}
+
+/** The test DOM has no PointerEvent: an Event with the fields the swipe reads. */
+function pointer(type: string, x: number, time: number, pointerType = 'touch'): Event {
+  const event = new Event(type, { bubbles: true });
+  Object.defineProperties(event, {
+    pointerType: { value: pointerType },
+    pointerId: { value: 1 },
+    isPrimary: { value: true },
+    clientX: { value: x },
+    clientY: { value: 0 },
+    timeStamp: { value: time },
+  });
+  return event;
+}
 
 describe('App', () => {
   const last = signal<Profile | null>(null);
@@ -14,7 +31,11 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        provideRouter([]),
+        provideRouter([
+          { path: '', component: Page },
+          { path: 'horoscoop', component: Page },
+          { path: 'dierenriem', component: Page },
+        ]),
         { provide: ProfileStore, useValue: { last: last.asReadonly() } },
       ],
     }).compileComponents();
@@ -118,5 +139,91 @@ describe('App', () => {
     expect(
       root.querySelectorAll('nav[aria-label="Hoofdmenu"] fa-icon svg[aria-hidden="true"]'),
     ).toHaveLength(3);
+  });
+
+  describe('swiping between the tabs on a phone', () => {
+    let phone = true;
+
+    beforeEach(() => {
+      phone = true;
+      window.matchMedia = vi.fn((query: string) => ({
+        matches: query.includes('max-width') && phone,
+      })) as unknown as typeof window.matchMedia;
+    });
+
+    async function open(url: string) {
+      const fixture = TestBed.createComponent(App);
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      return { fixture, router, root, main: root.querySelector('main')! };
+    }
+
+    async function swipe(
+      fixture: { whenStable(): Promise<unknown> },
+      target: Element,
+      dx: number,
+      pointerType = 'touch',
+    ): Promise<void> {
+      target.dispatchEvent(pointer('pointerdown', 0, 1000, pointerType));
+      target.dispatchEvent(pointer('pointermove', dx / 4, 1050, pointerType));
+      target.dispatchEvent(pointer('pointermove', dx, 1150, pointerType));
+      target.dispatchEvent(pointer('pointerup', dx, 1200, pointerType));
+      await fixture.whenStable();
+    }
+
+    function indicatorAt(root: HTMLElement): string {
+      return root.querySelector<HTMLElement>('nav.main-nav')!.style.getPropertyValue('--tab-pos');
+    }
+
+    it('places the indicator under the current tab', async () => {
+      const { root } = await open('/dierenriem');
+
+      expect(root.querySelector('nav .nav-indicator')?.getAttribute('aria-hidden')).toBe('true');
+      expect(indicatorAt(root)).toBe('2');
+    });
+
+    it('goes to the next tab on a swipe to the left, with the same link as the tab', async () => {
+      last.set({ name: 'Wesley', birthDate: '1990-05-12', city: 'Balen' });
+      const { fixture, router, root, main } = await open('/');
+
+      await swipe(fixture, main.querySelector('.page')!, -90);
+
+      const link = new URL(tabLinks(root)[1]!.href);
+      expect(router.url).toBe(link.pathname + link.search);
+      expect(router.url).toContain('/horoscoop?');
+      expect(indicatorAt(root)).toBe('1');
+    });
+
+    it('goes to the previous tab on a swipe to the right', async () => {
+      const { fixture, router, main } = await open('/dierenriem');
+
+      await swipe(fixture, main, 90);
+
+      expect(router.url).toBe('/horoscoop');
+    });
+
+    it('does not wrap around at the first and the last tab', async () => {
+      const start = await open('/');
+      await swipe(start.fixture, start.main, 90);
+      expect(start.router.url).toBe('/');
+
+      await start.router.navigateByUrl('/dierenriem');
+      await start.fixture.whenStable();
+      await swipe(start.fixture, start.main, -90);
+      expect(start.router.url).toBe('/dierenriem');
+    });
+
+    it('does nothing on a short swipe, with a mouse or from 768px', async () => {
+      const { fixture, router, main } = await open('/horoscoop');
+
+      await swipe(fixture, main, -20);
+      await swipe(fixture, main, -90, 'mouse');
+      phone = false;
+      await swipe(fixture, main, -90);
+
+      expect(router.url).toBe('/horoscoop');
+    });
   });
 });
