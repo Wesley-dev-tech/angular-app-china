@@ -15,7 +15,7 @@ import { faCheck, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
-import { chineseYear, recentYear } from './zodiac';
+import { chineseYear, cycleYear } from './zodiac';
 import { ZodiacDetail } from './zodiac-detail';
 
 /** Screen 3: the twelve animals of the Chinese zodiac, and the details of one of them. */
@@ -40,7 +40,8 @@ export class ZodiacPage {
 
   protected readonly placeholders = Array.from({ length: 12 }, (_, i) => i);
   protected readonly errorMessage = errorMessage;
-  protected readonly recentYear = recentYear;
+  /** Each animal's year in the current cycle, so the grid reads in order (Rat 2020 to Pig 2031). */
+  protected readonly cycleYear = cycleYear;
 
   protected readonly animals = resource({
     loader: ({ abortSignal }) => this.api.animals(abortSignal),

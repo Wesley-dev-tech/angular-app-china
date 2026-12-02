@@ -186,7 +186,7 @@
     var(--shadow);
 }
 
-/* --text-2 is not 4.5:1 on --primary-soft in every theme: the full text colour is. */
+/* --text-2 is not 4.5:1 on --primary-soft: the full text colour is. */
 .animal[aria-current='true'] .chinese,
 .animal[aria-current='true'] .chinese .pinyin,
 .animal[aria-current='true'] .year {

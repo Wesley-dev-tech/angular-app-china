@@ -57,7 +57,7 @@
   min-width: 0;
 }
 
-/* On the --primary-soft band: --primary-ink and --text keep 4.5:1 in every theme. */
+/* On the --primary-soft band: --primary-ink and --text keep 4.5:1. */
 .order {
   color: var(--primary-ink);
   font-size: 0.75rem;
@@ -211,7 +211,7 @@ dd {
   line-height: 1;
 }
 
-/* The five element colours are fixed in every theme and carry white text at 4.5:1 or more. */
+/* The five element colours are fixed and carry white text at 4.5:1 or more. */
 .element {
   color: var(--on-element);
 }

@@ -56,7 +56,7 @@
                   <span class="pinyin">{{ a.pinyin }}</span>
                 </span>
                 <span class="year">
-                  <span class="sr-only">, laatste jaar </span>{{ recentYear(a, currentYear()) }}
+                  <span class="sr-only">, jaar in deze cyclus </span>{{ cycleYear(a, list()) }}
                 </span>
                 @if (isCurrent) {
                   <span class="tag tag-accent now"><span class="sr-only">, </span>dit jaar</span>

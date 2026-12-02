@@ -1,0 +1,38 @@
+import type { Animal } from '../api/china.models';
+import { chineseYear, cycleYear, yearsUpTo } from './zodiac';
+
+/** Twelve animals like the API in 2026: years newest first, up to the current Chinese year. */
+function animals(current = 2026): Animal[] {
+  return Array.from({ length: 12 }, (_, i) => {
+    const order = i + 1;
+    // 2020 was a rat year: the newest year of each animal up to `current`.
+    let latest = 2020 + i;
+    while (latest > current) latest -= 12;
+    while (latest + 12 <= current) latest += 12;
+    return {
+      order,
+      years: Array.from({ length: 5 }, (_, n) => latest - n * 12),
+    } as unknown as Animal;
+  });
+}
+
+describe('zodiac years', () => {
+  const list = animals();
+
+  it('finds the current Chinese year', () => {
+    expect(chineseYear(list)).toBe(2026);
+  });
+
+  it('gives the twelve animals their year in this cycle, in chronological order', () => {
+    const years = list.map((a) => cycleYear(a, list));
+
+    expect(years).toEqual([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031]);
+  });
+
+  it('lists the years of an animal oldest first, up to the current year', () => {
+    const horse = list[6]!;
+
+    expect(yearsUpTo(horse, 2026)).toEqual([1978, 1990, 2002, 2014, 2026]);
+    expect(yearsUpTo(horse, 2025)).toEqual([1978, 1990, 2002, 2014]);
+  });
+});

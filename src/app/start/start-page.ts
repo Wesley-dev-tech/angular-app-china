@@ -28,7 +28,7 @@ import {
 import { ProfileStore } from '../profile/profile.store';
 import { chineseYearOf } from '../fortune/animal-card';
 import { DatePicker } from '../ui/date-picker/date-picker';
-import { chineseYear } from '../zodiac/zodiac';
+import { chineseYear, cycleYear, yearsUpTo } from '../zodiac/zodiac';
 
 /** A validator result from a "problem" function: null when the value is fine. */
 const asError = (kind: string, message: string | null) => (message ? { kind, message } : null);
@@ -92,7 +92,8 @@ export class StartPage {
     const animal = list.find((a) => a.years[0] === year);
     // Next year's animal last came round twelve years before next year.
     const next = list.find((a) => a.years[0] === year - 11);
-    return animal ? { year, animal, next } : undefined;
+    // Its years oldest first, so the list reads in chronological order.
+    return animal ? { year, animal, next, years: yearsUpTo(animal, year) } : undefined;
   });
 
   /**
@@ -102,9 +103,7 @@ export class StartPage {
   protected readonly cycle = computed(() => {
     if (!this.animals.hasValue()) return [];
     const list = [...this.animals.value()].sort((a, b) => a.order - b.order);
-    const start = list[0]?.years[0];
-    if (start === undefined) return [];
-    return list.map((animal) => ({ animal, year: start + animal.order - 1 }));
+    return list.map((animal) => ({ animal, year: cycleYear(animal, list) }));
   });
 
   /** Your animal, as soon as the birth date is valid: shown in the form before GO. */

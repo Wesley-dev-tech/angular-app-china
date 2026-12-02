@@ -23,6 +23,7 @@ import {
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { Animal } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
+import { yearsUpTo } from './zodiac';
 
 /** The details of one animal: element, force, traits, lucky numbers, years and a wisdom. */
 @Component({
@@ -56,8 +57,8 @@ export class ZodiacDetail {
   protected readonly faRotateRight = faRotateRight;
   protected readonly faArrowLeft = faArrowLeft;
 
-  /** The years up to now; the API gives them newest first. */
-  protected readonly years = computed(() => this.animal().years.filter((y) => y <= this.year()));
+  /** The years up to now, oldest first (the API gives them newest first). */
+  protected readonly years = computed(() => yearsUpTo(this.animal(), this.year()));
 
   /** How many wisdoms were asked for this animal: back to 0 when another animal is chosen. */
   private readonly asked = linkedSignal({

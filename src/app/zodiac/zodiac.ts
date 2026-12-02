@@ -9,7 +9,17 @@ export function chineseYear(animals: readonly Animal[]): number {
   return Math.max(...animals.map((a) => a.years[0] ?? -Infinity));
 }
 
-/** The most recent year of an animal up to `year` (the API lists them newest first). */
-export function recentYear(animal: Animal, year: number): number | undefined {
-  return animal.years.find((y) => y <= year);
+/**
+ * The year of an animal in the current twelve-year cycle, which starts with the Rat: with a Rat
+ * year of 2020 that is 2020 for the Rat up to 2031 for the Pig, so the animals in their order
+ * read chronologically.
+ */
+export function cycleYear(animal: Animal, animals: readonly Animal[]): number | undefined {
+  const ratYear = animals.find((a) => a.order === 1)?.years[0];
+  return ratYear === undefined ? undefined : ratYear + animal.order - 1;
+}
+
+/** The years of an animal up to `year`, oldest first (the API lists them newest first). */
+export function yearsUpTo(animal: Animal, year: number): number[] {
+  return animal.years.filter((y) => y <= year).sort((a, b) => a - b);
 }
