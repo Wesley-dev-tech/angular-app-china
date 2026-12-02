@@ -1,4 +1,6 @@
 import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faClock } from '@fortawesome/free-regular-svg-icons';
 
 /**
  * Date and time right now, ticking every second, in the time zone of the city
@@ -6,8 +8,10 @@ import { Component, computed, DestroyRef, inject, input, signal } from '@angular
  */
 @Component({
   selector: 'app-live-clock',
+  imports: [FaIconComponent],
   template: `
     <p class="time">
+      <fa-icon class="clock" [icon]="faClock" />
       <time [attr.datetime]="iso()">{{ time() }}</time>
       @if (zoneName(); as zone) {
         <span class="zone">{{ zone }}</span>
@@ -17,22 +21,37 @@ import { Component, computed, DestroyRef, inject, input, signal } from '@angular
     <p class="lunar" lang="zh-Hans">{{ lunar() }}</p>
   `,
   styles: `
-    :host { display: grid; gap: 2px; }
+    :host { display: grid; gap: 4px; }
     .time {
-      font-size: 40px;
-      font-weight: 300;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 2.5rem;
+      font-weight: 700;
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.02em;
     }
-    .zone { margin-left: 6px; font-size: 14px; font-weight: 500; color: var(--text-2); }
-    .date { font-weight: 500; }
-    .lunar { color: var(--text-2); font-size: 14px; }
+    .clock { font-size: 1.25rem; color: var(--red); }
+    .zone {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .date { font-weight: 600; }
+    .lunar { color: var(--ink-2); font-size: 0.875rem; }
   `,
 })
 export class LiveClock {
   /** IANA time zone, e.g. "Asia/Shanghai". Empty: the browser's own. */
   readonly timeZone = input<string | undefined>();
+
+  protected readonly faClock = faClock;
 
   private readonly now = signal(Date.now());
 

@@ -1,9 +1,12 @@
 import { Component, input } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faYinYang } from '@fortawesome/free-solid-svg-icons';
 import type { Horoscope } from '../api/china.models';
 
-/** The element and the force (yin/yang) of the birthday, as two WeChat list cells. */
+/** The element and the force (yin/yang) of the birthday, as two list cells. */
 @Component({
   selector: 'app-element-force',
+  imports: [FaIconComponent],
   template: `
     @let h = horoscope();
     <h2 class="section-title">
@@ -24,7 +27,7 @@ import type { Horoscope } from '../api/china.models';
       </li>
       <li class="cell">
         <span class="glyph force" [class.yang]="h.force.key === 'yang'" aria-hidden="true">
-          <span class="taiji">☯</span>
+          <fa-icon class="taiji" [icon]="faYinYang" />
           <span lang="zh-Hans">{{ h.force.hanzi }}</span>
         </span>
         <div class="cell-body">
@@ -40,31 +43,39 @@ import type { Horoscope } from '../api/china.models';
   styles: `
     :host { display: grid; gap: 8px; }
     ul { margin: 0; padding: 0; list-style: none; }
-    .cell { align-items: flex-start; }
-    .title strong { font-weight: 600; }
-    .title .pinyin { margin-left: 6px; }
+    .cell { align-items: flex-start; gap: 16px; padding-block: 16px; }
+    .cell-body { display: grid; gap: 4px; }
+    .title { font-weight: 600; }
+    .title strong { font-family: var(--font-display); font-weight: 700; }
+    .title .pinyin { margin-left: 8px; }
     .glyph {
+      position: relative;
       flex: none;
       display: grid;
       place-items: center;
       width: 48px;
       height: 48px;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       color: #fff;
-      font-family: var(--font-hanzi);
-      font-size: 26px;
-      font-weight: 700;
+      font-family: var(--font-brush);
+      font-size: 1.75rem;
+      line-height: 1;
     }
-    .element[data-element='wood'] { background: #2e7d32; }
-    .element[data-element='fire'] { background: #c62828; }
-    .element[data-element='earth'] { background: #8d6e00; }
-    .element[data-element='metal'] { background: #546e7a; }
-    .element[data-element='water'] { background: #1565c0; }
-    .force { position: relative; background: #191919; }
-    .force.yang { background: #fff8e1; color: #191919; box-shadow: inset 0 0 0 1px #e0c97a; }
-    .taiji { position: absolute; top: 1px; right: 3px; font-size: 12px; font-family: var(--font); }
+    /* The five elements: every --el-* colour carries white text at 4.5:1 or more. */
+    .element[data-element='wood'] { background: var(--el-wood); }
+    .element[data-element='fire'] { background: var(--el-fire); }
+    .element[data-element='earth'] { background: var(--el-earth); }
+    .element[data-element='metal'] { background: var(--el-metal); }
+    .element[data-element='water'] { background: var(--el-water); }
+    /* Yin: ink with white; yang: paper with ink and a gold ring. */
+    .force { background: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+    .force.yang { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--gold); }
+    .taiji { position: absolute; top: 4px; right: 4px; font-size: 0.625rem; color: var(--gold); }
+    .force.yang .taiji { color: var(--gold-ink); }
   `,
 })
 export class ElementForce {
   readonly horoscope = input.required<Horoscope>();
+
+  protected readonly faYinYang = faYinYang;
 }

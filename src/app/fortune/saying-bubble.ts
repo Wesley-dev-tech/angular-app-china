@@ -1,4 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faQuoteLeft, faRotateRight, faStar } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey, Saying } from '../api/china.models';
 
@@ -8,14 +10,17 @@ import type { AnimalKey, Saying } from '../api/china.models';
  */
 @Component({
   selector: 'app-saying-bubble',
+  imports: [FaIconComponent],
   template: `
     <div class="msg">
       <span class="avatar" lang="zh-Hans" aria-hidden="true">签</span>
       <div class="bubble">
         <p class="kind">
           @if (saying().kind === 'quote') {
+            <fa-icon [icon]="faQuoteLeft" />
             <span lang="zh-Hans" aria-hidden="true">箴言</span> Wijsheid
           } @else {
+            <fa-icon [icon]="faStar" />
             <span lang="zh-Hans" aria-hidden="true">特点</span> Eigenschap
           }
         </p>
@@ -29,7 +34,7 @@ import type { AnimalKey, Saying } from '../api/china.models';
           [disabled]="next.isLoading()"
           (click)="more()"
         >
-          <span aria-hidden="true">🔄</span>
+          <fa-icon [icon]="faRotateRight" [animation]="next.isLoading() ? 'spin' : undefined" />
           {{ next.isLoading() ? 'Even schudden…' : 'Nieuwe quote' }}
           <span lang="zh-Hans" aria-hidden="true">换一句</span>
         </button>
@@ -37,14 +42,31 @@ import type { AnimalKey, Saying } from '../api/china.models';
     </div>
   `,
   styles: `
-    .kind { font-size: 13px; color: var(--text-2); }
-    .text { margin: 4px 0 10px; font-size: 17px; }
-    .again { min-height: 40px; padding: 0 14px; font-size: 15px; }
-    .error { margin-bottom: 8px; }
+    .bubble { display: grid; gap: 8px; justify-items: start; }
+    .kind {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--red);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .text {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+    .again { min-height: 44px; padding: 0 16px; font-size: 0.9375rem; gap: 8px; }
   `,
 })
 export class SayingBubble {
   private readonly api = inject(ChinaApi);
+
+  protected readonly faQuoteLeft = faQuoteLeft;
+  protected readonly faStar = faStar;
+  protected readonly faRotateRight = faRotateRight;
 
   readonly animal = input.required<AnimalKey>();
   /** The saying that came with the horoscope. */

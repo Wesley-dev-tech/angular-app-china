@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">FuXin</title>
+  <!-- Zegel (印章) in lakrood met een fijne gouden rand. -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#A4161A"/>
+  <rect x="6.5" y="6.5" width="51" height="51" rx="12" fill="none" stroke="#E0A526" stroke-width="1.5" opacity=".55"/>
+  <!-- Geluksmunt: rond met een vierkant gat (天圆地方, hemel rond, aarde vierkant). -->
+  <circle cx="32" cy="32" r="18" fill="#E0A526"/>
+  <circle cx="32" cy="32" r="14" fill="none" stroke="#A4161A" stroke-width="1.5" opacity=".35"/>
+  <rect x="25.5" y="25.5" width="13" height="13" rx="2" fill="#A4161A"/>
+  <!-- Vier slagen rond het gat: de vier windrichtingen, zoals de tekens op een munt. -->
+  <g fill="#7F1013">
+    <rect x="30.5" y="16.5" width="3" height="5.5" rx="1.5"/>
+    <rect x="30.5" y="42" width="3" height="5.5" rx="1.5"/>
+    <rect x="16.5" y="30.5" width="5.5" height="3" rx="1.5"/>
+    <rect x="42" y="30.5" width="5.5" height="3" rx="1.5"/>
+  </g>
+</svg>

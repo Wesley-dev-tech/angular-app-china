@@ -1,141 +1,100 @@
-# 福信 FuXin - house style
+# 福信 FuXin · Huisstijl "Lak & Goud"
 
-> **福信 FuXin** · your weather and Chinese horoscope, in one lucky message
-
-FuXin (福信, _fú xìn_) means "lucky message". The app looks and feels like **WeChat** (微信,
-_wēixìn_): a calm light grey screen, white list cells, chat bubbles and a tab bar. Chinese
-characters are the decoration; red seals and gold give it the warmth of a New Year greeting.
-Everything you read is in Dutch.
+FuXin (福信, *fú xìn*, "geluksbericht") geeft je het weer van nu, je Chinese dier, je element en een
+wijsheid. De huisstijl is modern en strak, met twee Chinese accenten: het lakrood van een zegel en het
+goud van een geluksmunt. Veel rust en witruimte, één accentkleur per scherm.
 
 ## Logo
 
-A **red seal** with the character 福 (_fú_, luck) in white, next to the wordmark.
+![FuXin-merkteken](../public/brand/fuxin-icon-512.png)
 
-| Use        | Where                                                           |
-| ---------- | --------------------------------------------------------------- |
-| Top bar    | `.brand-mark` + `福信 FuXin` in `src/app/app.html`              |
-| Start page | two seals, 福 in red and 信 in green, slightly tilted (`start`) |
-| Favicon    | `public/favicon.svg` (red rounded square, white 福)             |
+Het merkteken is een **zegel (印章)** in lakrood met daarin een **geluksmunt**: rond met een vierkant
+gat. Volgens de traditie staat de cirkel voor de hemel en het vierkant voor de aarde (天圆地方). Zo'n
+munt is in China een klassiek symbool voor voorspoed en sluit aan bij 福, het teken voor geluk.
 
-**Wordmark:** `福信` + `FuXin`, system font, semibold (600), 17px in the top bar.
+| Bestand | Gebruik |
+| --- | --- |
+| `public/brand/fuxin-mark.svg` | Merkteken met details (fijne gouden rand, muntring, vier slagen). In de app via `<app-logo>`. |
+| `public/favicon.svg` | Vereenvoudigd merkteken voor 16–32 px (browsertab). |
+| `public/favicon.ico` | 16, 32 en 48 px, voor browsers zonder SVG-favicon. |
+| `public/apple-touch-icon.png` | 180 px, startscherm iOS (volle vlak, zonder transparante hoeken). |
+| `public/brand/fuxin-icon-512.png` | 512 px, deelafbeelding (`og:image`) en documentatie. |
 
-Don't: rotate the seal 180° (the upside-down 福 is a door decoration, not our logo), put the seal
-on green, or add other characters to it.
+**Woordmerk.** Naast het merkteken staat `福信` in penseelschrift (Ma Shan Zheng, lakrood) en `FuXin`
+in Noto Serif SC Black (inkt). In Angular: `<app-logo />` (`src/app/brand/logo.ts`), met de inputs
+`size`, `wordmark` en `priority`. Het merkteken wordt geladen met `NgOptimizedImage`.
 
-## Colours
+**Regels.** Laat rond het logo minstens de helft van de merktekenbreedte vrij. Het merkteken komt altijd
+op een lichte achtergrond (papier of wit). Niet uitrekken, draaien of hertekenen, en geen andere
+kleuren gebruiken.
 
-All colours are CSS variables in `src/styles.css`.
+## Kleuren
 
-| Name         | Variable            | Hex       | Role                                                |
-| ------------ | ------------------- | --------- | --------------------------------------------------- |
-| WeChat green | `--green`           | `#07C160` | fills only: bubbles, decoration, gradients          |
-| Green ink    | `--green-ink`       | `#057F40` | buttons, links, active tab, focus ring, avatars     |
-| Green hover  | `--green-ink-hover` | `#046A35` | primary button and secondary button text on hover   |
-| Green soft   | `--green-soft`      | `#E6F8EE` | tags, selected cells, the weather card gradient     |
-| Bubble       | `--bubble-mine`     | `#95EC69` | your own chat bubble (as in WeChat), with dark text |
-| Page         | `--bg`              | `#EDEDED` | background                                          |
-| Cell         | `--cell`            | `#FFFFFF` | list cells, cards, other people's bubbles           |
-| Line         | `--line`            | `#E5E5E5` | separators between cells (decorative)               |
-| Text         | `--text`            | `#191919` | text                                                |
-| Secondary    | `--text-2`          | `#5E5E5E` | notes, labels, pinyin                               |
-| Seal red     | `--seal`            | `#E64340` | the logo seal and other large decorative seals      |
-| Red          | `--red`             | `#C62828` | error text, the name of your year (金马年)          |
+Het palet is gemaakt met coolors.co:
+**<https://coolors.co/1c1917-a4161a-e0a526-1f6f5c-fbf6ee>**
 
-**Why two greens.** White text on WeChat green `#07C160` has a contrast of only 2.4:1, too low
-for WCAG AA. So the bright green is never behind text; everything you read or click uses green
-ink `#057F40` (5.1:1 with white). Green ink as text stays on white cells: on the grey page it
-drops to 4.35:1.
+| Naam | Hex | Token | Rol |
+| --- | --- | --- | --- |
+| Inkt | `#1C1917` | `--ink` | Tekst, titels |
+| Lakrood | `#A4161A` | `--red` / `--primary` | Hoofdkleur: knoppen, links, actieve tab, focusring |
+| Keizersgoud | `#E0A526` | `--gold` | Accent, alleen als vulkleur: logo, iconen, decoratie |
+| Jade | `#1F6F5C` | `--jade` | Tweede accent, avatar "ik", rust |
+| Rijstpapier | `#FBF6EE` | `--paper` / `--bg` | Achtergrond van de pagina |
 
-**Element colours** (the element tile on the result screen): wood `#2E7D32`, fire `#C62828`,
-earth `#8D6E00`, metal `#546E7A`, water `#1565C0`, each with a white character. Yin is a black
-tile, yang a cream tile (`#FFF8E1`) with a gold edge.
+Afgeleide tinten: `--surface` (wit, kaarten), `--surface-2`, `--line`, `--field-border`, `--ink-2`
+(secundaire tekst), `--red-deep` (hover), `--red-soft`, `--gold-soft`, `--gold-ink` (goud als tekst),
+`--jade-soft`.
 
-**Social buttons** use the brand colour, darkened where white text needs it: WhatsApp `#0F7A40`,
-Facebook `#1565D8`, X black.
+De vijf elementen (wu xing): `--el-wood` `#2F6B3A`, `--el-fire` `#A4161A`, `--el-earth` `#7A5600`,
+`--el-metal` `#4A5560`, `--el-water` `#1D4F91`.
 
-## Typography
+### Contrast (WCAG AA, gemeten)
 
-- **System fonts** for everything, as WeChat does: `system-ui`, `-apple-system`, Segoe UI,
-  Roboto. Nothing is downloaded.
-- **Chinese characters** use the Chinese system fonts first: PingFang SC, Hiragino Sans GB,
-  Microsoft YaHei, Noto Sans SC (`--font-hanzi`).
-- Body text 16px, line height 1.5. Page titles 22px, semibold. The clock and the temperature are
-  light (300) and large, with tabular figures so the seconds don't jump.
-- **Pinyin** is small (13px), italic and grey (`.pinyin`), always after the characters.
+| Voorgrond op achtergrond | Verhouding |
+| --- | --- |
+| Inkt op papier | 16.3 : 1 |
+| Inkt-2 op papier / wit | 7.1 : 1 / 7.6 : 1 |
+| Wit op lakrood | 7.8 : 1 |
+| Lakrood op papier | 7.2 : 1 |
+| Wit op jade | 6.0 : 1 |
+| Inkt op goud | 8.0 : 1 |
+| Goud-inkt op papier | 5.5 : 1 |
+| Wit op hout / aarde / metaal / water | 6.4 / 6.7 / 7.6 / 8.1 : 1 |
+| Rand invoerveld op wit (1.4.11) | 3.6 : 1 |
 
-## Chinese characters
+Goud op wit haalt geen 4.5:1. Daarom staat er **nooit tekst in goud** op een lichte achtergrond. Gebruik
+daarvoor `--gold-ink`.
 
-The characters are the decoration of the app, so they follow fixed rules:
+## Typografie (Google Fonts)
 
-- **Simplified** characters (as in mainland China), with `lang="zh-Hans"` on the element.
-- Always **together with Dutch**: 姓名 Naam, 出发 GO, 再来 Opnieuw. The Dutch carries the
-  meaning; the characters never stand alone on a button or label.
-- **Pinyin** where it helps to say the word: animals (马 _mǎ_), elements (金 _jīn_), yin and
-  yang, the app name. Not on small labels.
-- Characters next to their Dutch word are **decorative** for screen readers (`aria-hidden`), so
-  nothing is read twice. Characters that carry information of their own (马, 金马年, the weather
-  hanzi) stay readable.
-- The date in the **Chinese calendar** (农历, e.g. 丙午年十月廿四) comes from `Intl` with
-  `zh-Hans-CN-u-ca-chinese`, never from a table of our own.
+| Font | Token | Gebruik |
+| --- | --- | --- |
+| **Plus Jakarta Sans** (400–800) | `--font` | Lopende tekst, formulieren, knoppen, tabbalk |
+| **Noto Serif SC** (500, 700, 900) | `--font-display`, `--font-hanzi` | Titels (h1–h3), Chinese tekens, woordmerk |
+| **Ma Shan Zheng** | `--font-brush` | Grote decoratieve hanzi in penseelschrift (`.brush`) |
 
-## Shapes and details
+Schaal: h1 28–40 px (vloeiend), h2 20 px, h3 17 px, tekst 16 px, klein 13–14 px. Een sectiekop
+(`.section-title`) staat in kleine, gespatieerde hoofdletters.
 
-- **Cells:** white, 56px or more high, 16px padding, a hairline separator that starts 16px in
-  (`.cells`, `.cell`). A group of cells has corners of `12px`.
-- **Cards:** white, `12px` corners, 16px padding (`.card`). The weather card fades into green soft.
-- **Buttons:** `8px` corners, at least 44px high. Primary: green ink with white text. Secondary:
-  white with a hairline and green text. Social buttons and tags are fully round.
-- **Chat:** square avatars with `6px` corners and one character (福 the app, 肖 your animal,
-  签 your saying, your initial on blue-grey `#576B95`). Bubbles have `6px` corners and a small
-  point towards the avatar; yours are on the right in bubble green, the app's on the left in white.
-  A grey **time pill** (`.time-pill`) sits between messages.
-- **Top bar:** 48px, page grey, slightly see-through with a blur, the logo in the middle.
-- **Tab bar:** fixed at the bottom, `#F7F7F7`, three tabs with an icon and a label
-  (首页 Start, 运势 Mijn lot, 生肖 Dierenriem). The active tab is green ink with a filled icon.
-- **Seals:** red or green squares with a white character and a soft coloured shadow, sometimes
-  tilted a few degrees (start page, empty states).
+## Iconen (Font Awesome)
 
-## Animal picture
+De iconen komen uit Font Awesome Free (solid, regular en brands) via `@fortawesome/angular-fontawesome`
+(`<fa-icon [icon]="…" />`). Een decoratief icoon blijft `aria-hidden`. Draagt een icoon betekenis, dan
+krijgt het ook een tekstlabel. Iconen hebben de kleur van de tekst ernaast of een merk-token. Voor het
+weer krijgt elk weertype een eigen icoon: `faSun`, `faMoon`, `faCloudSun`, `faCloudRain`, `faSnowflake`
+en zo verder.
 
-`<app-animal-picture [animal]="animal" [size]="112" />` (`src/app/brand/animal-picture.ts`):
-the animal's emoji on a round **red paper cut** (radial red gradient with fine rays and a light
-ring) with a **gold rim** (`#E8B54A`), and its character in a cream seal at the bottom right.
-For screen readers it is one image with a label ("Afbeelding: Paard (马, mǎ)").
+## Vorm en ritme
 
-## Weather icons
+- Raster van 8 px; kaarten hebben 20 px binnenruimte en tussen blokken staat 20 px.
+- Hoeken: kaarten 16 px (`--radius`), velden 10 px (`--radius-sm`), knoppen en tags volledig rond (`--radius-pill`).
+- Kaarten: wit, een rand van 1 px (`--line`) en een zachte, lage schaduw (`--shadow`).
+- Knoppen: primair in lakrood met witte tekst, secundair wit met een rode tekst en rand. Minimaal 44 px hoog.
+- Focus: een ring van 3 px in lakrood (`:focus-visible`) op elk interactief element.
+- Beweging: kort en zacht (`--ease`), en uitgeschakeld bij `prefers-reduced-motion`.
 
-`<app-weather-icon [kind]="weather.kind" [size]="84" />` (`src/app/brand/weather-icon.ts`): one
-SVG per kind of weather, in soft colours, drawn on a 64 grid.
+## Toegankelijkheid
 
-| Kind                                    | Drawing                          | Movement                |
-| --------------------------------------- | -------------------------------- | ----------------------- |
-| `sunny`                                 | sun with eight rays              | rays turn slowly        |
-| `clear-night`                           | crescent moon with two stars     | stars twinkle           |
-| `partly-cloudy` / `partly-cloudy-night` | small sun or moon behind a cloud | cloud drifts, rays turn |
-| `cloudy`                                | two clouds                       | clouds drift            |
-| `rain`                                  | grey cloud with three drops      | drops fall              |
-| `snow`                                  | cloud with three flakes          | flakes fall and sway    |
-| `fog`                                   | pale cloud and three lines       | lines slide             |
-| `wind`                                  | three gusts                      | gusts blow              |
-| `storm`                                 | dark cloud, lightning, drops     | lightning flashes       |
-
-The icon is decorative: the label next to it ("Bewolkt 阴") says what the weather is.
-
-## Motion
-
-Small and calm: drifting clouds, a turning sun, a shimmer on loading placeholders. When the
-system asks for **reduced motion**, every animation stops (`src/styles.css`).
-
-## Accessibility
-
-- Contrast at least WCAG AA: 4.5:1 for text, 3:1 for focus rings and large text.
-- A 3px green ink focus ring on everything you can click or type in.
-- Focused items never hide behind the top bar or the tab bar (`scroll-padding`).
-- Meaning is never in colour alone: the active tab also has a filled icon and `aria-current`.
-
-## Tone
-
-Informal (the Dutch "je"), short and warm, like a message from a friend. In titles and labels
-the characters come first (_"欢迎 Welkom Wesley (1990)"_, _"姓名 Naam"_); on buttons the Dutch
-comes first, so you read what it does (_"Nieuwe quote 换一句"_, _"GO 出发"_). Wisdom comes as a fortune cookie,
-never as a prediction you have to believe.
+Elk scherm moet slagen voor AXE en voldoen aan WCAG AA: contrast zoals hierboven, zichtbare focus, een
+skip-link naar de inhoud, `lang="zh-Hans"` op Chinese tekst en `aria-current` op de actieve tab.
+Formulierfouten worden aangekondigd via `aria-live` en gekoppeld met `aria-describedby`.

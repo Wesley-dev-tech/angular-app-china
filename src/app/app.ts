@@ -1,16 +1,23 @@
 import { Component, inject } from '@angular/core';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { TabIcon } from './brand/tab-icon';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faDragon, faHouse, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
+import { Logo } from './brand/logo';
 import { ProfileStore } from './profile/profile.store';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabIcon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FaIconComponent, Logo],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
   private readonly profiles = inject(ProfileStore);
+
+  /** Tab bar icons (decorative: Font Awesome renders them with aria-hidden="true"). */
+  protected readonly faHouse = faHouse;
+  protected readonly faWandMagicSparkles = faWandMagicSparkles;
+  protected readonly faDragon = faDragon;
 
   /** "Mijn lot" opens the last result; without one, its page asks for your details. */
   protected readonly lastProfile = this.profiles.last;

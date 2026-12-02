@@ -1,5 +1,7 @@
 import { Component, computed, effect, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import { ageOn, isoDay, profileFromParams } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
@@ -17,13 +19,15 @@ const longDate = new Intl.DateTimeFormat('nl-BE', { dateStyle: 'long', timeZone:
  */
 @Component({
   selector: 'app-fortune-page',
-  imports: [RouterLink, WeatherCard, AnimalCard, SayingBubble, ElementForce, SharePanel],
+  imports: [RouterLink, FaIconComponent, WeatherCard, AnimalCard, SayingBubble, ElementForce, SharePanel],
   templateUrl: './fortune-page.html',
   styleUrl: './fortune-page.css',
 })
 export class FortunePage {
   private readonly api = inject(ChinaApi);
   private readonly profiles = inject(ProfileStore);
+
+  protected readonly faRotateRight = faRotateRight;
 
   // Query params (withComponentInputBinding): ?name=…&birthDate=…&city=…
   readonly name = input<string>();

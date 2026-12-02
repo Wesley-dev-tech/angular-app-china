@@ -1,9 +1,7 @@
 <div class="page">
   <section class="hero" aria-labelledby="start-title">
-    <p class="hero-hanzi" lang="zh-Hans" aria-hidden="true">
-      <span>福</span><span>信</span>
-    </p>
-    <p class="pinyin" aria-hidden="true">fú xìn · geluksbericht</p>
+    <p class="hero-hanzi brush" lang="zh-Hans" aria-hidden="true">福信</p>
+    <p class="pinyin hero-pinyin" aria-hidden="true">fú xìn · geluksbericht</p>
     <h1 id="start-title">Jouw weer en Chinese horoscoop</h1>
     <p class="intro">
       Vul je naam, geboortedatum en stad in. Je krijgt het weer van nu, je Chinese dier,
@@ -11,88 +9,85 @@
     </p>
   </section>
 
-  <form class="cells" novalidate (submit)="go($event)" aria-label="Jouw gegevens">
+  <form class="card form" novalidate (submit)="go($event)" aria-label="Jouw gegevens">
     @let name = fields.name();
-    <div class="cell field">
+    <div class="field">
       <label for="name">
-        <span class="label-hanzi" lang="zh-Hans" aria-hidden="true">姓名</span>
+        <fa-icon class="label-icon" [icon]="faUser" />
         Naam
+        <span class="label-hanzi" lang="zh-Hans" aria-hidden="true">姓名</span>
       </label>
-      <div class="cell-body">
-        <input
-          id="name"
-          type="text"
-          autocomplete="given-name"
-          placeholder="bv. Wesley"
-          [formField]="fields.name"
-          [attr.aria-invalid]="name.touched() && name.invalid()"
-          aria-describedby="name-error"
-        />
-      </div>
+      <input
+        id="name"
+        type="text"
+        autocomplete="given-name"
+        placeholder="bv. Wesley"
+        [formField]="fields.name"
+        [attr.aria-invalid]="name.touched() && name.invalid()"
+        aria-describedby="name-error"
+      />
+      <p id="name-error" class="error field-error" aria-live="polite">
+        @if (name.touched() && name.invalid()) {
+          {{ name.errors()[0]?.message }}
+        }
+      </p>
     </div>
-    <p id="name-error" class="error field-error" aria-live="polite">
-      @if (name.touched() && name.invalid()) {
-        {{ name.errors()[0]?.message }}
-      }
-    </p>
 
     @let birthDate = fields.birthDate();
-    <div class="cell field">
+    <div class="field">
       <label for="birthDate">
-        <span class="label-hanzi" lang="zh-Hans" aria-hidden="true">生日</span>
+        <fa-icon class="label-icon" [icon]="faCakeCandles" />
         Geboortedatum
+        <span class="label-hanzi" lang="zh-Hans" aria-hidden="true">生日</span>
       </label>
-      <div class="cell-body">
-        <input
-          id="birthDate"
-          type="date"
-          autocomplete="bday"
-          [attr.min]="minDate"
-          [attr.max]="today"
-          [formField]="fields.birthDate"
-          [attr.aria-invalid]="birthDate.touched() && birthDate.invalid()"
-          aria-describedby="birthDate-error"
-        />
-      </div>
+      <input
+        id="birthDate"
+        type="date"
+        autocomplete="bday"
+        [attr.min]="minDate"
+        [attr.max]="today"
+        [formField]="fields.birthDate"
+        [attr.aria-invalid]="birthDate.touched() && birthDate.invalid()"
+        aria-describedby="birthDate-error"
+      />
+      <p id="birthDate-error" class="error field-error" aria-live="polite">
+        @if (birthDate.touched() && birthDate.invalid()) {
+          {{ birthDate.errors()[0]?.message }}
+        }
+      </p>
     </div>
-    <p id="birthDate-error" class="error field-error" aria-live="polite">
-      @if (birthDate.touched() && birthDate.invalid()) {
-        {{ birthDate.errors()[0]?.message }}
-      }
-    </p>
 
     @let city = fields.city();
-    <div class="cell field">
+    <div class="field">
       <label for="city">
-        <span class="label-hanzi" lang="zh-Hans" aria-hidden="true">城市</span>
+        <fa-icon class="label-icon" [icon]="faLocationDot" />
         Stad
+        <span class="label-hanzi" lang="zh-Hans" aria-hidden="true">城市</span>
       </label>
-      <div class="cell-body">
-        <input
-          id="city"
-          type="text"
-          autocomplete="address-level2"
-          placeholder="bv. Balen"
-          [formField]="fields.city"
-          [attr.aria-invalid]="city.touched() && city.invalid()"
-          aria-describedby="city-error"
-        />
-      </div>
+      <input
+        id="city"
+        type="text"
+        autocomplete="address-level2"
+        placeholder="bv. Balen"
+        [formField]="fields.city"
+        [attr.aria-invalid]="city.touched() && city.invalid()"
+        aria-describedby="city-error"
+      />
+      <p id="city-error" class="error field-error" aria-live="polite">
+        @if (city.touched() && city.invalid()) {
+          {{ city.errors()[0]?.message }}
+        }
+      </p>
     </div>
-    <p id="city-error" class="error field-error" aria-live="polite">
-      @if (city.touched() && city.invalid()) {
-        {{ city.errors()[0]?.message }}
-      }
-    </p>
 
-    <div class="go">
-      <button type="submit" class="btn btn-primary btn-block" [disabled]="fields().submitting()">
-        GO <span lang="zh-Hans" aria-hidden="true">出发</span>
-      </button>
-    </div>
+    <button type="submit" class="btn btn-primary btn-block go" [disabled]="fields().submitting()">
+      GO <span lang="zh-Hans" aria-hidden="true">出发</span>
+      <fa-icon class="go-icon" [icon]="faArrowRight" />
+    </button>
   </form>
 
   <p class="privacy">
+    <fa-icon [icon]="faLock" />
     Je gegevens blijven in deze browser en in de link die je zelf deelt.
   </p>
 </div>

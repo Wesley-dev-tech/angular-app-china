@@ -1,10 +1,13 @@
 <a class="skip-link" href="#inhoud">Naar de inhoud</a>
 
 <header class="navbar">
-  <a routerLink="/" class="brand" aria-label="FuXin, naar de start">
-    <span class="brand-mark" lang="zh-Hans" aria-hidden="true">福</span>
-    <span class="brand-name"><span lang="zh-Hans">福信</span> FuXin</span>
-  </a>
+  <div class="navbar-inner">
+    <!-- No aria-label: the name is the visible wordmark plus hidden text (WCAG 2.5.3). -->
+    <a routerLink="/" class="brand">
+      <app-logo [priority]="true" />
+      <span class="sr-only">, naar de start</span>
+    </a>
+  </div>
 </header>
 
 <main id="inhoud" tabindex="-1">
@@ -22,9 +25,8 @@
     routerLinkActive="active"
     [routerLinkActiveOptions]="homeMatch"
     ariaCurrentWhenActive="page"
-    #home="routerLinkActive"
   >
-    <app-tab-icon name="home" [class.filled]="home.isActive" />
+    <span class="tab-pill"><fa-icon [icon]="faHouse" /></span>
     <span class="tab-label"><span lang="zh-Hans" aria-hidden="true">首页</span> Start</span>
   </a>
   <a
@@ -33,9 +35,8 @@
     routerLinkActive="active"
     [routerLinkActiveOptions]="tabMatch"
     ariaCurrentWhenActive="page"
-    #fortune="routerLinkActive"
   >
-    <app-tab-icon name="fortune" [class.filled]="fortune.isActive" />
+    <span class="tab-pill"><fa-icon [icon]="faWandMagicSparkles" /></span>
     <span class="tab-label"><span lang="zh-Hans" aria-hidden="true">运势</span> Mijn lot</span>
   </a>
   <a
@@ -43,9 +44,8 @@
     routerLinkActive="active"
     [routerLinkActiveOptions]="tabMatch"
     ariaCurrentWhenActive="page"
-    #zodiac="routerLinkActive"
   >
-    <app-tab-icon name="zodiac" [class.filled]="zodiac.isActive" />
+    <span class="tab-pill"><fa-icon [icon]="faDragon" /></span>
     <span class="tab-label"><span lang="zh-Hans" aria-hidden="true">生肖</span> Dierenriem</span>
   </a>
 </nav>

@@ -2,11 +2,11 @@
   <div class="page">
     <div class="toolbar">
       <p class="title" aria-hidden="true">
-        <span lang="zh-Hans">今日运势</span>
+        <span class="brush" lang="zh-Hans">今日运势</span>
         <span class="pinyin">jīnrì yùnshì · je lot van vandaag</span>
       </p>
       <a routerLink="/" class="btn btn-secondary again">
-        <span aria-hidden="true">↺</span> Opnieuw <span lang="zh-Hans" aria-hidden="true">再来</span>
+        <fa-icon [icon]="faRotateRight" /> Opnieuw <span lang="zh-Hans" aria-hidden="true">再来</span>
       </a>
     </div>
 
@@ -59,7 +59,8 @@
           <span class="avatar" lang="zh-Hans" aria-hidden="true">肖</span>
           <div class="bubble">
             <p class="error" role="alert">{{ problem() }}</p>
-            <button type="button" class="btn btn-secondary" (click)="horoscope.reload()">
+            <button type="button" class="btn btn-secondary retry" (click)="horoscope.reload()">
+              <fa-icon [icon]="faRotateRight" />
               Opnieuw proberen
             </button>
           </div>
@@ -79,7 +80,7 @@
   </div>
 } @else {
   <div class="page empty">
-    <p class="empty-hanzi" lang="zh-Hans" aria-hidden="true">运</p>
+    <p class="empty-hanzi brush" lang="zh-Hans" aria-hidden="true">运</p>
     <h1>Nog geen geluksbericht</h1>
     @if (brokenLink()) {
       <p>Deze link is niet volledig of klopt niet. Vul je gegevens zelf in.</p>

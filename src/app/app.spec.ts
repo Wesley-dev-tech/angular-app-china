@@ -77,4 +77,19 @@ describe('App', () => {
 
     expect(footer?.textContent).toContain(`© ${new Date().getFullYear()} FuXin`);
   });
+
+  it('shows the logo in the brand link, named by its visible wordmark', async () => {
+    const brand = (await render()).querySelector('a.brand');
+
+    expect(brand?.querySelector('app-logo')).not.toBeNull();
+    // Label in name (WCAG 2.5.3): no aria-label, the name starts with the visible text.
+    expect(brand?.hasAttribute('aria-label')).toBe(false);
+    expect(brand?.textContent).toMatch(/福信\s*FuXin[\s\S]*naar de start/);
+  });
+
+  it('uses decorative Font Awesome icons in the tab bar', async () => {
+    const root = await render();
+
+    expect(root.querySelectorAll('nav.tabbar fa-icon svg[aria-hidden="true"]')).toHaveLength(3);
+  });
 });

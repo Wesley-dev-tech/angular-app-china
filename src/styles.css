@@ -1,41 +1,87 @@
 /*
- * 福信 FuXin house style: WeChat (微信) light.
- * Light grey page, white list cells, chat bubbles and a tab bar.
+ * 福信 FuXin: eigen huisstijl ("Lak & Goud").
+ * Volledige uitleg, logo-gebruik en kleurcontrasten: docs/huisstijl.md.
  *
- * Contrast (WCAG AA): WeChat green #07C160 carries white text at only 2.4:1, so it is a
- * fill colour (bubbles, avatars, decoration). Buttons, links, active tabs and focus rings
- * use the darker --green-ink (5.1:1 with white).
+ * Palet (coolors.co): https://coolors.co/1c1917-a4161a-e0a526-1f6f5c-fbf6ee
+ *   Inkt #1C1917 · Lakrood #A4161A · Keizersgoud #E0A526 · Jade #1F6F5C · Rijstpapier #FBF6EE
+ *
+ * Contrast (WCAG AA, gemeten):
+ *   inkt op papier 16.3:1 · inkt-2 op papier 7.1:1 · wit op lakrood 7.8:1
+ *   lakrood op papier 7.2:1 · wit op jade 6.0:1 · inkt op goud 8.0:1
+ *   Goud draagt nooit tekst op wit: het is een vulkleur (logo, accenten, iconen).
+ *
+ * Lettertypes (Google Fonts, zie index.html):
+ *   Plus Jakarta Sans: tekst en interface · Noto Serif SC: titels en hanzi
+ *   Ma Shan Zheng: penseelkalligrafie voor grote decoratieve hanzi
  */
 :root {
   color-scheme: light;
 
-  --green: #07c160;
-  --green-ink: #057f40;
-  --green-ink-hover: #046a35;
-  --green-soft: #e6f8ee;
-  /* The bubble of a message you sent, in WeChat. Dark text on it: 12:1. */
-  --bubble-mine: #95ec69;
-  --red: #c62828;
-  --seal: #e64340;
-  --gold: #b7791f;
+  /* ── merk ── */
+  --ink: #1c1917;
+  --ink-2: #57534e;
+  --paper: #fbf6ee;
+  --surface: #ffffff;
+  --surface-2: #f6f0e6;
+  --line: #ebe3d6;
+  --line-strong: #d9cdb9;
+  /* Rand van invoervelden: 3.6:1 op wit, 3.4:1 op papier (WCAG 1.4.11, minimaal 3:1). */
+  --field-border: #8f8578;
 
-  --bg: #ededed;
-  --cell: #ffffff;
-  --cell-active: #ececec;
-  --line: #e5e5e5;
-  --text: #191919;
-  /* Secondary text: 5.6:1 on the page, 6.5:1 on a cell. */
-  --text-2: #5e5e5e;
+  --red: #a4161a;
+  --red-deep: #7f1013;
+  --red-soft: #fbe9e7;
+  --gold: #e0a526;
+  --gold-ink: #8a5a00;
+  --gold-soft: #fcf1d8;
+  --jade: #1f6f5c;
+  --jade-soft: #e3f1ec;
 
-  --radius: 12px;
-  --radius-sm: 8px;
-  --tabbar-h: 56px;
+  /* De vijf elementen (wu xing): elk draagt witte tekst met minstens 4.5:1. */
+  --el-wood: #2f6b3a;
+  --el-fire: #a4161a;
+  --el-earth: #7a5600;
+  --el-metal: #4a5560;
+  --el-water: #1d4f91;
+
+  /* ── rollen ── */
+  --bg: var(--paper);
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --primary: var(--red);
+  --primary-hover: var(--red-deep);
+  --primary-soft: var(--red-soft);
+  --focus: var(--red);
+
+  /* Oude namen (WeChat-stijl), zodat bestaande componenten de nieuwe huisstijl volgen. */
+  --green: var(--gold);
+  --green-ink: var(--primary);
+  --green-ink-hover: var(--primary-hover);
+  --green-soft: var(--primary-soft);
+  --bubble-mine: var(--gold-soft);
+  --seal: var(--red);
+  --cell: var(--surface);
+  --cell-active: var(--surface-2);
+
+  /* ── vorm ── */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgb(28 25 23 / 0.06);
+  --shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 8px 24px -12px rgb(28 25 23 / 0.18);
+  --tabbar-h: 64px;
+  --navbar-h: 60px;
   --page-w: 720px;
 
+  /* ── type ── */
   --font:
-    system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
-    'Noto Sans SC', 'Segoe UI', Roboto, sans-serif;
-  --font-hanzi: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', serif;
+    'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --font-display: 'Noto Serif SC', Georgia, 'Songti SC', serif;
+  --font-hanzi: 'Noto Serif SC', 'Songti SC', 'PingFang SC', 'Microsoft YaHei', serif;
+  --font-brush: 'Ma Shan Zheng', 'Noto Serif SC', 'KaiTi', serif;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 *,
@@ -49,7 +95,7 @@ html {
   text-size-adjust: 100%;
   /* Focus Not Obscured (WCAG 2.4.11): keep focused items clear of the sticky top bar and
      the fixed tab bar when the browser scrolls them into view. */
-  scroll-padding-top: 64px;
+  scroll-padding-top: calc(var(--navbar-h) + 16px);
   scroll-padding-bottom: calc(var(--tabbar-h) + 16px);
 }
 
@@ -60,7 +106,9 @@ body {
   color: var(--text);
   font-family: var(--font);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
@@ -70,19 +118,54 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.0625rem;
+}
+
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
 
 a {
-  color: var(--green-ink);
+  color: var(--primary);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+::selection {
+  background: var(--gold-soft);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--green-ink);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
 [lang|='zh'] {
@@ -101,36 +184,50 @@ a {
   border: 0;
 }
 
-/* ── page column ────────────────────────────────────────────── */
+/* ── paginakolom ────────────────────────────────────────────── */
 .page {
   width: 100%;
   max-width: var(--page-w);
   margin: 0 auto;
-  padding: 16px 16px 24px;
+  padding: 24px 20px 32px;
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 
+/* Kleine kop boven een groep: hoofdletters, gespatieerd. */
 .section-title {
   padding: 0 4px;
-  font-size: 14px;
-  font-weight: 400;
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-2);
 }
 
-/* ── list cells (the heart of WeChat) ───────────────────────── */
-.cells {
-  background: var(--cell);
+/* ── lijsten en kaarten ─────────────────────────────────────── */
+.cells,
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.cells {
   overflow: hidden;
+}
+
+.card {
+  padding: 20px;
 }
 
 .cell {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 12px 16px;
+  gap: 14px;
+  min-height: 60px;
+  padding: 14px 20px;
   position: relative;
 }
 
@@ -138,8 +235,8 @@ a {
   content: '';
   position: absolute;
   top: 0;
-  left: 16px;
-  right: 0;
+  left: 20px;
+  right: 20px;
   border-top: 1px solid var(--line);
 }
 
@@ -150,51 +247,55 @@ a {
 
 .cell-note {
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
-/* A white card: a cell group with room inside. */
-.card {
-  background: var(--cell);
-  border-radius: var(--radius);
-  padding: 16px;
-}
-
-/* ── buttons ────────────────────────────────────────────────── */
+/* ── knoppen ────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
   padding: 0 20px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    transform 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn-primary {
-  background: var(--green-ink);
+  background: var(--primary);
   color: #fff;
+  box-shadow: 0 6px 16px -8px rgb(164 22 26 / 0.6);
 }
 
 .btn-primary:hover {
-  background: var(--green-ink-hover);
+  background: var(--primary-hover);
+  color: #fff;
 }
 
 .btn-secondary {
-  background: var(--cell);
-  color: var(--green-ink);
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--line-strong);
 }
 
 .btn-secondary:hover {
-  background: var(--cell-active);
-  /* --green-ink on this grey is 4.3:1; the darker green keeps it above 4.5:1. */
-  color: var(--green-ink-hover);
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-hover);
 }
 
 .btn:disabled {
@@ -204,30 +305,30 @@ a {
 
 .btn-block {
   width: 100%;
-  min-height: 48px;
-  font-size: 17px;
+  min-height: 52px;
+  font-size: 1.0625rem;
 }
 
-/* ── chat ───────────────────────────────────────────────────── */
+/* ── gesprek (wijsheden als berichten) ──────────────────────── */
 .chat {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
-/* The grey time pill WeChat puts between messages. */
 .time-pill {
   justify-self: center;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: #dcdcdc;
-  color: #4d4d4d;
-  font-size: 13px;
+  padding: 2px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .msg {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
 }
 
 .msg.mine {
@@ -238,81 +339,79 @@ a {
   flex: none;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 6px;
-  background: var(--green-ink);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--primary);
   color: #fff;
-  font-family: var(--font-hanzi);
-  font-size: 22px;
-  font-weight: 700;
+  font-family: var(--font-brush);
+  font-size: 24px;
   line-height: 1;
+  box-shadow: inset 0 0 0 2px rgb(224 165 38 / 0.85);
 }
 
 .avatar.me {
-  background: #576b95;
+  background: var(--jade);
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: none;
 }
 
 .bubble {
   position: relative;
   max-width: min(82%, 520px);
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: var(--cell);
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px 16px 16px 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   overflow-wrap: anywhere;
 }
 
-.bubble::before {
-  content: '';
-  position: absolute;
-  top: 14px;
-  left: -5px;
-  width: 10px;
-  height: 10px;
-  background: inherit;
-  transform: rotate(45deg);
-}
-
 .mine .bubble {
+  border-color: #f1dfb4;
+  border-radius: 16px 4px 16px 16px;
   background: var(--bubble-mine);
 }
 
-.mine .bubble::before {
-  left: auto;
-  right: -5px;
-}
-
-/* ── small parts ────────────────────────────────────────────── */
+/* ── kleine onderdelen ──────────────────────────────────────── */
 .tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--green-soft);
-  color: var(--green-ink);
-  font-size: 13px;
-  font-weight: 600;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
 .hanzi {
   font-family: var(--font-hanzi);
 }
 
+.brush {
+  font-family: var(--font-brush);
+  font-weight: 400;
+}
+
 .pinyin {
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-style: italic;
 }
 
 .error {
   color: var(--red);
-  font-size: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .skeleton {
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, #f2f2f2 25%, #e6e6e6 50%, #f2f2f2 75%) 0 0 / 200% 100%;
+  background: linear-gradient(90deg, #f3ede3 25%, #e9e1d3 50%, #f3ede3 75%) 0 0 / 200% 100%;
   animation: shimmer 1.2s linear infinite;
 }
 

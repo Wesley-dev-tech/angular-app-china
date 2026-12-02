@@ -1,6 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, maxLength, submit, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import {
+  faArrowRight,
+  faCakeCandles,
+  faLocationDot,
+  faLock,
+  faUser,
+} from '@fortawesome/free-solid-svg-icons';
 import {
   birthDateProblem,
   cityProblem,
@@ -20,13 +28,20 @@ const asError = (kind: string, message: string | null) => (message ? { kind, mes
 /** Screen 1: name, birth date and city, then GO. */
 @Component({
   selector: 'app-start-page',
-  imports: [FormField],
+  imports: [FormField, FaIconComponent],
   templateUrl: './start-page.html',
   styleUrl: './start-page.css',
 })
 export class StartPage {
   private readonly router = inject(Router);
   private readonly profiles = inject(ProfileStore);
+
+  /** Decorative icons (Font Awesome renders them with aria-hidden="true"). */
+  protected readonly faUser = faUser;
+  protected readonly faCakeCandles = faCakeCandles;
+  protected readonly faLocationDot = faLocationDot;
+  protected readonly faArrowRight = faArrowRight;
+  protected readonly faLock = faLock;
 
   protected readonly today = isoDay(new Date());
   protected readonly minDate = MIN_BIRTH_DATE;

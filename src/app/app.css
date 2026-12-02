@@ -6,104 +6,151 @@
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 }
 
+/* ── skip link: hidden until it gets keyboard focus ── */
 .skip-link {
   position: absolute;
-  left: 8px;
-  top: -48px;
-  z-index: 20;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--green-ink);
+  left: 12px;
+  top: -64px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
   color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: top 0.18s var(--ease);
+}
+
+.skip-link:hover {
+  color: #fff;
+  background: var(--primary-hover);
 }
 
 .skip-link:focus {
   top: 8px;
 }
 
+.skip-link:focus-visible {
+  outline-color: var(--ink);
+}
+
 /* ── top bar ── */
 .navbar {
   position: sticky;
   top: 0;
-  z-index: 10;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 48px;
-  background: rgb(237 237 237 / 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  z-index: 20;
+  height: var(--navbar-h);
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid var(--line);
 }
 
-.brand {
+.navbar-inner {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--text);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 17px;
+  height: 100%;
+  max-width: var(--page-w);
+  margin: 0 auto;
+  padding: 0 20px;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: var(--seal);
-  color: #fff;
-  font-size: 18px;
-  font-weight: 700;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1.0625rem;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
 }
 
 main {
   flex: 1;
+  width: 100%;
   outline: none;
 }
 
 /* ── footer ── */
 .footer {
-  padding: 8px 16px 24px;
-  text-align: center;
-  color: var(--text-2);
-  font-size: 13px;
   display: grid;
   gap: 2px;
+  width: 100%;
+  max-width: var(--page-w);
+  margin: 0 auto;
+  padding: 24px 20px 28px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
 }
 
 /* ── tab bar ── */
 .tabbar {
   position: fixed;
   inset: auto 0 0;
-  z-index: 10;
+  z-index: 20;
   display: flex;
   justify-content: center;
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: #f7f7f7;
+  padding: 0 8px env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
   border-top: 1px solid var(--line);
 }
 
 .tabbar a {
   flex: 1;
-  max-width: 200px;
+  max-width: 180px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: var(--text);
+  min-height: 44px;
+  color: var(--ink-2);
   text-decoration: none;
-  font-size: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: color 0.18s var(--ease);
+}
+
+.tabbar a:hover {
+  color: var(--ink);
+}
+
+/* The icon sits in a pill that lights up for the active tab. */
+.tab-pill {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  font-size: 1.125rem;
+  line-height: 1;
+  transition:
+    background-color 0.18s var(--ease),
+    color 0.18s var(--ease);
+}
+
+.tab-label {
+  line-height: 1.2;
 }
 
 .tabbar a.active {
-  color: var(--green-ink);
-  font-weight: 600;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.tabbar a.active .tab-pill {
+  background: var(--primary-soft);
 }
 
 .tabbar a:focus-visible {
   outline-offset: -3px;
+  border-radius: var(--radius-sm);
 }
