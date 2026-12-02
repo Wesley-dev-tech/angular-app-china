@@ -58,4 +58,19 @@ describe('ElementForce', () => {
       'Elk Paard-jaar is Yang: dier en kracht horen altijd samen.',
     );
   });
+
+  it('explains the rule that gives the element and the force', async () => {
+    const rule = (root: HTMLElement) =>
+      root.querySelector('.rule')?.textContent?.replace(/\s+/g, ' ').trim();
+
+    expect(rule(await render('element'))).toBe('Het Chinese jaar 1990 eindigt op 0: dat geeft Metaal.');
+    expect(rule(await render('force'))).toBe(
+      '1990 is een even jaar: even jaren zijn yang, oneven jaren yin.',
+    );
+  });
+
+  it('has no decorative icons', async () => {
+    expect((await render('element')).querySelector('fa-icon')).toBeNull();
+    expect((await render('force')).querySelector('fa-icon')).toBeNull();
+  });
 });

@@ -90,7 +90,7 @@ export class FortunePage {
   });
 
   constructor() {
-    // A good link (also one that was shared with you) becomes "Mijn lot" and fills the form.
+    // A good link (also one that was shared with you) becomes "Mijn geluk" and fills the form.
     effect(() => {
       const p = this.profile();
       if (p) this.profiles.remember(p);

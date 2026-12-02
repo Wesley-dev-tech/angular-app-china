@@ -1,21 +1,35 @@
-/* Page head: greeting on the left, actions on the right (below it on small screens) */
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px 32px;
+/* One space everywhere: between the head card and the bento the same gap as between the cards. */
+.page {
+  gap: var(--gap);
 }
 
-.head .page-head {
-  flex: 1 1 24rem;
-  min-width: 0;
+/*
+ * Page head: a card like the others. The eyebrow on top; below it the greeting on the left and
+ * the two buttons on the right, on the bottom line of the text. When there is no room for both,
+ * the buttons go below the text and share the full width.
+ */
+.head {
+  gap: 12px;
 }
 
 .eyebrow .brush {
   font-size: 1.375rem;
   line-height: 1;
   letter-spacing: 0;
+}
+
+.head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 32px;
+}
+
+.head-text {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: 6px;
+  min-width: 0;
 }
 
 h1 {
@@ -27,15 +41,37 @@ h1 {
   margin-top: 4px;
 }
 
+/* Phones: the buttons on a line of their own below the text, sharing its full width. */
 .actions {
   display: flex;
+  flex: 1 1 100%;
   flex-wrap: wrap;
   gap: 12px;
   min-width: 0;
 }
 
 .actions .btn {
+  flex: 1 1 0;
   gap: 8px;
+}
+
+/* From the tablet on: the buttons at their own width, right of the text. */
+@media (min-width: 768px) {
+  .head-row {
+    flex-wrap: nowrap;
+  }
+
+  .actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  /* The global minimum width min(144px, 100%) counts as 0 while the row measures the buttons,
+     so they would stick out of the card: here it is a fixed 144px. */
+  .actions .btn {
+    flex: none;
+    min-width: 144px;
+  }
 }
 
 /*
@@ -145,8 +181,8 @@ h1 {
 }
 
 .sk-row {
-  align-items: flex-start;
-  gap: 16px;
+  flex-wrap: nowrap;
+  gap: 14px;
 }
 
 .sk-picture {
@@ -194,9 +230,14 @@ h1 {
   height: 24px;
 }
 
-.sk-rule {
-  margin-top: auto;
-  width: 85%;
+.sk-text {
+  display: grid;
+  gap: 10px;
+}
+
+.sk-panel {
+  flex: 1 0 96px;
+  border-radius: var(--radius);
 }
 
 .sk-middle {
@@ -239,9 +280,9 @@ h1 {
 
 .sk-badge {
   flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius);
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
 }
 
 /* The horoscope could not be loaded */

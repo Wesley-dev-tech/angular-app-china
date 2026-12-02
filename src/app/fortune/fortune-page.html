@@ -1,23 +1,27 @@
 @if (profile(); as p) {
   <div class="page">
-    <header class="head">
-      <div class="page-head">
-        <p class="eyebrow">
-          <span class="brush" lang="zh-Hans" aria-hidden="true">运</span> Jouw geluksbericht
-        </p>
-        <h1>Welkom, {{ p.name }}</h1>
-        <p class="lead">
-          {{ age() }} jaar, geboren op {{ bornOn() }}, uit {{ p.city }}
-          @if (age() === 0) {
-            <span class="fresh">Een kersvers leven: alles ligt nog open.</span>
-          }
-        </p>
-      </div>
-      <div class="actions">
-        <a routerLink="/" class="btn btn-secondary"> <fa-icon [icon]="faRotateLeft" /> Opnieuw </a>
-        <button type="button" class="btn btn-primary" (click)="toShare()">
-          <fa-icon [icon]="faShareNodes" /> Delen
-        </button>
+    <header class="card head">
+      <p class="eyebrow">
+        <span class="brush" lang="zh-Hans" aria-hidden="true">运</span> Jouw geluksbericht
+      </p>
+      <div class="head-row">
+        <div class="head-text">
+          <h1>Welkom, {{ p.name }}</h1>
+          <p class="lead">
+            {{ age() }} jaar, geboren op {{ bornOn() }}, uit {{ p.city }}
+            @if (age() === 0) {
+              <span class="fresh">Een kersvers leven: alles ligt nog open.</span>
+            }
+          </p>
+        </div>
+        <div class="actions">
+          <a routerLink="/" class="btn btn-secondary">
+            <fa-icon [icon]="faRotateLeft" /> Opnieuw
+          </a>
+          <button type="button" class="btn btn-primary" (click)="toShare()">
+            <fa-icon [icon]="faShareNodes" /> Delen
+          </button>
+        </div>
       </div>
     </header>
 
@@ -72,11 +76,14 @@
               <span class="skeleton sk-badge"></span>
               <div class="sk-lines">
                 <span class="skeleton sk-line sk-name"></span>
-                <span class="skeleton sk-line"></span>
-                <span class="skeleton sk-line sk-wide"></span>
+                <span class="skeleton sk-line sk-short"></span>
               </div>
             </div>
-            <span class="skeleton sk-line sk-rule"></span>
+            <div class="sk-text">
+              <span class="skeleton sk-line"></span>
+              <span class="skeleton sk-line sk-wide"></span>
+            </div>
+            <span class="skeleton sk-panel"></span>
           </div>
         }
       } @else if (horoscope.error()) {

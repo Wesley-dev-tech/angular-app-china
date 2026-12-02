@@ -1,8 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCakeCandles, faCalendarDays } from '@fortawesome/free-solid-svg-icons';
+import { faCakeCandles } from '@fortawesome/free-solid-svg-icons';
 import type { Horoscope } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
+import { article } from '../zodiac/zodiac-page';
 
 /** `n` modulo `m`, also correct for negative numbers. */
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -34,6 +35,9 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
 /**
  * The hero of the dashboard: the animal of the birth date with its picture, its place in the
  * cycle, its next year, its own fixed element and force, its years, traits and lucky numbers.
+ *
+ * The layout follows the width of the card (container queries), so it is the same in a wide
+ * column and full width: every block fills its row, nothing is stretched.
  */
 @Component({
   selector: 'app-animal-card',
@@ -44,43 +48,34 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
       <p class="card-label">Je Chinese dier</p>
 
       <div class="head">
-        <app-animal-picture [animal]="h.animal" size="clamp(88px, 8vw, 112px)" />
+        <app-animal-picture class="picture" [animal]="h.animal" size="clamp(64px, 16cqi, 128px)" />
         <div class="names">
           <h2 id="animal-title" class="name">{{ h.animal.name }}</h2>
           <p class="pinyin">{{ h.animal.pinyin }}</p>
-          <p class="year">
-            <fa-icon class="icon" [icon]="faCalendarDays" />
-            <span>
-              Geboren in het <span class="hanzi" lang="zh-Hans">{{ h.yearName }}</span>, het
-              jaar van de {{ h.element.name }}-{{ h.animal.name }} (Chinees jaar
-              {{ h.chineseYear }}).
-            </span>
-          </p>
         </div>
+        <p class="year">
+          Geboren in het <span class="hanzi" lang="zh-Hans">{{ h.yearName }}</span>, het jaar van
+          {{ article() }} {{ h.element.name }}-{{ h.animal.name }} (Chinees jaar
+          {{ h.chineseYear }}).
+        </p>
+        @if (h.beforeChineseNewYear) {
+          <p class="note">
+            Je bent geboren vóór Chinees Nieuwjaar, dus je hoort nog bij het Chinese jaar
+            {{ h.chineseYear }}.
+          </p>
+        } @else {
+          <p class="note">
+            Je bent geboren op of na Chinees Nieuwjaar, dus je Chinese jaar is gewoon
+            {{ h.chineseYear }}.
+          </p>
+        }
       </div>
-
-      @if (h.beforeChineseNewYear) {
-        <p class="note">
-          Je bent geboren vóór Chinees Nieuwjaar, dus je hoort nog bij het Chinese jaar
-          {{ h.chineseYear }}.
-        </p>
-      } @else {
-        <p class="note">
-          Je bent geboren op of na Chinees Nieuwjaar, dus je Chinese jaar is gewoon
-          {{ h.chineseYear }}.
-        </p>
-      }
 
       <dl class="facts">
         <div class="fact">
           <dt>Plaats in de cyclus</dt>
           <dd class="value">
             {{ h.animal.order }} <span class="unit">van 12</span>
-          </dd>
-          <dd class="cycle" aria-hidden="true">
-            @for (place of places; track place) {
-              <span class="dot" [class.on]="place === h.animal.order"></span>
-            }
           </dd>
         </div>
         <div class="fact">
@@ -105,7 +100,6 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
         <div class="fact">
           <dt>Vast element van je dier</dt>
           <dd class="value">
-            <span class="swatch" [attr.data-element]="h.animal.element.key"></span>
             {{ h.animal.element.name }}
             <span class="unit" lang="zh-Hans">{{ h.animal.element.hanzi }}</span>
           </dd>
@@ -119,42 +113,41 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
         </div>
       </dl>
 
-      <div class="group">
-        <h3 id="years-title" class="section-title">Jaren van je dier</h3>
-        <ul class="chips" aria-labelledby="years-title">
-          @for (year of years(); track year) {
-            <li
-              class="year-pill"
-              [class.mine]="year === h.chineseYear"
-              [class.now]="year === thisYear()"
-            >
-              @if (year === h.chineseYear) {
-                <fa-icon class="mark" [icon]="faCakeCandles" />
-              }
-              {{ year }}
-              @if (year === h.chineseYear) {
-                <span class="sr-only">(jouw jaar)</span>
-              }
-              @if (year === thisYear()) {
-                <span class="pill-note">nu</span>
-              }
-            </li>
-          }
-        </ul>
-      </div>
-
-      <div class="groups">
-        <div class="group">
+      <div class="lists">
+        <div class="group years">
+          <h3 id="years-title" class="section-title">Jaren van je dier</h3>
+          <ul class="year-grid" aria-labelledby="years-title">
+            @for (year of years(); track year) {
+              <li
+                class="year-pill"
+                [class.mine]="year === h.chineseYear"
+                [class.now]="year === thisYear()"
+              >
+                @if (year === h.chineseYear) {
+                  <fa-icon class="mark" [icon]="faCakeCandles" />
+                }
+                {{ year }}
+                @if (year === h.chineseYear) {
+                  <span class="sr-only">(jouw jaar)</span>
+                }
+                @if (year === thisYear()) {
+                  <span class="pill-note">nu</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+        <div class="group traits">
           <h3 id="traits-title" class="section-title">Eigenschappen</h3>
-          <ul class="chips" aria-labelledby="traits-title">
+          <ul class="trait-grid" aria-labelledby="traits-title">
             @for (trait of h.animal.traits; track trait) {
               <li class="tag">{{ trait }}</li>
             }
           </ul>
         </div>
-        <div class="group">
+        <div class="group lucky">
           <h3 id="lucky-title" class="section-title">Geluksgetallen</h3>
-          <ul class="chips" aria-labelledby="lucky-title">
+          <ul class="numbers" aria-labelledby="lucky-title">
             @for (n of h.animal.luckyNumbers; track $index) {
               <li class="number">{{ n }}</li>
             }
@@ -164,70 +157,128 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
     </section>
   `,
   styles: `
+    /* The card measures itself: the blocks below change their columns with its width. */
     :host {
       display: grid;
       min-width: 0;
+      container-type: inline-size;
     }
-    /* A flex column (from .card) with the normal 24px rhythm. When the row is taller than the
-       content, the fact tiles grow (filled tiles, no empty bands between the blocks). */
+    /* A flex column (from .card) with one rhythm: the page gap between the blocks. */
     .hero {
-      gap: 24px;
+      gap: var(--gap);
       height: 100%;
     }
     .card-label {
       margin: 0;
     }
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /* Head. Narrow: picture and name side by side, the sentence and the note below them.
+       From 480px: the sentence next to the picture. From 760px: the note fills the right. */
     .head {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        'picture names'
+        'year year'
+        'note note';
       align-items: center;
-      gap: 16px 24px;
+      gap: 12px 16px;
+    }
+    .picture {
+      grid-area: picture;
     }
     .names {
+      grid-area: names;
       display: grid;
-      flex: 1 1 16rem;
-      gap: 6px;
+      gap: 2px;
       min-width: 0;
     }
     .name {
-      font-size: clamp(1.75rem, 1.5rem + 0.8vw, 2.25rem);
-      line-height: 1;
+      font-size: clamp(1.75rem, 1.4rem + 2cqi, 2.25rem);
+      line-height: 1.05;
       letter-spacing: -0.03em;
       overflow-wrap: anywhere;
     }
-    .year {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      margin-top: 4px;
-      color: var(--text-2);
+    .pinyin {
       font-size: 0.9375rem;
     }
-    .icon {
-      flex: none;
-      color: var(--primary-ink);
+    .year {
+      grid-area: year;
+      color: var(--text-2);
+      font-size: 0.9375rem;
     }
     .year .hanzi {
       font-weight: 700;
       color: var(--primary-ink);
     }
     .note {
-      padding: 10px 16px;
+      grid-area: note;
+      padding: 10px 14px;
       border-left: 3px solid var(--accent-ink);
       border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
       background: var(--accent-soft);
       color: var(--text);
       font-size: 0.875rem;
     }
+    @container (min-width: 480px) {
+      .head {
+        grid-template-areas:
+          'picture names'
+          'picture year'
+          'note note';
+        gap: 6px 20px;
+      }
+      .names {
+        align-self: end;
+      }
+      .year {
+        align-self: start;
+      }
+      .note {
+        margin-top: 10px;
+      }
+    }
+    @container (min-width: 760px) {
+      .head {
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 16rem);
+        grid-template-areas:
+          'picture names note'
+          'picture year note';
+        column-gap: 24px;
+      }
+      .note {
+        display: grid;
+        align-items: center;
+        align-self: stretch;
+        margin-top: 0;
+      }
+    }
 
-    /* Four facts about the animal, as small tiles (two by two on narrow cards). */
+    /* Four facts as tiles: two by two (one column on the smallest phones), four in one row from
+       600px. When the row of the bento is
+       taller than the card, the tiles grow (filled tiles, never an empty band). */
     .facts {
       display: grid;
       flex: 1 0 auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-auto-rows: 1fr;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
       gap: 8px;
       margin: 0;
+    }
+    @container (max-width: 299px) {
+      .facts {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @container (min-width: 600px) {
+      .facts {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
     .fact {
       display: grid;
@@ -266,46 +317,13 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
     .unit[lang] {
       font-family: var(--font-hanzi);
     }
-    .cycle {
-      display: flex;
-      gap: 4px;
-      margin-top: 4px;
-    }
-    .dot {
-      flex: 1 1 0;
-      max-width: 10px;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: var(--line);
-    }
-    .dot.on {
-      background: var(--primary);
-    }
-    .swatch {
-      align-self: center;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
-    .swatch[data-element='wood'] {
-      background: var(--el-wood);
-    }
-    .swatch[data-element='fire'] {
-      background: var(--el-fire);
-    }
-    .swatch[data-element='earth'] {
-      background: var(--el-earth);
-    }
-    .swatch[data-element='metal'] {
-      background: var(--el-metal);
-    }
-    .swatch[data-element='water'] {
-      background: var(--el-water);
-    }
 
-    .groups {
+    /* Years, traits and lucky numbers. Each list is a grid with equal cells, so every row is
+       full. Narrow: one under the other, the lucky numbers on the line of their heading.
+       From 600px the years in one row of eight, from 560px the traits in one row of four, and
+       from 760px traits and lucky numbers side by side. */
+    .lists {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
       gap: 20px 24px;
     }
     .group {
@@ -314,26 +332,47 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
       gap: 10px;
       min-width: 0;
     }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
+    .lucky {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 16px;
     }
-    .tag {
-      padding: 6px 14px;
-      font-size: 0.875rem;
+    @container (min-width: 760px) {
+      .lists {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .years {
+        grid-column: 1 / -1;
+      }
+      .lucky {
+        grid-template-columns: auto;
+      }
+    }
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @container (min-width: 340px) {
+      .year-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @container (min-width: 600px) {
+      .year-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
     }
     .year-pill {
-      display: inline-flex;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 0 12px;
+      justify-content: center;
+      gap: 0 6px;
+      min-height: 36px;
+      padding: 4px 6px;
       border: 1px solid var(--line);
-      border-radius: var(--radius-pill);
+      border-radius: var(--radius-sm);
       font-size: 0.875rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
@@ -347,24 +386,54 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
     .mark {
       font-size: 0.75rem;
     }
+    /* This year: a darker border and the word "nu". */
     .year-pill.now {
       border-color: var(--accent-ink);
     }
     .pill-note {
-      padding: 0 6px;
-      border-radius: var(--radius-pill);
-      background: var(--accent-soft);
       color: var(--accent-ink);
       font-size: 0.6875rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
+    .year-pill.mine .pill-note {
+      color: inherit;
+    }
+    .trait-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    @container (min-width: 300px) {
+      .trait-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @container (min-width: 560px) {
+      .trait-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .tag {
+      justify-content: center;
+      min-height: 36px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      text-align: center;
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+    .numbers {
+      display: flex;
+      gap: 8px;
+    }
     .number {
       display: grid;
       place-items: center;
       width: 40px;
-      height: 40px;
-      border-radius: 50%;
+      height: 36px;
+      border-radius: var(--radius-sm);
       background: var(--accent-soft);
       color: var(--accent-ink);
       font-family: var(--font-display);
@@ -379,11 +448,10 @@ export class AnimalCard {
   /** The current year of the Chinese calendar. */
   readonly thisYear = input.required<number>();
 
-  protected readonly faCalendarDays = faCalendarDays;
   protected readonly faCakeCandles = faCakeCandles;
 
-  /** The 12 places of the cycle, for the little row of dots. */
-  protected readonly places = Array.from({ length: 12 }, (_, i) => i + 1);
+  /** "de" or "het" before the animal: de Vuur-Tijger, het Metaal-Paard. */
+  protected readonly article = computed(() => article(this.horoscope().animal.key));
 
   /** The years of the animal, oldest first. */
   protected readonly years = computed(() =>

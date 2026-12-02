@@ -59,7 +59,7 @@ describe('AnimalCard', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('shows the place in the cycle, the next year and the animal’s own element and force', async () => {
+  it("shows the place in the cycle, the next year and the animal's own element and force", async () => {
     const root = await render(2030);
     const facts = Array.from(root.querySelectorAll('.fact')).map((f) =>
       f.textContent?.replace(/\s+/g, ' ').trim(),
@@ -75,8 +75,25 @@ describe('AnimalCard', () => {
     const root = await render(2026);
     const year = root.querySelector('.year')?.textContent?.replace(/\s+/g, ' ').trim();
 
-    expect(year).toBe('Geboren in het 金马年, het jaar van de Metaal-Paard (Chinees jaar 1990).');
+    expect(year).toBe('Geboren in het 金马年, het jaar van het Metaal-Paard (Chinees jaar 1990).');
     expect(root.querySelector('.year .hanzi')?.getAttribute('lang')).toBe('zh-Hans');
+  });
+
+  it('uses "de" for animals that take it', async () => {
+    const root = await render(2026, {
+      ...horse,
+      animal: { ...horse.animal, key: 'tiger', name: 'Tijger' },
+      element: fire,
+    });
+    const year = root.querySelector('.year')?.textContent?.replace(/\s+/g, ' ').trim();
+
+    expect(year).toContain('het jaar van de Vuur-Tijger');
+  });
+
+  it('has no coloured dots', async () => {
+    const root = await render(2026);
+
+    expect(root.querySelector('.swatch, .dot, .cycle')).toBeNull();
   });
 
   it('says "dit jaar" when this is a year of the animal', async () => {
