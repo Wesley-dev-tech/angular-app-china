@@ -13,8 +13,8 @@ _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 
 > Screenshots will be added here (Start, Mijn geluk, Dierenriem).
 
-**Live app:** _link follows after the first deploy_<br>
-**Repository:** _link follows after publishing_
+**Live app:** https://angular-app-china.vercel.app<br>
+**Repository:** https://github.com/Wesley-dev-tech/angular-app-china
 
 ## User story
 

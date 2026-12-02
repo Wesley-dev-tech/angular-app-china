@@ -6,8 +6,8 @@ JiRi (吉日, _jí rì_, "geluksdag") is een kleine webapp: je vult je naam, geb
 en krijgt het huidige weer in je stad, je Chinese dierenriemteken, het element en yin of yang van
 je geboortejaar en een spreuk over je dier.
 
-**Live app:** _link volgt na de eerste deploy_<br>
-**Repository:** _link volgt na publicatie_
+**Live app:** https://angular-app-china.vercel.app<br>
+**Repository:** https://github.com/Wesley-dev-tech/angular-app-china
 
 De app is responsive en gebouwd op een container van 1200 px. Vanaf 768 px (tablet en desktop)
 staat het menu in een vaste header bovenaan, op een telefoon wordt het een zwevende glazen
