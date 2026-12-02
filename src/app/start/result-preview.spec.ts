@@ -96,16 +96,19 @@ describe('ResultPreview', () => {
     const root = await render('1987-01-17');
 
     expect(api.horoscope).toHaveBeenCalledWith('1987-01-17', expect.anything());
-    expect(text(root)).toContain('Vuur-Tijger');
-    expect(text(root)).toContain('Chinees jaar 1986: 火虎年, jaar van de Vuur-Tijger');
-    expect(root.querySelector('.sub .hanzi[lang="zh-Hans"]')?.textContent).toBe('火虎年');
+    // The animal tile: exactly the title and one line with the Chinese year, no Chinese name.
+    const animal = root.querySelector('[aria-labelledby="pv-animal"] .text') as HTMLElement;
+    expect(animal.querySelector('.value')?.textContent?.trim()).toBe('Vuur-Tijger');
+    expect(text(animal.querySelector('.sub') as HTMLElement).trim()).toBe('Chinees jaar 1986');
+    expect(animal.children.length).toBe(2);
+    expect(animal.textContent).not.toContain('火虎年');
     expect(text(root)).toContain('Passie, moed en energie.');
     expect(text(root)).toContain('Actief en ondernemend.');
     expect(root.querySelector('[data-element="fire"]')).not.toBeNull();
     expect(text(root)).not.toContain('Hout');
   });
 
-  it('uses "het" for a het-animal in the translation of the year', async () => {
+  it('names the element and animal of the year, with the Chinese year below', async () => {
     api.horoscope.mockResolvedValue({
       ...tiger,
       chineseYear: 1990,
@@ -115,7 +118,10 @@ describe('ResultPreview', () => {
     });
     const root = await render('1990-05-12');
 
-    expect(text(root)).toContain('Chinees jaar 1990: 金马年, jaar van het Metaal-Paard');
+    const animal = root.querySelector('[aria-labelledby="pv-animal"] .text') as HTMLElement;
+    expect(animal.querySelector('.value')?.textContent?.trim()).toBe('Metaal-Paard');
+    expect(text(animal.querySelector('.sub') as HTMLElement).trim()).toBe('Chinees jaar 1990');
+    expect(animal.textContent).not.toContain('金马年');
   });
 
   it('says so when the city is not found', async () => {

@@ -20,7 +20,12 @@
         <span class="mark" aria-hidden="true"><app-weather-icon [kind]="w.kind" [size]="56" /></span>
         <p class="text">
           <span class="value">{{ round(w.temperature) }}° {{ w.label.toLowerCase() }}</span>
-          <span class="sub">Voelt als {{ round(w.feelsLike) }}°, wind {{ round(w.windSpeed) }} km/u</span>
+          <!-- Narrow phones keep only "Voelt als 7°", so the line stays one line. -->
+          <span class="sub"
+            >Voelt als {{ round(w.feelsLike) }}°<span class="wind"
+              >, wind {{ round(w.windSpeed) }} km/u</span
+            ></span
+          >
         </p>
       } @else if (weather.error(); as err) {
         <p class="error">{{ errorMessage(err) }}</p>
@@ -43,18 +48,8 @@
         <span class="mark" aria-hidden="true"><app-animal-picture [animal]="h.animal" [size]="56" /></span>
         <p class="text">
           <span class="value">{{ h.element.name }}-{{ h.animal.name }}</span>
-          <!-- Two lines: the Chinese year, then its translation (left out on the narrowest
-               screens, where the title above already says it). -->
-          <span class="sub year"
-            >Chinees jaar {{ h.chineseYear }}:&ngsp;<span class="keep"
-              ><span class="hanzi" lang="zh-Hans">{{ h.yearName }}</span
-              ><span class="then">,</span></span
-            ><span class="phrase"
-              >&ngsp;jaar van {{ article(h.animal.key) }}&ngsp;<span class="keep"
-                >{{ h.element.name }}-{{ h.animal.name }}</span
-              ></span
-            ></span
-          >
+          <!-- One short line, like element and force. -->
+          <span class="sub">Chinees jaar {{ h.chineseYear }}</span>
         </p>
       } @else if (horoscope.error(); as err) {
         <p class="error">{{ errorMessage(err) }}</p>

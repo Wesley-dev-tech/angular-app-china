@@ -3,7 +3,6 @@ import { ChinaApi, errorMessage } from '../api/china-api';
 import { AnimalPicture } from '../brand/animal-picture';
 import { WeatherIcon } from '../brand/weather-icon';
 import type { ElementKey, ForceKey } from '../api/china.models';
-import { article } from '../zodiac/zodiac';
 
 /**
  * One short line per element and force for the preview tiles: it fits next to the seal in at most
@@ -40,8 +39,6 @@ export class ResultPreview {
 
   protected readonly errorMessage = errorMessage;
   protected readonly round = Math.round;
-  /** "de" or "het" for the animal: "het jaar van het Metaal-Paard". */
-  protected readonly article = article;
   /** The short line of an element or force. */
   protected readonly short = SHORT;
 

@@ -86,7 +86,7 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--text-2);
@@ -98,12 +98,12 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-sm);
   background: var(--primary-soft);
   color: var(--primary-ink);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
 /* The button right under the last field, as far from it as the fields are from each other. */

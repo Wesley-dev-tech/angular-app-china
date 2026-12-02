@@ -26,9 +26,9 @@
 .tile {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--stack-sm);
   min-width: 0;
-  padding: 14px 16px;
+  padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -87,20 +87,6 @@
   margin: 0;
 }
 
-.sub .hanzi {
-  color: var(--primary-ink);
-}
-
-/* "火虎年," and "Vuur-Tijger" are never split over two lines. */
-.keep {
-  white-space: nowrap;
-}
-
-/* The year sentence in two lines, like the other tiles: "Chinees jaar 1986: 火虎年," and below
-   it "jaar van de Vuur-Tijger". */
-.phrase {
-  display: block;
-}
 
 /* Element and force: the same badges as on Mijn geluk. */
 .badge {
@@ -194,8 +180,8 @@
   }
 }
 
-/* The narrowest phones: a little tighter, and the year sentence keeps only its first line (the
-   title above already says "Vuur-Tijger"), so it still fits in two lines. */
+/* Narrow phones: a little tighter, and the weather keeps only "Voelt als 7°", so every second
+   line stays one line. */
 @media (max-width: 359.98px) {
   .tile {
     padding: 12px;
@@ -213,8 +199,27 @@
     font-size: 0.8125rem;
   }
 
-  .phrase,
-  .then {
+  .wind {
     display: none;
+  }
+}
+
+/* The narrowest phones (below 320px): a smaller seal (40px), so the short lines of element and
+   force still fit next to it. */
+@media (max-width: 319.98px) {
+  .tile {
+    padding: 12px 10px;
+  }
+
+  .tile-body {
+    gap: 10px;
+  }
+
+  .mark {
+    zoom: 0.7143;
+  }
+
+  .sub {
+    font-size: 0.75rem;
   }
 }
