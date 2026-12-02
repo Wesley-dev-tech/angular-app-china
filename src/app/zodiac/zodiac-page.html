@@ -11,14 +11,17 @@
     </p>
     @if (current(); as now) {
       <p class="lead">
-        Het dier van {{ year }}: <strong>{{ now.name }}</strong>
+        Het dier van het Chinese jaar {{ currentYear() }}: <strong>{{ now.name }}</strong>
         <span lang="zh-Hans" aria-hidden="true">{{ now.hanzi }}</span>
       </p>
     }
   </header>
 
+  <!-- Always there, outside the busy section: only its text changes. -->
+  <p class="sr-only" role="status">{{ status() }}</p>
+
   <section class="animals" aria-labelledby="animals-title" [attr.aria-busy]="animals.isLoading()">
-    <h2 id="animals-title" class="section-title">Kies een dier</h2>
+    <h2 id="animals-title" #animalsTitle class="section-title" tabindex="-1">Kies een dier</h2>
 
     @if (animals.hasValue()) {
       <ul class="grid">
@@ -29,7 +32,7 @@
               type="button"
               class="animal"
               [class.current]="isCurrent"
-              [attr.aria-pressed]="a === selected()"
+              [attr.aria-current]="a === selected() ? 'true' : null"
               (click)="select(a.key)"
             >
               <span class="picture" aria-hidden="true">
@@ -41,7 +44,7 @@
                 <span class="pinyin">{{ a.pinyin }}</span>
               </span>
               <span class="year">
-                <span class="sr-only">, laatste jaar </span>{{ recentYear(a, year) }}
+                <span class="sr-only">, laatste jaar </span>{{ recentYear(a, currentYear()) }}
               </span>
               @if (isCurrent) {
                 <span class="now"><span class="sr-only">, </span>dit jaar</span>
@@ -51,7 +54,6 @@
         }
       </ul>
     } @else if (animals.isLoading()) {
-      <p class="sr-only" role="status">De dieren worden geladen…</p>
       <ul class="grid" aria-hidden="true">
         @for (i of placeholders; track i) {
           <li class="animal placeholder">
@@ -64,9 +66,7 @@
     } @else if (animals.error(); as err) {
       <div class="card problem">
         <p class="error" role="alert">{{ errorMessage(err) }}</p>
-        <button type="button" class="btn btn-secondary" (click)="animals.reload()">
-          Opnieuw proberen
-        </button>
+        <button type="button" class="btn btn-secondary" (click)="retry()">Opnieuw proberen</button>
       </div>
     }
   </section>
@@ -75,7 +75,7 @@
     <app-zodiac-detail
       [animal]="a"
       [isCurrent]="a === current()"
-      [year]="year"
+      [year]="currentYear()"
       (back)="focusChosen()"
     />
   }

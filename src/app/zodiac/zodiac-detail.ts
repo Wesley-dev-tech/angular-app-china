@@ -26,11 +26,12 @@ export class ZodiacDetail {
   readonly animal = input.required<Animal>();
   /** Whether this is the animal of the current year. */
   readonly isCurrent = input(false);
-  /** The current (Gregorian) year, to mark it in the list of years. */
+  /** The current Chinese year (from the API data), to mark it in the list of years. */
   readonly year = input.required<number>();
   /** "Ander dier kiezen": the page puts the focus back on the grid. */
   readonly back = output();
 
+  private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   protected readonly errorMessage = errorMessage;
@@ -54,7 +55,18 @@ export class ZodiacDetail {
     this.asked.update((n) => n + 1);
   }
 
+  /**
+   * Focus the heading and bring the card into view (below the sticky top bar, see
+   * scroll-margin-top). Smooth scrolling only when the user does not ask for less motion.
+   */
   focusHeading(): void {
-    this.heading().nativeElement.focus();
+    const heading = this.heading().nativeElement;
+    heading.focus({ preventScroll: true });
+    const view = heading.ownerDocument.defaultView;
+    const reduce = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+    this.card().nativeElement.scrollIntoView?.({
+      block: 'start',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
   }
 }

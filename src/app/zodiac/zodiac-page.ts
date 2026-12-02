@@ -13,7 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
-import { isYearOf, recentYear } from './zodiac';
+import { chineseYear, recentYear } from './zodiac';
 import { ZodiacDetail } from './zodiac-detail';
 
 /** Screen 3: the twelve animals of the Chinese zodiac, and the details of one of them. */
@@ -33,8 +33,6 @@ export class ZodiacPage {
   /** `?dier=<key>`: the chosen animal lives in the link, so it can be shared. */
   readonly dier = input<string>();
 
-  /** "Now", once: the animal of this year gets a mark. */
-  protected readonly year = new Date().getFullYear();
   protected readonly placeholders = Array.from({ length: 12 }, (_, i) => i);
   protected readonly errorMessage = errorMessage;
   protected readonly recentYear = recentYear;
@@ -48,23 +46,42 @@ export class ZodiacPage {
     this.animals.hasValue() ? [...this.animals.value()].sort((a, b) => a.order - b.order) : [],
   );
 
+  /** The current Chinese year, from the API data (not the Gregorian year of this device). */
+  protected readonly currentYear = computed(() => chineseYear(this.list()));
+
+  protected readonly current = computed(() =>
+    this.list().find((a) => a.years[0] === this.currentYear()),
+  );
+
   protected readonly selected = computed(() => this.list().find((a) => a.key === this.dier()));
 
-  protected readonly current = computed(() => this.list().find((a) => isYearOf(a, this.year)));
+  /** Text of the polite status message outside the busy section. */
+  protected readonly status = computed(() =>
+    this.animals.isLoading() ? 'De dieren worden geladen…' : '',
+  );
 
   private readonly detail = viewChild(ZodiacDetail);
+  private readonly animalsTitle = viewChild.required<ElementRef<HTMLElement>>('animalsTitle');
 
   protected async select(key: AnimalKey): Promise<void> {
     await this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { dier: key },
       replaceUrl: true,
+      // The app scrolls to the top after each navigation; here the focus decides instead.
+      scroll: 'manual',
     });
     afterNextRender(() => this.detail()?.focusHeading(), { injector: this.injector });
   }
 
+  /** "Opnieuw proberen" disappears while loading: keep the focus on the section title. */
+  protected retry(): void {
+    this.animals.reload();
+    afterNextRender(() => this.animalsTitle().nativeElement.focus(), { injector: this.injector });
+  }
+
   /** "Ander dier kiezen": back to the button of the chosen animal. */
   protected focusChosen(): void {
-    this.host.nativeElement.querySelector<HTMLElement>('.animal[aria-pressed="true"]')?.focus();
+    this.host.nativeElement.querySelector<HTMLElement>('.animal[aria-current="true"]')?.focus();
   }
 }

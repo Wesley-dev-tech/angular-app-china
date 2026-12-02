@@ -35,9 +35,8 @@ const NAMES = [
 ];
 const HANZI = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];
 
-/** Twelve animals with years up to this year, like the API (1984 was a rat year). */
-function animals(): Animal[] {
-  const year = new Date().getFullYear();
+/** Twelve animals with years up to `year`, like the API (1984 was a rat year). */
+function animals(year = new Date().getFullYear()): Animal[] {
   return KEYS.map((key, i) => {
     const latest = year - ((((year - 1984 - i) % 12) + 12) % 12);
     return {
@@ -100,26 +99,54 @@ describe('ZodiacPage', () => {
     const buttons = animalButtons(root);
     expect(buttons).toHaveLength(12);
     expect(buttons.map((b) => b.querySelector('.name')?.textContent?.trim())).toEqual(NAMES);
-    expect(buttons.every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
+    expect(buttons.every((b) => !b.hasAttribute('aria-current'))).toBe(true);
     expect(root.querySelector('app-zodiac-detail')).toBeNull();
   });
 
+  /** Index in the cycle of the animal of `year` (1984 was a rat year). */
+  const indexOf = (year: number) => (((year - 1984) % 12) + 12) % 12;
+
   it('marks the animal of this year', async () => {
+    const year = new Date().getFullYear();
     const { root } = await open();
 
     const current = root.querySelectorAll('button.animal.current');
     expect(current).toHaveLength(1);
+    expect(current[0]!.textContent).toContain(NAMES[indexOf(year)]);
     expect(current[0]!.textContent).toContain('dit jaar');
+  });
+
+  it('takes the current year from the API: before Chinese New Year it is last year', async () => {
+    const chinese = new Date().getFullYear() - 1;
+    api.animals.mockResolvedValueOnce(animals(chinese));
+    const { root } = await open();
+
+    const current = root.querySelectorAll('button.animal.current');
+    expect(current).toHaveLength(1);
+    expect(current[0]!.textContent).toContain(NAMES[indexOf(chinese)]);
+    expect(current[0]!.textContent).toContain(String(chinese));
+    expect(root.querySelector('.intro')?.textContent).toContain(`Chinese jaar ${chinese}`);
   });
 
   it('shows the details of the chosen animal and keeps it in the link', async () => {
     const { harness, root } = await open();
 
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate');
     animalButtons(root)[2]!.click(); // Tijger
     await harness.fixture.whenStable();
 
-    expect(TestBed.inject(Router).url).toBe('/dierenriem?dier=tiger');
-    expect(animalButtons(root)[2]!.getAttribute('aria-pressed')).toBe('true');
+    // No scroll to the top by the router: the focus brings the detail into view.
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { dier: 'tiger' },
+        replaceUrl: true,
+        scroll: 'manual',
+      }),
+    );
+    expect(router.url).toBe('/dierenriem?dier=tiger');
+    expect(animalButtons(root)[2]!.getAttribute('aria-current')).toBe('true');
     const heading = root.querySelector<HTMLElement>('app-zodiac-detail h2')!;
     expect(heading.textContent).toContain('Tijger');
     expect(document.activeElement).toBe(heading);
@@ -135,13 +162,14 @@ describe('ZodiacPage', () => {
     const { root } = await open('/dierenriem?dier=dog');
 
     expect(root.querySelector('app-zodiac-detail h2')?.textContent).toContain('Hond');
-    expect(animalButtons(root)[10]!.getAttribute('aria-pressed')).toBe('true');
+    expect(animalButtons(root)[10]!.getAttribute('aria-current')).toBe('true');
   });
 
   it('loads a new wisdom into a live region', async () => {
     const { harness, root } = await open('/dierenriem?dier=rat');
 
     const live = root.querySelector('[aria-live="polite"]')!;
+    expect(live.getAttribute('aria-atomic')).toBe('true');
     expect(live.textContent?.trim()).toBe('');
     const next = Array.from(root.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Nieuwe wijsheid'),
@@ -164,15 +192,26 @@ describe('ZodiacPage', () => {
       'De server is niet bereikbaar',
     );
     expect(animalButtons(root)).toHaveLength(0);
+    const status = root.querySelector('[role="status"]')!;
+    expect(status.closest('[aria-busy]')).toBeNull();
 
     const retry = Array.from(root.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Opnieuw proberen'),
     )!;
+    retry.focus();
     retry.click();
+    harness.fixture.detectChanges();
+
+    // The button is gone while loading: the focus goes to the section title, not to <body>.
+    expect(document.activeElement).toBe(root.querySelector('#animals-title'));
+    expect(status.textContent).toContain('De dieren worden geladen');
+
     await harness.fixture.whenStable();
 
     expect(api.animals).toHaveBeenCalledTimes(2);
     expect(root.querySelector('[role="alert"]')).toBeNull();
+    expect(root.querySelector('[role="status"]')).toBe(status);
+    expect(status.textContent?.trim()).toBe('');
     expect(animalButtons(root)).toHaveLength(12);
   });
 });

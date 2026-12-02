@@ -1,5 +1,5 @@
 @let a = animal();
-<section class="card detail" aria-labelledby="detail-title">
+<section #card class="card detail" aria-labelledby="detail-title">
   <header class="head">
     <app-animal-picture [animal]="a" [size]="88" />
     <div class="titles">
@@ -81,9 +81,11 @@
   <div class="wisdom">
     <h3>Wijsheid <span class="hanzi" lang="zh-Hans" aria-hidden="true">智慧</span></h3>
 
-    <div class="saying" [class.filled]="saying.status() !== 'idle'" aria-live="polite">
+    <!-- Only the result (or the error) is announced, once and as a whole. -->
+    @let done = !saying.isLoading() && (saying.hasValue() || !!saying.error());
+    <div class="saying" [class.filled]="done" aria-live="polite" aria-atomic="true">
       @if (saying.isLoading()) {
-        <p class="cell-note">Een wijsheid wordt geladen…</p>
+        <!-- The loading note is below, outside the live region. -->
       } @else if (saying.hasValue()) {
         @let s = saying.value();
         <p class="kind">{{ s.kind === 'quote' ? 'Spreuk' : 'Eigenschap' }}</p>
@@ -92,7 +94,9 @@
         <p class="error">{{ errorMessage(err) }}</p>
       }
     </div>
-    @if (saying.status() === 'idle') {
+    @if (saying.isLoading()) {
+      <p class="cell-note">Een wijsheid wordt geladen…</p>
+    } @else if (saying.status() === 'idle') {
       <p class="cell-note">Vraag een spreuk of eigenschap van dit dier.</p>
     }
 

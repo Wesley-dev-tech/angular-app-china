@@ -45,6 +45,16 @@ h1 {
   gap: 8px;
 }
 
+/* Focus lands here after "Opnieuw proberen". */
+.section-title {
+  justify-self: start;
+  border-radius: 4px;
+}
+
+.section-title:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* ── the grid: mobile first, 3 columns, 4 from tablet width ── */
 .grid {
   display: grid;
@@ -96,13 +106,14 @@ h1 {
 }
 
 /* Chosen: a green rim and a check, so the state is not told by colour alone. */
-.animal[aria-pressed='true'] {
+.animal[aria-current='true'] {
   background: var(--green-soft);
   box-shadow: inset 0 0 0 2px var(--green-ink);
 }
 
-.animal[aria-pressed='true']::after {
-  content: '✓';
+/* Empty alternative text: the check is decoration, aria-current tells the state. */
+.animal[aria-current='true']::after {
+  content: '✓' / '';
   position: absolute;
   top: 6px;
   right: 8px;
@@ -148,7 +159,7 @@ h1 {
   font-weight: 600;
 }
 
-.animal.current:not([aria-pressed='true']) {
+.animal.current:not([aria-current='true']) {
   box-shadow: inset 0 0 0 1px var(--red);
 }
 

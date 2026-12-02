@@ -5,6 +5,8 @@
 .detail {
   display: grid;
   gap: 16px;
+  /* Clear the sticky top bar (48px) of the app shell when scrolled into view. */
+  scroll-margin-top: 64px;
   animation: appear 0.2s ease-out;
 }
 
@@ -31,7 +33,6 @@ h2 {
   font-size: 22px;
   font-weight: 600;
   line-height: 1.25;
-  scroll-margin-top: 16px;
 }
 
 h2:focus {
