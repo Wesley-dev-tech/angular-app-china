@@ -2,23 +2,23 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  /* Room for the fixed tab bar. */
+  /* Room for the fixed tab bar on small screens (--tabbar-h is 0 from 768px). */
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 }
 
 /* ── skip link: hidden until it gets keyboard focus ── */
 .skip-link {
   position: absolute;
-  left: 12px;
+  left: var(--gutter);
   top: -64px;
   z-index: 30;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: var(--radius-pill);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 700;
   text-decoration: none;
   box-shadow: var(--shadow);
@@ -26,131 +26,293 @@
 }
 
 .skip-link:hover {
-  color: #fff;
+  color: var(--on-primary);
   background: var(--primary-hover);
 }
 
 .skip-link:focus {
-  top: 8px;
+  top: 10px;
 }
 
-.skip-link:focus-visible {
-  outline-color: var(--ink);
-}
-
-/* ── top bar ── */
-.navbar {
+/* ── header ── */
+.site-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  height: var(--navbar-h);
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  height: var(--header-h);
   border-bottom: 1px solid var(--line);
 }
 
-.navbar-inner {
+/* The frosted background sits on a pseudo-element: backdrop-filter on the header itself would
+   make it the containing block of the fixed tab bar inside it (small screens). */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+}
+
+/* A soft shadow once the page has scrolled, without JavaScript (where supported). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header {
+      animation: header-lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 48px;
+    }
+  }
+}
+
+@keyframes header-lift {
+  from {
+    box-shadow: 0 0 0 rgb(var(--shadow-colour) / 0);
+  }
+  to {
+    box-shadow: 0 8px 24px -16px rgb(var(--shadow-colour) / 0.35);
+  }
+}
+
+.header-inner {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   height: 100%;
-  max-width: var(--page-w);
+  max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 var(--gutter);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
+  flex: none;
   min-height: 44px;
   font-size: 1.0625rem;
   text-decoration: none;
   border-radius: var(--radius-sm);
 }
 
-main {
-  flex: 1;
-  width: 100%;
-  outline: none;
-}
-
-/* ── footer ── */
-.footer {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  max-width: var(--page-w);
-  margin: 0 auto;
-  padding: 24px 20px 28px;
-  border-top: 1px solid var(--line);
-  text-align: center;
-  color: var(--ink-2);
-  font-size: 0.8125rem;
-}
-
-/* ── tab bar ── */
-.tabbar {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 20;
+/* ── main menu: pills in the header (768px and wider) ── */
+.main-nav {
   display: flex;
-  justify-content: center;
-  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  padding: 0 8px env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  border-top: 1px solid var(--line);
-}
-
-.tabbar a {
-  flex: 1;
-  max-width: 180px;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
+  gap: 4px;
+  min-width: 0;
+}
+
+.main-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-height: 44px;
-  color: var(--ink-2);
-  text-decoration: none;
-  font-size: 0.75rem;
-  font-weight: 500;
-  transition: color 0.18s var(--ease);
-}
-
-.tabbar a:hover {
-  color: var(--ink);
-}
-
-/* The icon sits in a pill that lights up for the active tab. */
-.tab-pill {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 28px;
+  padding: 0 16px;
   border-radius: var(--radius-pill);
-  font-size: 1.125rem;
-  line-height: 1;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
   transition:
     background-color 0.18s var(--ease),
     color 0.18s var(--ease);
 }
 
-.tab-label {
-  line-height: 1.2;
+.main-nav a:hover {
+  background: var(--surface-2);
+  color: var(--text);
 }
 
-.tabbar a.active {
-  color: var(--primary);
+.main-nav a.active {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
   font-weight: 700;
 }
 
-.tabbar a.active .tab-pill {
-  background: var(--primary-soft);
+.main-nav a:focus-visible {
+  border-radius: var(--radius-pill);
 }
 
-.tabbar a:focus-visible {
-  outline-offset: -3px;
-  border-radius: var(--radius-sm);
+.nav-icon {
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.nav-label {
+  line-height: 1.2;
+}
+
+/* Tablet: a little tighter, so logo and four pills fit side by side. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .main-nav a {
+    padding: 0 12px;
+    gap: 6px;
+  }
+}
+
+/* ── small screens: logo in the header, the menu becomes a bottom tab bar ── */
+@media (max-width: 767.98px) {
+  .main-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    gap: 0;
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    padding: 0 4px env(safe-area-inset-bottom);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px -18px rgb(var(--shadow-colour) / 0.35);
+  }
+
+  .main-nav a {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 100%;
+    padding: 0 2px;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .main-nav a:hover {
+    background: none;
+    color: var(--text);
+  }
+
+  .main-nav a.active {
+    background: none;
+    color: var(--primary-ink);
+  }
+
+  .main-nav a:focus-visible {
+    outline-offset: -3px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* The icon sits in a pill that lights up for the active tab. */
+  .nav-icon {
+    width: 52px;
+    max-width: 100%;
+    height: 28px;
+    border-radius: var(--radius-pill);
+    font-size: 1.125rem;
+    transition: background-color 0.18s var(--ease);
+  }
+
+  .main-nav a.active .nav-icon {
+    background: var(--primary-soft);
+  }
+
+  .nav-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* The narrowest phones: slightly smaller labels, so "Dierenriem" still fits. */
+@media (max-width: 359.98px) {
+  .main-nav a {
+    font-size: 0.6875rem;
+  }
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+}
+
+/* ── footer ── */
+.site-footer {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.footer-inner {
+  display: grid;
+  gap: 24px;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 32px var(--gutter) 28px;
+}
+
+.footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+}
+
+.tagline {
+  min-width: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--text-2);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+  transition:
+    color 0.18s var(--ease),
+    text-decoration-color 0.18s var(--ease);
+}
+
+.footer-links a:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+.external {
+  font-size: 0.75em;
+}
+
+.copyright {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link,
+  .main-nav a,
+  .nav-icon,
+  .footer-links a {
+    transition: none;
+  }
 }

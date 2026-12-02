@@ -37,10 +37,12 @@ describe('profile', () => {
   });
 
   it('reads a shared link, or nothing when it is incomplete', () => {
-    expect(profileFromParams({ name: ' Wesley ', birthDate: '1990-05-12', city: 'Balen' }, today))
-      .toEqual({ name: 'Wesley', birthDate: '1990-05-12', city: 'Balen' });
+    expect(
+      profileFromParams({ name: ' Wesley ', birthDate: '1990-05-12', city: 'Balen' }, today),
+    ).toEqual({ name: 'Wesley', birthDate: '1990-05-12', city: 'Balen' });
     expect(profileFromParams({ name: 'Wesley', birthDate: '1990-05-12' }, today)).toBeNull();
-    expect(profileFromParams({ name: 'Wesley', birthDate: 'gisteren', city: 'Balen' }, today))
-      .toBeNull();
+    expect(
+      profileFromParams({ name: 'Wesley', birthDate: 'gisteren', city: 'Balen' }, today),
+    ).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds FuXin for Vercel as a Build Output API (v3) directory: `.vercel/output`.
+ * Builds JiRi for Vercel as a Build Output API (v3) directory: `.vercel/output`.
  *
  *   node scripts/vercel-build.mjs            Angular app + API function
  *   node scripts/vercel-build.mjs --skip-ng  reuse dist/china-app/browser (API only, faster)

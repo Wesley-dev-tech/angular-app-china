@@ -1,12 +1,53 @@
 <a class="skip-link" href="#inhoud">Naar de inhoud</a>
 
-<header class="navbar">
-  <div class="navbar-inner">
+<header class="site-header">
+  <div class="header-inner">
     <!-- No aria-label: the name is the visible wordmark plus hidden text (WCAG 2.5.3). -->
     <a routerLink="/" class="brand">
       <app-logo />
       <span class="sr-only">, naar de start</span>
     </a>
+
+    <!-- One menu: pills in the header from 768px, a fixed tab bar at the bottom below that. -->
+    <nav class="main-nav" aria-label="Hoofdmenu">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="homeMatch"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="nav-icon"><fa-icon [icon]="faHouse" /></span>
+        <span class="nav-label">Start</span>
+      </a>
+      <a
+        routerLink="/horoscoop"
+        [queryParams]="lastProfile()"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="tabMatch"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="nav-icon"><fa-icon [icon]="faWandMagicSparkles" /></span>
+        <span class="nav-label">Mijn lot</span>
+      </a>
+      <a
+        routerLink="/dierenriem"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="tabMatch"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="nav-icon"><fa-icon [icon]="faDragon" /></span>
+        <span class="nav-label">Dierenriem</span>
+      </a>
+      <a
+        routerLink="/stijlen"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="tabMatch"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="nav-icon"><fa-icon [icon]="faPalette" /></span>
+        <span class="nav-label">Stijlen</span>
+      </a>
+    </nav>
   </div>
 </header>
 
@@ -14,38 +55,26 @@
   <router-outlet />
 </main>
 
-<footer class="footer">
-  <p><span lang="zh-Hans">福信</span>&nbsp;<span class="pinyin">fú xìn</span> · een geluksbericht met je weer en je Chinese dierenriem</p>
-  <p>© {{ year }} FuXin · Designed by Wesley Bogaerts</p>
-</footer>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <app-logo [size]="28" />
+        <p class="tagline">Een {{ brand.meaning }} met je weer en je Chinese dierenriem.</p>
+      </div>
 
-<nav class="tabbar" aria-label="Hoofdmenu">
-  <a
-    routerLink="/"
-    routerLinkActive="active"
-    [routerLinkActiveOptions]="homeMatch"
-    ariaCurrentWhenActive="page"
-  >
-    <span class="tab-pill"><fa-icon [icon]="faHouse" /></span>
-    <span class="tab-label"><span lang="zh-Hans" aria-hidden="true">首页</span> Start</span>
-  </a>
-  <a
-    routerLink="/horoscoop"
-    [queryParams]="lastProfile()"
-    routerLinkActive="active"
-    [routerLinkActiveOptions]="tabMatch"
-    ariaCurrentWhenActive="page"
-  >
-    <span class="tab-pill"><fa-icon [icon]="faWandMagicSparkles" /></span>
-    <span class="tab-label"><span lang="zh-Hans" aria-hidden="true">运势</span> Mijn lot</span>
-  </a>
-  <a
-    routerLink="/dierenriem"
-    routerLinkActive="active"
-    [routerLinkActiveOptions]="tabMatch"
-    ariaCurrentWhenActive="page"
-  >
-    <span class="tab-pill"><fa-icon [icon]="faDragon" /></span>
-    <span class="tab-label"><span lang="zh-Hans" aria-hidden="true">生肖</span> Dierenriem</span>
-  </a>
-</nav>
+      <ul class="footer-links">
+        <li><a routerLink="/stijlen">Stijlen</a></li>
+        <li>
+          <a href="https://coolors.co" target="_blank" rel="noopener">
+            Kleuren van coolors.co
+            <fa-icon [icon]="faArrowUpRightFromSquare" class="external" />
+            <span class="sr-only">(opent in nieuw tabblad)</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <p class="copyright">© {{ year }} {{ brand.latin }} · Designed by Wesley Bogaerts</p>
+  </div>
+</footer>

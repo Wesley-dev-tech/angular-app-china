@@ -20,5 +20,5 @@ const app = createApp({
 });
 
 app.listen(port, () => {
-  console.log(`FuXin API listening on http://localhost:${port}/api`);
+  console.log(`JiRi API listening on http://localhost:${port}/api`);
 });

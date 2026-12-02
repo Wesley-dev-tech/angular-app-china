@@ -4,7 +4,7 @@ import { BRAND } from './brand';
 /**
  * The logo: a seal with a lucky coin (round with a square hole) and the wordmark. The mark is
  * inline SVG, not an image file, so it takes the colours of the chosen theme: the seal in
- * --primary, the coin in --accent. The static files in public/ (favicon, brand/fuxin-mark.svg)
+ * --primary, the coin in --accent. The static files in public/ (favicon, brand/jiri-mark.svg)
  * keep the original colours for places outside the app.
  */
 @Component({
@@ -43,8 +43,12 @@ import { BRAND } from './brand';
     .seal {
       fill: var(--primary);
     }
+    /* The rim in --on-primary keeps the coin visible when --accent is close to --primary
+       (e.g. gold on gold in the dark theme). */
     .coin {
       fill: var(--accent);
+      stroke: var(--on-primary);
+      stroke-width: 2.5;
     }
     .ring {
       fill: none;

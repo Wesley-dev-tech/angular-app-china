@@ -56,7 +56,7 @@ describe('index', () => {
     for (const path of ['', '/']) {
       const res = await call(path);
       assert.equal(res.status, 200);
-      assert.equal(res.body.name, 'FuXin API');
+      assert.equal(res.body.name, 'JiRi API');
       assert.equal(res.body.status, 'ok');
       assert.deepEqual(
         res.body.endpoints.map((e: { path: string }) => e.path),

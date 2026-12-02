@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { BRAND } from './brand/brand';
 import { Profile } from './profile/profile';
 import { ProfileStore } from './profile/profile.store';
 
@@ -34,16 +35,31 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('has a tab bar with Start, Mijn lot and Dierenriem', async () => {
-    const links = tabLinks(await render());
+  it('has one main menu with Start, Mijn lot, Dierenriem and Stijlen', async () => {
+    const root = await render();
+    const links = tabLinks(root);
 
-    expect(links).toHaveLength(3);
-    expect(links.map((a) => a.textContent)).toEqual([
-      expect.stringContaining('Start'),
-      expect.stringContaining('Mijn lot'),
-      expect.stringContaining('Dierenriem'),
+    // One navigation landmark: the same menu is the header pills and the mobile tab bar.
+    expect(root.querySelectorAll('nav')).toHaveLength(1);
+    expect(links).toHaveLength(4);
+    expect(links.map((a) => a.textContent?.trim())).toEqual([
+      'Start',
+      'Mijn lot',
+      'Dierenriem',
+      'Stijlen',
     ]);
-    expect(links.map((a) => new URL(a.href).pathname)).toEqual(['/', '/horoscoop', '/dierenriem']);
+    expect(links.map((a) => new URL(a.href).pathname)).toEqual([
+      '/',
+      '/horoscoop',
+      '/dierenriem',
+      '/stijlen',
+    ]);
+  });
+
+  it('has no Chinese labels in the menu', async () => {
+    const nav = (await render()).querySelector('nav[aria-label="Hoofdmenu"]');
+
+    expect(nav?.querySelector('[lang|="zh"]')).toBeNull();
   });
 
   it('has a skip link to the main content', async () => {
@@ -51,7 +67,10 @@ describe('App', () => {
 
     const skip = root.querySelector('a.skip-link');
     expect(skip?.getAttribute('href')).toBe('#inhoud');
-    expect(root.querySelector('main#inhoud')).not.toBeNull();
+    expect(skip?.textContent?.trim()).toBe('Naar de inhoud');
+    const main = root.querySelector('main#inhoud');
+    expect(main).not.toBeNull();
+    expect(main?.getAttribute('tabindex')).toBe('-1');
   });
 
   it('opens "Mijn lot" without query params when there is no last profile', async () => {
@@ -72,10 +91,23 @@ describe('App', () => {
     expect(url.searchParams.get('city')).toBe('Balen');
   });
 
-  it('shows the current year in the footer', async () => {
+  it('shows the current year and the brand in the footer', async () => {
     const footer = (await render()).querySelector('footer');
 
-    expect(footer?.textContent).toContain(`© ${new Date().getFullYear()} FuXin`);
+    expect(footer?.textContent).toContain(`© ${new Date().getFullYear()} ${BRAND.latin}`);
+    expect(footer?.textContent).toContain(BRAND.meaning);
+  });
+
+  it('links to coolors.co in a new tab, and says so', async () => {
+    const footer = (await render()).querySelector('footer');
+    const coolors = footer?.querySelector<HTMLAnchorElement>('a[href="https://coolors.co"]');
+
+    expect(coolors?.target).toBe('_blank');
+    expect(coolors?.rel).toContain('noopener');
+    expect(coolors?.querySelector('.sr-only')?.textContent).toContain('opent in nieuw tabblad');
+    expect(
+      new URL(footer!.querySelector<HTMLAnchorElement>('a[href="/stijlen"]')!.href).pathname,
+    ).toBe('/stijlen');
   });
 
   it('shows the logo in the brand link, named by its visible wordmark', async () => {
@@ -84,12 +116,16 @@ describe('App', () => {
     expect(brand?.querySelector('app-logo')).not.toBeNull();
     // Label in name (WCAG 2.5.3): no aria-label, the name starts with the visible text.
     expect(brand?.hasAttribute('aria-label')).toBe(false);
-    expect(brand?.textContent).toMatch(/福信\s*FuXin[\s\S]*naar de start/);
+    expect(brand?.textContent).toMatch(
+      new RegExp(`${BRAND.hanzi}\\s*${BRAND.latin}[\\s\\S]*naar de start`),
+    );
   });
 
-  it('uses decorative Font Awesome icons in the tab bar', async () => {
+  it('uses decorative Font Awesome icons in the menu', async () => {
     const root = await render();
 
-    expect(root.querySelectorAll('nav.tabbar fa-icon svg[aria-hidden="true"]')).toHaveLength(3);
+    expect(
+      root.querySelectorAll('nav[aria-label="Hoofdmenu"] fa-icon svg[aria-hidden="true"]'),
+    ).toHaveLength(4);
   });
 });

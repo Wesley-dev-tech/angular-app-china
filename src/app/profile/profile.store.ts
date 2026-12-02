@@ -1,7 +1,9 @@
 import { Service, signal } from '@angular/core';
 import { Profile } from './profile';
 
-const STORAGE_KEY = 'fuxin.profile';
+const STORAGE_KEY = 'jiri.profile';
+/** The key from before the app was renamed (FuXin → JiRi): still read, so nobody loses it. */
+const LEGACY_KEY = 'fuxin.profile';
 
 /**
  * The last profile that was looked up. It fills the start form again ("Opnieuw") and
@@ -24,7 +26,7 @@ export class ProfileStore {
 
 function read(): Profile | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY);
     const data: unknown = raw ? JSON.parse(raw) : null;
     return isProfile(data) ? data : null;
   } catch {

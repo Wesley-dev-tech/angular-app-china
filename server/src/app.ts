@@ -27,7 +27,7 @@ export interface AppDeps {
 
 /** What GET /api answers: every route, so /api in a browser shows more than a 404. */
 const API_INDEX: ApiIndex = {
-  name: 'FuXin API',
+  name: 'JiRi API',
   status: 'ok',
   endpoints: [
     { method: 'GET', path: '/api/health', description: 'Controleert of de API draait.' },

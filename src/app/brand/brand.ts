@@ -1,18 +1,18 @@
 /**
- * The name of the app, in one place: change it here and the logo, the page titles and the
- * share texts follow.
+ * The name of the app, in one place: change it here and the logo, the page titles, the footer
+ * and the share texts follow.
  */
 export const BRAND = {
-  /** Chinese characters, e.g. 福信. */
-  hanzi: '福信',
-  /** Latin name, e.g. FuXin. */
-  latin: 'FuXin',
-  pinyin: 'fú xìn',
+  /** Chinese characters: 吉日, "a lucky day". */
+  hanzi: '吉日',
+  /** Latin name. */
+  latin: 'JiRi',
+  pinyin: 'jí rì',
   /** What the name means, in Dutch. */
-  meaning: 'geluksbericht',
+  meaning: 'geluksdag',
 } as const;
 
-/** "福信 FuXin · <page>" for the browser tab. */
+/** "吉日 JiRi · <page>" for the browser tab. */
 export function pageTitle(page: string): string {
   return `${BRAND.hanzi} ${BRAND.latin} · ${page}`;
 }

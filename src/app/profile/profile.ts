@@ -35,7 +35,8 @@ export function isRealDate(value: string): boolean {
 export function nameProblem(name: string): string | null {
   const s = name.trim();
   if (!s) return 'Vul je naam in.';
-  if (s.length > MAX_NAME_LENGTH) return `Je naam mag maximaal ${MAX_NAME_LENGTH} tekens lang zijn.`;
+  if (s.length > MAX_NAME_LENGTH)
+    return `Je naam mag maximaal ${MAX_NAME_LENGTH} tekens lang zijn.`;
   return null;
 }
 
@@ -53,7 +54,8 @@ export function cityProblem(city: string): string | null {
   const s = city.trim();
   if (!s) return 'Vul je stad in.';
   if (s.length < 2) return 'Een stad heeft minstens 2 tekens.';
-  if (s.length > MAX_CITY_LENGTH) return `Een stad mag maximaal ${MAX_CITY_LENGTH} tekens lang zijn.`;
+  if (s.length > MAX_CITY_LENGTH)
+    return `Een stad mag maximaal ${MAX_CITY_LENGTH} tekens lang zijn.`;
   if (!CITY_PATTERN.test(s)) return "Gebruik alleen letters, spaties en , . ' -";
   return null;
 }
