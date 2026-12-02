@@ -1,57 +1,81 @@
-.intro {
-  display: grid;
-  gap: 8px;
-  justify-items: center;
-  text-align: center;
-  padding-top: 8px;
-}
-
-.accent {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-/* A lacquer-red seal with a gold ring and the two characters in brush script. */
-.seal {
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--red);
-  color: #fff;
-  font-size: 1.75rem;
+/* ── page head ─────────────────────────────────────────────── */
+.eyebrow-mark {
+  font-size: 1.375rem;
   line-height: 1;
-  letter-spacing: 0.08em;
-  transform: rotate(-3deg);
-  box-shadow:
-    inset 0 0 0 3px var(--red),
-    inset 0 0 0 5px var(--gold),
-    var(--shadow);
+  letter-spacing: 0.04em;
+  text-transform: none;
 }
 
-h1 {
-  font-family: var(--font-display);
-}
-
-.lead {
-  max-width: 46ch;
-  color: var(--ink-2);
+/* "Het dier van het Chinese jaar …" as a pill. --primary-ink on --primary-soft is 4.5:1+. */
+.this-year {
+  justify-self: start;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
   font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-.lead strong {
-  color: var(--ink);
+.this-year strong {
+  font-weight: 800;
+}
+
+.this-year .dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
 }
 
 .this-year .hanzi {
-  margin-left: 4px;
-  color: var(--red);
+  font-size: 1.125rem;
   font-weight: 700;
+  line-height: 1;
+}
+
+/* ── two panes: grid left, detail right (desktop) ──────────── */
+.layout {
+  display: grid;
+  gap: clamp(20px, 3vw, 32px);
+  align-items: start;
+}
+
+.layout > * {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+  }
+
+  .panel {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+}
+
+/* The empty panel only makes sense next to the grid. */
+@media (max-width: 1023.98px) {
+  .panel-empty {
+    display: none;
+  }
 }
 
 .animals {
   display: grid;
-  gap: 8px;
+  gap: 16px;
 }
 
 /* Focus lands here after "Opnieuw proberen". */
@@ -64,17 +88,31 @@ h1 {
   outline: none;
 }
 
-/* ── the grid: mobile first, 3 columns, 4 from tablet width ── */
+/*
+ * ── the grid: 2 / 3 / 4 columns, by the width of its own column ──
+ * Phones up to 360px wide: 2; other phones: 3; tablets and wide desktops: 4. A desktop just
+ * over 1024px, where the detail panel takes 420px, gets 3 so the cards keep their shape.
+ */
+.animals {
+  container-type: inline-size;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 560px) {
+@container (min-width: 329px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 600px) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
@@ -83,20 +121,25 @@ h1 {
 
 .grid > li {
   display: flex;
+  min-width: 0;
 }
 
+/* ── an animal card ── */
 .animal {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: grid;
   justify-items: center;
-  align-content: start;
+  align-content: center;
   gap: 4px;
   min-height: 44px;
-  padding: 16px 8px;
+  aspect-ratio: 1 / 1.08;
+  padding: 18px 8px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  color: var(--text);
   box-shadow: var(--shadow-sm);
   text-align: center;
   cursor: pointer;
@@ -107,9 +150,17 @@ h1 {
     transform 0.18s var(--ease);
 }
 
+/* Narrow columns: let the content decide the height. */
+@container (max-width: 599.98px) {
+  .animal {
+    aspect-ratio: auto;
+    padding: 14px 6px 12px;
+  }
+}
+
 .animal:hover {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow);
+  border-color: var(--field-border);
+  box-shadow: var(--shadow-lg);
   transform: translateY(-2px);
 }
 
@@ -117,17 +168,16 @@ h1 {
   transform: translateY(0);
 }
 
-/* The animal of this year: a gold rim, and the "dit jaar" seal below. */
-.animal.current {
-  border-color: var(--gold);
+.animal:focus-visible {
+  border-radius: var(--radius);
 }
 
-/* Chosen: a red rim, a soft red fill and a check, so the state is not told by colour alone. */
+/* Chosen: a 2px primary rim, a soft fill and a check, so the state is not told by colour alone. */
 .animal[aria-current='true'] {
-  border-color: var(--red);
-  background: var(--red-soft);
+  border-color: var(--primary);
+  background: var(--primary-soft);
   box-shadow:
-    inset 0 0 0 1px var(--red),
+    inset 0 0 0 1px var(--primary),
     var(--shadow);
 }
 
@@ -140,18 +190,20 @@ h1 {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--red);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 0.75rem;
 }
 
 .picture {
   display: grid;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .name {
+  max-width: 100%;
   font-family: var(--font-display);
+  font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -162,33 +214,44 @@ h1 {
   flex-wrap: wrap;
   justify-content: center;
   align-items: baseline;
-  gap: 4px;
+  gap: 2px 6px;
+  max-width: 100%;
+  color: var(--text-2);
+  font-size: 0.8125rem;
+}
+
+.chinese .hanzi {
+  color: var(--text);
   font-size: 0.9375rem;
 }
 
+.chinese .pinyin {
+  font-size: 0.75rem;
+}
+
 .year {
-  color: var(--ink-2);
+  color: var(--text-2);
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* The animal of this year: a small red seal. White on --red is 7.8:1. */
 .now {
   margin-top: 4px;
-  padding: 0 8px;
-  border-radius: var(--radius-pill);
-  background: var(--red);
-  color: #fff;
+  padding: 1px 10px;
   font-size: 0.75rem;
-  font-weight: 700;
-  box-shadow: 0 0 0 2px var(--gold);
+}
+
+@container (max-width: 328.98px) {
+  .chinese .pinyin {
+    display: none;
+  }
 }
 
 /* ── loading ── */
 .placeholder {
   cursor: default;
-  gap: 8px;
+  gap: 10px;
 }
 
 .placeholder:hover {
@@ -198,8 +261,8 @@ h1 {
 }
 
 .skeleton.circle {
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
 }
 
@@ -221,6 +284,55 @@ h1 {
 
 .problem .btn {
   gap: 8px;
+}
+
+/* ── the empty detail panel (desktop) ── */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 28px;
+  text-align: center;
+  border-style: dashed;
+  border-color: var(--field-border);
+  box-shadow: none;
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 1.375rem;
+}
+
+.empty h2 {
+  font-size: 1.5rem;
+}
+
+.empty-text {
+  max-width: 32ch;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.suggest {
+  margin-top: 8px;
+  height: auto;
+  max-width: 100%;
+  padding: 6px 18px 6px 6px;
+  text-align: left;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.suggest-picture {
+  display: grid;
+  flex: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

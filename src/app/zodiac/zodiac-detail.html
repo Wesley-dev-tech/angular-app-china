@@ -1,118 +1,142 @@
 @let a = animal();
 <section #card class="card detail" aria-labelledby="detail-title">
   <header class="head">
-    <app-animal-picture [animal]="a" [size]="88" />
+    <app-animal-picture class="portrait" [animal]="a" [size]="104" />
     <div class="titles">
+      <p class="order">Dier {{ a.order }} van 12</p>
       <h2 id="detail-title" #heading tabindex="-1">
-        {{ a.name }} <span class="brush big" lang="zh-Hans" aria-hidden="true">{{ a.hanzi }}</span>
+        <span class="title-name">{{ a.name }}</span>
+        <span class="brush big" lang="zh-Hans" aria-hidden="true">{{ a.hanzi }}</span>
       </h2>
       <p class="pinyin" aria-hidden="true">{{ a.pinyin }}</p>
-      <p class="order">Dier {{ a.order }} van 12</p>
       @if (isCurrent()) {
         <p class="now">Dier van dit jaar</p>
       }
     </div>
   </header>
 
-  <dl class="facts">
-    <div class="fact">
-      <dt><fa-icon [icon]="faShapes" /> Element</dt>
-      <dd>
-        <p class="fact-name">
-          <span class="badge element" [attr.data-element]="a.element.key" lang="zh-Hans" aria-hidden="true">
-            {{ a.element.hanzi }}
-          </span>
-          <strong>{{ a.element.name }}</strong>
-          <span class="pinyin" aria-hidden="true">{{ a.element.pinyin }}</span>
-        </p>
-        <p class="fact-text">{{ a.element.description }}</p>
-      </dd>
-    </div>
+  <div class="body">
+    <dl class="facts">
+      <div class="fact">
+        <dt>
+          <span class="fact-icon"><fa-icon [icon]="faShapes" /></span> Element
+        </dt>
+        <dd>
+          <p class="fact-name">
+            <span
+              class="badge element"
+              [attr.data-element]="a.element.key"
+              lang="zh-Hans"
+              aria-hidden="true"
+              >{{ a.element.hanzi }}</span
+            >
+            <strong>{{ a.element.name }}</strong>
+            <span class="pinyin" aria-hidden="true">{{ a.element.pinyin }}</span>
+          </p>
+          <p class="fact-text">{{ a.element.description }}</p>
+        </dd>
+      </div>
 
-    <div class="fact">
-      <dt><fa-icon [icon]="faYinYang" /> Kracht</dt>
-      <dd>
-        <p class="fact-name">
-          <span class="badge force" [class.yang]="a.force.key === 'yang'" lang="zh-Hans" aria-hidden="true">
-            {{ a.force.hanzi }}
-          </span>
-          <strong>{{ a.force.name }}</strong>
-          <span class="pinyin" aria-hidden="true">{{ a.force.pinyin }}</span>
-        </p>
-        <p class="fact-text">{{ a.force.description }}</p>
-      </dd>
-    </div>
+      <div class="fact">
+        <dt>
+          <span class="fact-icon"><fa-icon [icon]="faYinYang" /></span> Kracht
+        </dt>
+        <dd>
+          <p class="fact-name">
+            <span
+              class="badge force"
+              [class.yang]="a.force.key === 'yang'"
+              lang="zh-Hans"
+              aria-hidden="true"
+              >{{ a.force.hanzi }}</span
+            >
+            <strong>{{ a.force.name }}</strong>
+            <span class="pinyin" aria-hidden="true">{{ a.force.pinyin }}</span>
+          </p>
+          <p class="fact-text">{{ a.force.description }}</p>
+        </dd>
+      </div>
 
-    <div class="fact">
-      <dt><fa-icon [icon]="faStar" /> Eigenschappen</dt>
-      <dd>
-        <ul class="chips">
-          @for (t of a.traits; track t) {
-            <li class="tag">{{ t }}</li>
-          }
-        </ul>
-      </dd>
-    </div>
+      <div class="fact">
+        <dt>
+          <span class="fact-icon"><fa-icon [icon]="faStar" /></span> Eigenschappen
+        </dt>
+        <dd>
+          <ul class="chips">
+            @for (t of a.traits; track t) {
+              <li class="tag">{{ t }}</li>
+            }
+          </ul>
+        </dd>
+      </div>
 
-    <div class="fact">
-      <dt><fa-icon [icon]="faHashtag" /> Geluksgetallen</dt>
-      <dd>
-        <ul class="chips numbers">
-          @for (n of a.luckyNumbers; track n) {
-            <li>{{ n }}</li>
-          }
-        </ul>
-      </dd>
-    </div>
+      <div class="fact">
+        <dt>
+          <span class="fact-icon"><fa-icon [icon]="faHashtag" /></span> Geluksgetallen
+        </dt>
+        <dd>
+          <ul class="chips numbers">
+            @for (n of a.luckyNumbers; track n) {
+              <li>{{ n }}</li>
+            }
+          </ul>
+        </dd>
+      </div>
 
-    <div class="fact">
-      <dt><fa-icon [icon]="faCalendarDays" /> Jaren</dt>
-      <dd>
-        <ul class="chips years">
-          @for (y of years(); track y) {
-            <li [class.this-year]="y === year()">
-              {{ y }}
-              @if (y === year()) {
-                <span class="sr-only"> (dit jaar)</span>
-              }
-            </li>
-          }
-        </ul>
-      </dd>
-    </div>
-  </dl>
+      <div class="fact">
+        <dt>
+          <span class="fact-icon"><fa-icon [icon]="faCalendarDays" /></span> Jaren
+        </dt>
+        <dd>
+          <ul class="chips years">
+            @for (y of years(); track y) {
+              <li [class.this-year]="y === year()">
+                {{ y }}
+                @if (y === year()) {
+                  <span class="sr-only"> (dit jaar)</span>
+                }
+              </li>
+            }
+          </ul>
+        </dd>
+      </div>
+    </dl>
 
-  <div class="wisdom">
-    <h3>Wijsheid <span class="brush" lang="zh-Hans" aria-hidden="true">智慧</span></h3>
+    <div class="wisdom">
+      <h3>
+        <span class="wisdom-icon"><fa-icon [icon]="faQuoteLeft" /></span>
+        Wijsheid
+      </h3>
 
-    <!-- Only the result (or the error) is announced, once and as a whole. -->
-    @let done = !saying.isLoading() && (saying.hasValue() || !!saying.error());
-    <div class="saying" [class.filled]="done" aria-live="polite" aria-atomic="true">
+      <!-- Only the result (or the error) is announced, once and as a whole. -->
+      @let done = !saying.isLoading() && (saying.hasValue() || !!saying.error());
+      <div class="saying" [class.filled]="done" aria-live="polite" aria-atomic="true">
+        @if (saying.isLoading()) {
+          <!-- The loading note is below, outside the live region. -->
+        } @else if (saying.hasValue()) {
+          @let s = saying.value();
+          <p class="kind">{{ s.kind === 'quote' ? 'Spreuk' : 'Eigenschap' }}</p>
+          <p class="text">{{ s.text }}</p>
+        } @else if (saying.error(); as err) {
+          <p class="error">{{ errorMessage(err) }}</p>
+        }
+      </div>
       @if (saying.isLoading()) {
-        <!-- The loading note is below, outside the live region. -->
-      } @else if (saying.hasValue()) {
-        @let s = saying.value();
-        <p class="kind"><fa-icon [icon]="faQuoteLeft" /> {{ s.kind === 'quote' ? 'Spreuk' : 'Eigenschap' }}</p>
-        <p class="text">{{ s.text }}</p>
-      } @else if (saying.error(); as err) {
-        <p class="error">{{ errorMessage(err) }}</p>
+        <p class="note">Een wijsheid wordt geladen…</p>
+      } @else if (saying.status() === 'idle') {
+        <p class="note">Vraag een spreuk of eigenschap van dit dier.</p>
       }
-    </div>
-    @if (saying.isLoading()) {
-      <p class="cell-note">Een wijsheid wordt geladen…</p>
-    } @else if (saying.status() === 'idle') {
-      <p class="cell-note">Vraag een spreuk of eigenschap van dit dier.</p>
-    }
 
-    <div class="actions">
-      <button type="button" class="btn btn-primary" (click)="nextSaying()">
-        <fa-icon [icon]="faRotateRight" [animation]="saying.isLoading() ? 'spin' : undefined" />
-        Nieuwe wijsheid
-      </button>
-      <button type="button" class="btn btn-secondary" (click)="back.emit()">
-        <fa-icon [icon]="faArrowLeft" />
-        Ander dier kiezen
-      </button>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" (click)="nextSaying()">
+          <fa-icon [icon]="faRotateRight" [animation]="saying.isLoading() ? 'spin' : undefined" />
+          Nieuwe wijsheid
+        </button>
+        <button type="button" class="btn btn-ghost back" (click)="back.emit()">
+          <fa-icon [icon]="faArrowLeft" />
+          Ander dier kiezen
+        </button>
+      </div>
     </div>
   </div>
 </section>

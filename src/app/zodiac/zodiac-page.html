@@ -1,8 +1,8 @@
 <div class="page">
-  <header class="intro">
-    <p class="accent" aria-hidden="true">
-      <span class="seal brush" lang="zh-Hans">生肖</span>
-      <span class="pinyin">shēngxiào</span>
+  <header class="page-head">
+    <p class="eyebrow">
+      <span class="brush eyebrow-mark" lang="zh-Hans" aria-hidden="true">生肖</span>
+      Chinese dierenriem
     </p>
     <h1>De twaalf dieren</h1>
     <p class="lead">
@@ -10,8 +10,11 @@
       voor zijn element, kracht, eigenschappen en geluksgetallen.
     </p>
     @if (current(); as now) {
-      <p class="lead this-year">
-        Het dier van het Chinese jaar {{ currentYear() }}: <strong>{{ now.name }}</strong>
+      <p class="this-year">
+        <span class="dot" aria-hidden="true"></span>
+        <span
+          >Het dier van het Chinese jaar {{ currentYear() }}: <strong>{{ now.name }}</strong></span
+        >
         <span class="hanzi" lang="zh-Hans" aria-hidden="true">{{ now.hanzi }}</span>
       </p>
     }
@@ -20,70 +23,97 @@
   <!-- Always there, outside the busy section: only its text changes. -->
   <p class="sr-only" role="status">{{ status() }}</p>
 
-  <section class="animals" aria-labelledby="animals-title" [attr.aria-busy]="animals.isLoading()">
-    <h2 id="animals-title" #animalsTitle class="section-title" tabindex="-1">Kies een dier</h2>
+  <div class="layout">
+    <section class="animals" aria-labelledby="animals-title" [attr.aria-busy]="animals.isLoading()">
+      <h2 id="animals-title" #animalsTitle class="section-title" tabindex="-1">
+        De cyclus van twaalf jaar
+      </h2>
 
-    @if (animals.hasValue()) {
-      <ul class="grid">
-        @for (a of list(); track a.key) {
-          @let isCurrent = a === current();
-          <li>
-            <button
-              type="button"
-              class="animal"
-              [class.current]="isCurrent"
-              [attr.aria-current]="a === selected() ? 'true' : null"
-              (click)="select(a.key)"
-            >
-              @if (a === selected()) {
-                <!-- Decoration: aria-current tells the state, the check shows it without colour. -->
-                <span class="check" aria-hidden="true"><fa-icon [icon]="faCheck" /></span>
-              }
-              <span class="picture" aria-hidden="true">
-                <app-animal-picture [animal]="a" [size]="56" />
+      @if (animals.hasValue()) {
+        <ul class="grid">
+          @for (a of list(); track a.key) {
+            @let isCurrent = a === current();
+            @let isChosen = a === selected();
+            <li>
+              <button
+                type="button"
+                class="animal"
+                [class.current]="isCurrent"
+                [attr.aria-current]="isChosen ? 'true' : null"
+                (click)="select(a.key)"
+              >
+                @if (isChosen) {
+                  <!-- Decoration: aria-current tells the state, the check shows it without colour. -->
+                  <span class="check" aria-hidden="true"><fa-icon [icon]="faCheck" /></span>
+                }
+                <span class="picture" aria-hidden="true">
+                  <app-animal-picture [animal]="a" [size]="64" />
+                </span>
+                <span class="name">{{ a.name }}</span>
+                <span class="chinese" aria-hidden="true">
+                  <span class="hanzi" lang="zh-Hans">{{ a.hanzi }}</span>
+                  <span class="pinyin">{{ a.pinyin }}</span>
+                </span>
+                <span class="year">
+                  <span class="sr-only">, laatste jaar </span>{{ recentYear(a, currentYear()) }}
+                </span>
+                @if (isCurrent) {
+                  <span class="tag tag-accent now"><span class="sr-only">, </span>dit jaar</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      } @else if (animals.isLoading()) {
+        <ul class="grid" aria-hidden="true">
+          @for (i of placeholders; track i) {
+            <li class="animal placeholder">
+              <span class="skeleton circle"></span>
+              <span class="skeleton line"></span>
+              <span class="skeleton line short"></span>
+            </li>
+          }
+        </ul>
+      } @else if (animals.error(); as err) {
+        <div class="card problem">
+          <p class="error" role="alert">{{ errorMessage(err) }}</p>
+          <button type="button" class="btn btn-secondary" (click)="retry()">
+            <fa-icon [icon]="faRotateRight" />
+            Opnieuw proberen
+          </button>
+        </div>
+      }
+    </section>
+
+    @if (selected(); as a) {
+      <div class="panel">
+        <app-zodiac-detail
+          [animal]="a"
+          [isCurrent]="a === current()"
+          [year]="currentYear()"
+          (back)="focusChosen()"
+        />
+      </div>
+    } @else if (animals.hasValue()) {
+      <!-- Desktop only: the empty detail panel next to the grid. -->
+      <div class="panel panel-empty">
+        <section class="card empty" aria-labelledby="empty-title">
+          <span class="empty-icon" aria-hidden="true"><fa-icon [icon]="faHandPointer" /></span>
+          <h2 id="empty-title">Kies een dier</h2>
+          <p class="empty-text">
+            Klik op een van de twaalf dieren voor zijn element, kracht, eigenschappen,
+            geluksgetallen en jaren.
+          </p>
+          @if (current(); as now) {
+            <button type="button" class="btn btn-secondary suggest" (click)="select(now.key)">
+              <span class="suggest-picture" aria-hidden="true">
+                <app-animal-picture [animal]="now" [size]="32" />
               </span>
-              <span class="name">{{ a.name }}</span>
-              <span class="chinese" aria-hidden="true">
-                <span lang="zh-Hans">{{ a.hanzi }}</span>
-                <span class="pinyin">{{ a.pinyin }}</span>
-              </span>
-              <span class="year">
-                <span class="sr-only">, laatste jaar </span>{{ recentYear(a, currentYear()) }}
-              </span>
-              @if (isCurrent) {
-                <span class="now"><span class="sr-only">, </span>dit jaar</span>
-              }
+              Begin met het dier van dit jaar: {{ now.name }}
             </button>
-          </li>
-        }
-      </ul>
-    } @else if (animals.isLoading()) {
-      <ul class="grid" aria-hidden="true">
-        @for (i of placeholders; track i) {
-          <li class="animal placeholder">
-            <span class="skeleton circle"></span>
-            <span class="skeleton line"></span>
-            <span class="skeleton line short"></span>
-          </li>
-        }
-      </ul>
-    } @else if (animals.error(); as err) {
-      <div class="card problem">
-        <p class="error" role="alert">{{ errorMessage(err) }}</p>
-        <button type="button" class="btn btn-secondary" (click)="retry()">
-          <fa-icon [icon]="faRotateRight" />
-          Opnieuw proberen
-        </button>
+          }
+        </section>
       </div>
     }
-  </section>
-
-  @if (selected(); as a) {
-    <app-zodiac-detail
-      [animal]="a"
-      [isCurrent]="a === current()"
-      [year]="currentYear()"
-      (back)="focusChosen()"
-    />
-  }
+  </div>
 </div>

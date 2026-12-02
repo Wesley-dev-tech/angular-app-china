@@ -1,24 +1,19 @@
+/* The layout follows the width of the panel (420px next to the grid, full width below it). */
 :host {
   display: block;
+  container-type: inline-size;
 }
 
 .detail {
   position: relative;
   display: grid;
-  gap: 24px;
+  padding: 0;
   overflow: hidden;
+  box-shadow: var(--shadow-lg);
   /* Clear the sticky top bar of the app shell when scrolled into view. */
-  scroll-margin-top: 80px;
+  scroll-margin-top: calc(var(--header-h) + 16px);
+  scroll-margin-bottom: calc(var(--tabbar-h) + 16px);
   animation: appear 0.24s var(--ease);
-}
-
-/* A thin lacquer-and-gold band on top, like the weather card. */
-.detail::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(90deg, var(--red) 0 70%, var(--gold) 70%);
 }
 
 @keyframes appear {
@@ -28,32 +23,55 @@
   }
 }
 
+/* ── top band: the picture, the name and its brush character ── */
 .head {
+  position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
+  gap: 16px 24px;
+  padding: 32px clamp(20px, 6cqi, 32px) 24px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--primary-soft), var(--surface));
+}
+
+/* A thin primary line on top of the band. */
+.head::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--primary);
 }
 
 .titles {
+  flex: 1 1 180px;
   display: grid;
   gap: 4px;
   min-width: 0;
+}
+
+.order {
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 h2 {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.2;
+  gap: 4px 12px;
+  font-size: clamp(2rem, 1.6rem + 2cqi, 2.75rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 h2 .big {
-  color: var(--red);
-  font-size: 2.25rem;
+  color: var(--primary-ink);
+  font-size: 1.15em;
   line-height: 1;
 }
 
@@ -67,42 +85,45 @@ h2:focus-visible {
   border-radius: 4px;
 }
 
-.order {
-  color: var(--ink-2);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-/* White on --red is 7.8:1. */
+/* "Dier van dit jaar": a fill gets its own text colour. */
 .now {
   justify-self: start;
-  margin-top: 4px;
-  padding: 0 8px;
+  margin-top: 6px;
+  padding: 2px 12px;
   border-radius: var(--radius-pill);
-  background: var(--red);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 0.8125rem;
   font-weight: 700;
-  box-shadow: 0 0 0 2px var(--gold);
 }
 
-/* ── facts as clean rows ── */
+/* ── body ── */
+.body {
+  display: grid;
+  gap: 24px;
+  padding: 8px clamp(20px, 6cqi, 32px) clamp(20px, 6cqi, 32px);
+}
+
+/* ── facts as a clean definition list ── */
 .facts {
   display: grid;
   margin: 0;
-  border-top: 1px solid var(--line);
 }
 
 .fact {
   display: grid;
-  gap: 8px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  padding: 18px 0;
+  min-width: 0;
 }
 
-@media (min-width: 560px) {
+.fact + .fact {
+  border-top: 1px solid var(--line);
+}
+
+@container (min-width: 560px) {
   .fact {
-    grid-template-columns: 10rem 1fr;
+    grid-template-columns: 12rem minmax(0, 1fr);
     gap: 16px;
   }
 }
@@ -110,18 +131,25 @@ h2:focus-visible {
 dt {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   align-self: start;
   min-height: 32px;
-  color: var(--ink-2);
+  color: var(--text-2);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-dt fa-icon {
-  color: var(--red);
+.fact-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
   font-size: 0.875rem;
 }
 
@@ -129,31 +157,37 @@ dd {
   margin: 0;
   display: grid;
   gap: 8px;
+  min-width: 0;
 }
 
 .fact-name {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 8px 10px;
 }
 
 .fact-name strong {
   font-family: var(--font-display);
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
 }
 
-/* Element and force as small seals; every --el-* colour carries white text at 4.5:1 or more. */
+/* Element and force as small square badges. */
 .badge {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-sm);
-  color: #fff;
   font-family: var(--font-brush);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   line-height: 1;
+}
+
+/* The five element colours are fixed in every theme and carry white text at 4.5:1 or more. */
+.element {
+  color: var(--on-element);
 }
 
 .element[data-element='wood'] {
@@ -176,20 +210,22 @@ dd {
   background: var(--el-water);
 }
 
-/* Yin: ink with white; yang: paper with ink and a gold ring. */
+/* Yin: the dark secondary fill; yang: the light surface with a rim. */
 .force {
-  background: var(--ink);
+  background: var(--secondary);
+  color: var(--on-secondary);
 }
 
 .force.yang {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--gold);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--field-border);
 }
 
 .fact-text {
-  color: var(--ink-2);
+  color: var(--text-2);
   font-size: 0.9375rem;
+  overflow-wrap: anywhere;
 }
 
 .chips {
@@ -201,18 +237,20 @@ dd {
   list-style: none;
 }
 
-/* --gold-ink on --gold-soft is 5.3:1; the gold ring is decoration. */
+.chips .tag {
+  padding: 4px 12px;
+}
+
 .numbers li {
   display: grid;
   place-items: center;
-  min-width: 32px;
-  height: 32px;
+  min-width: 36px;
+  height: 36px;
   padding: 0 8px;
   border-radius: var(--radius-pill);
-  background: var(--gold-soft);
-  box-shadow: inset 0 0 0 1px var(--gold);
-  color: var(--gold-ink);
-  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -221,75 +259,77 @@ dd {
   place-items: center;
   min-height: 32px;
   padding: 0 12px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: var(--surface-2);
-  color: var(--ink);
+  color: var(--text);
   font-size: 0.875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .years li.this-year {
-  background: var(--red);
-  color: #fff;
-  font-weight: 700;
-  box-shadow: 0 0 0 2px var(--gold);
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 800;
 }
 
-/* ── wisdom: a chat bubble ── */
+/* ── wisdom ── */
 .wisdom {
   display: grid;
-  gap: 16px;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
 }
 
 h3 {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-family: var(--font-display);
+  align-items: center;
+  gap: 10px;
   font-size: 1.125rem;
 }
 
-h3 .brush {
-  color: var(--red);
-  font-size: 1.5rem;
-  line-height: 1;
+.wisdom-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.875rem;
 }
 
 .saying.filled {
-  position: relative;
   display: grid;
-  gap: 8px;
-  justify-self: start;
-  max-width: 100%;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--gold);
-  border-radius: 4px var(--radius) var(--radius) var(--radius);
-  background: var(--gold-soft);
+  gap: 6px;
+  padding: 16px 18px;
+  border-left: 3px solid var(--primary);
+  border-radius: 4px var(--radius-sm) var(--radius-sm) 4px;
+  background: var(--surface);
   overflow-wrap: anywhere;
 }
 
 .kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--red);
+  color: var(--primary-ink);
   font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .text {
   font-family: var(--font-display);
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   line-height: 1.5;
 }
 
-/* --red-deep on --gold-soft: well above 4.5:1. */
-.saying .error {
-  color: var(--red-deep);
+.note {
+  color: var(--text-2);
+  font-size: 0.875rem;
 }
 
 .actions {
@@ -300,6 +340,16 @@ h3 .brush {
 
 .actions .btn {
   gap: 8px;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.back {
+  border-color: var(--line);
+}
+
+.back:hover {
+  background: var(--surface);
 }
 
 @media (prefers-reduced-motion: reduce) {

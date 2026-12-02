@@ -125,7 +125,7 @@ describe('ZodiacPage', () => {
     expect(current).toHaveLength(1);
     expect(current[0]!.textContent).toContain(NAMES[indexOf(chinese)]);
     expect(current[0]!.textContent).toContain(String(chinese));
-    expect(root.querySelector('.intro')?.textContent).toContain(`Chinese jaar ${chinese}`);
+    expect(root.querySelector('.page-head')?.textContent).toContain(`Chinese jaar ${chinese}`);
   });
 
   it('shows the details of the chosen animal and keeps it in the link', async () => {
@@ -156,6 +156,34 @@ describe('ZodiacPage', () => {
       'slim-tiger',
       'snel-tiger',
     ]);
+  });
+
+  it('suggests the animal of this year while nothing is chosen', async () => {
+    const year = new Date().getFullYear();
+    const { harness, root } = await open();
+
+    const empty = root.querySelector<HTMLElement>('.panel-empty')!;
+    expect(empty.querySelector('h2')?.textContent).toContain('Kies een dier');
+    const suggest = empty.querySelector<HTMLButtonElement>('button')!;
+    expect(suggest.textContent).toContain(NAMES[indexOf(year)]);
+    suggest.click();
+    await harness.fixture.whenStable();
+
+    expect(root.querySelector('.panel-empty')).toBeNull();
+    const heading = root.querySelector<HTMLElement>('app-zodiac-detail h2')!;
+    expect(heading.textContent).toContain(NAMES[indexOf(year)]);
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('"Ander dier kiezen" puts the focus back on the chosen animal', async () => {
+    const { root } = await open('/dierenriem?dier=dog');
+
+    const back = Array.from(root.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Ander dier kiezen'),
+    )!;
+    back.click();
+
+    expect(document.activeElement).toBe(animalButtons(root)[10]);
   });
 
   it('opens a shared link on that animal', async () => {
