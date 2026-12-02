@@ -27,14 +27,13 @@ the menu sits in a sticky header; on phones it becomes a tab bar at the bottom.
   (name, birth date, city) and a GO button. Signal Forms with Dutch error messages; after a failed
   GO the focus moves to the first field to fix. Your last details are filled in again when you
   come back. The birth date uses our own **date picker** (`<app-date-picker>`): pick a year, a
-  month, then a day, fully usable with the keyboard (WAI-ARIA date picker pattern). As soon as
-  the birth date is valid, the form shows **your animal** with the element, force and name of
-  your Chinese birth year (e.g. Vuur-Tijger, 丙寅年, Yang). Next to the form, the **animal of
-  this year**: its name in the sixty-year cycle (2026 is a Fire Horse, 丙午年 bǐngwǔ nián), its
-  force, lucky numbers and the exact period (17 Feb 2026 to 5 Feb 2027), next year's animal
-  (Fire Goat, 丁未年, from 6 Feb 2027) and every year of the animal with the element of that
-  year. Below, the **twelve animals** of the current cycle in order (e.g. 2020 to 2031), each a
-  link to its page. The page always fills the screen up to the footer: no empty bands.
+  month, then a day, fully usable with the keyboard (WAI-ARIA date picker pattern). Next to the
+  form, a **live preview of your result** (`<app-result-preview>`): the weather now in your city
+  (asked once you leave the city field), your animal with the element of your birth year (e.g.
+  Vuur-Tijger, Chinese year 1986, 火虎年), and your element and force. It uses the same API
+  answers as Mijn lot, so the preview and the result always agree. Below, the **twelve
+  animals** of the current cycle in order (e.g. 2020 to 2031), each a link to its page. The page
+  always fills the screen up to the footer: no empty bands.
 - **Mijn lot** (`/horoscoop`), your result as a dashboard of cards:
   - "Welkom &lt;name&gt;" with your age, and your **Chinese animal** with its picture, character
     and pinyin, the name of your year (e.g. 金马年), its traits and lucky numbers. Born in January
@@ -200,7 +199,7 @@ serves both the API and the built app (with an SPA fallback) on one port.
 ## Tests
 
 ```bash
-npm test          # Angular unit tests (Vitest): 77 tests in 11 files
+npm test          # Angular unit tests (Vitest): 75 tests in 11 files
 npm run test:api  # API tests (node:test) against a fake weather service: 39 tests
 ```
 

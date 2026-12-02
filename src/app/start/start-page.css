@@ -40,6 +40,8 @@
 /* ── form card ── */
 .form {
   gap: 20px;
+  /* When the hero is taller, the spare height goes evenly between the parts, never one band. */
+  justify-content: space-between;
 }
 
 .form .card-label {
@@ -78,11 +80,13 @@
   margin-top: 6px;
 }
 
-/* The button pinned to the bottom, level with the bottom of the hero. */
+/* The button at the bottom, level with the bottom of the hero. No auto margin (as on other
+   cards): the form spreads any spare height evenly instead of one band above the button. */
 .form-actions {
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
+  margin-top: 0;
   padding-top: 0;
 }
 
@@ -131,67 +135,6 @@
 .feature-text {
   color: var(--text-2);
   font-size: 0.9375rem;
-}
-
-/* ── "Jouw dier" in the form: one tight row, the same height with or without an animal ── */
-.me {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 84px;
-  /* Takes the spare height of the card (content centred), so the gaps stay 20px. */
-  flex: 1 0 auto;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-
-.me-seal {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-}
-
-.me-seal-empty {
-  border: 1.5px dashed var(--field-border);
-  border-radius: 13px;
-  color: var(--primary-ink);
-  font-size: 1.25rem;
-}
-
-.me-body {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  margin: 0;
-}
-
-.me-label {
-  color: var(--text-2);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.me-name {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.me-hanzi {
-  margin-left: 4px;
-  color: var(--primary-ink);
-}
-
-.me-facts {
-  color: var(--text-2);
-  font-size: 0.875rem;
 }
 
 /* ── the twelve animals: one row on desktop, it grows to the footer on tall screens ── */

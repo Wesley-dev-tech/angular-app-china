@@ -26,21 +26,20 @@ import {
   profileParams,
 } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
-import { chineseYearOf } from '../fortune/animal-card';
 import { DatePicker } from '../ui/date-picker/date-picker';
-import { chineseYear, cycleYear, yearElement, yearForce, yearName } from '../zodiac/zodiac';
-import { YearAnimal } from './year-animal';
+import { chineseYear, cycleYear } from '../zodiac/zodiac';
+import { ResultPreview } from './result-preview';
 
 /** A validator result from a "problem" function: null when the value is fine. */
 const asError = (kind: string, message: string | null) => (message ? { kind, message } : null);
 
 /**
- * Screen 1: an introduction with the animal of this year next to the form (name, birth date and
- * city), then GO. Below them, three tiles with what the result page shows.
+ * Screen 1: an introduction with a live preview of your result next to the form (name, birth
+ * date and city), then GO. Below them, three tiles with what the result page shows.
  */
 @Component({
   selector: 'app-start-page',
-  imports: [FormField, FaIconComponent, DatePicker, AnimalPicture, RouterLink, YearAnimal],
+  imports: [FormField, FaIconComponent, DatePicker, AnimalPicture, RouterLink, ResultPreview],
   templateUrl: './start-page.html',
   styleUrl: './start-page.css',
 })
@@ -54,7 +53,6 @@ export class StartPage {
   protected readonly faCakeCandles = faCakeCandles;
   protected readonly faLocationDot = faLocationDot;
   protected readonly faArrowRight = faArrowRight;
-  protected readonly faDragon = faDragon;
 
   protected readonly brand = BRAND;
 
@@ -80,15 +78,10 @@ export class StartPage {
     },
   ] as const;
 
-  /** The twelve animals, for "Dier van dit jaar" in the hero. */
+  /** The twelve animals, for the row of the current cycle. */
   protected readonly animals = resource({
     loader: ({ abortSignal }) => this.api.animals(abortSignal),
   });
-
-  /** The loaded list, or undefined while loading or after an error (value() would throw). */
-  protected readonly animalList = computed(() =>
-    this.animals.hasValue() ? this.animals.value() : undefined,
-  );
 
   /** The current Chinese year (from the API data, not this device's clock), to mark it. */
   protected readonly currentYear = computed(() =>
@@ -105,20 +98,6 @@ export class StartPage {
     return list.map((animal) => ({ animal, year: cycleYear(animal, list) }));
   });
 
-  /** Your animal, as soon as the birth date is valid: shown in the form before GO. */
-  protected readonly myAnimal = computed(() => {
-    const date = this.model().birthDate;
-    if (!this.animals.hasValue() || birthDateProblem(date, this.today)) return undefined;
-    const year = chineseYearOf(date);
-    const animal = this.animals
-      .value()
-      .find((a) => a.years[0] !== undefined && (((a.years[0] - year) % 12) + 12) % 12 === 0);
-    // The element and force of the birth year (as on Mijn lot), not the animal's fixed ones.
-    return animal
-      ? { year, animal, element: yearElement(year), force: yearForce(year), name: yearName(year) }
-      : undefined;
-  });
-
   protected readonly today = isoDay(new Date());
   protected readonly minDate = MIN_BIRTH_DATE;
 
@@ -126,6 +105,26 @@ export class StartPage {
   private readonly model = signal<Profile>(
     this.profiles.last() ?? { name: '', birthDate: '', city: '' },
   );
+
+  /** The birth date for the preview, as soon as it is valid. */
+  protected readonly previewBirthDate = computed(() => {
+    const date = this.model().birthDate;
+    return birthDateProblem(date, this.today) ? undefined : date;
+  });
+
+  /**
+   * The city for the preview: set when the city field is left (its change event), not on every
+   * key, so the weather is asked once per city. A saved city shows its weather right away.
+   */
+  protected readonly previewCity = signal(this.validCity(this.model().city));
+
+  protected commitCity(): void {
+    this.previewCity.set(this.validCity(this.model().city));
+  }
+
+  private validCity(city: string): string | undefined {
+    return cityProblem(city) ? undefined : city.trim();
+  }
 
   protected readonly fields = form(this.model, (p) => {
     // maxLength() also puts maxlength on the input (a plain [maxlength] binding is not allowed).

@@ -1,0 +1,94 @@
+<h2 class="card-label preview-title">Zo ziet je resultaat eruit</h2>
+
+<div class="grid">
+  <!-- The weather now in the city. -->
+  <section class="tile" aria-labelledby="pv-weather">
+    <h3 id="pv-weather" class="tile-label">
+      @if (place()) {
+        Nu in {{ place() }}
+      } @else {
+        Het weer nu
+      }
+    </h3>
+    <div class="tile-body" aria-live="polite" [attr.aria-busy]="weather.isLoading()">
+      @if (weather.isLoading()) {
+        <span class="skeleton mark" aria-hidden="true"></span>
+        <span class="lines" aria-hidden="true">
+          <span class="skeleton line"></span><span class="skeleton line short"></span>
+        </span>
+      } @else if (w(); as w) {
+        <span class="mark" aria-hidden="true"><app-weather-icon [kind]="w.kind" [size]="56" /></span>
+        <p class="text">
+          <span class="value">{{ round(w.temperature) }}° {{ w.label.toLowerCase() }}</span>
+          <span class="sub">Voelt als {{ round(w.feelsLike) }}°, wind {{ round(w.windSpeed) }} km/u</span>
+        </p>
+      } @else if (weather.error(); as err) {
+        <p class="error">{{ errorMessage(err) }}</p>
+      } @else {
+        <p class="hint">Vul je stad in en je ziet hier het weer van nu.</p>
+      }
+    </div>
+  </section>
+
+  <!-- Your animal: element of the birth year and the animal, as on Mijn lot. -->
+  <section class="tile" aria-labelledby="pv-animal">
+    <h3 id="pv-animal" class="tile-label">Jouw dier</h3>
+    <div class="tile-body" aria-live="polite" [attr.aria-busy]="horoscope.isLoading()">
+      @if (horoscope.isLoading()) {
+        <span class="skeleton mark" aria-hidden="true"></span>
+        <span class="lines" aria-hidden="true">
+          <span class="skeleton line"></span><span class="skeleton line short"></span>
+        </span>
+      } @else if (h(); as h) {
+        <span class="mark" aria-hidden="true"><app-animal-picture [animal]="h.animal" [size]="56" /></span>
+        <p class="text">
+          <span class="value">{{ h.element.name }}-{{ h.animal.name }}</span>
+          <span class="sub"
+            >Chinees jaar {{ h.chineseYear }}&ngsp;<span class="hanzi" lang="zh-Hans">{{
+              h.yearName
+            }}</span></span
+          >
+        </p>
+      } @else if (horoscope.error(); as err) {
+        <p class="error">{{ errorMessage(err) }}</p>
+      } @else {
+        <p class="hint">Kies je geboortedatum en je ziet hier je Chinese dier.</p>
+      }
+    </div>
+  </section>
+
+  <!-- Element and force of the birth year. -->
+  @for (kind of ['element', 'force']; track kind) {
+    <section class="tile" [attr.aria-labelledby]="'pv-' + kind">
+      <h3 [id]="'pv-' + kind" class="tile-label">{{ kind === 'element' ? 'Element' : 'Kracht' }}</h3>
+      <div class="tile-body" aria-live="polite" [attr.aria-busy]="horoscope.isLoading()">
+        @if (horoscope.isLoading()) {
+          <span class="skeleton mark" aria-hidden="true"></span>
+          <span class="lines" aria-hidden="true">
+            <span class="skeleton line"></span><span class="skeleton line short"></span>
+          </span>
+        } @else if (h(); as h) {
+          @let part = kind === 'element' ? h.element : h.force;
+          <span
+            class="mark badge"
+            [class.element]="kind === 'element'"
+            [attr.data-element]="kind === 'element' ? h.element.key : null"
+            [class.force]="kind === 'force'"
+            [class.yang]="kind === 'force' && h.force.key === 'yang'"
+            lang="zh-Hans"
+            aria-hidden="true"
+            >{{ part.hanzi }}</span
+          >
+          <p class="text">
+            <span class="value">{{ part.name }}</span>
+            <span class="sub desc">{{ part.description }}</span>
+          </p>
+        } @else {
+          <p class="hint">
+            {{ kind === 'element' ? 'Het element' : 'Yin of yang' }} van je geboortejaar.
+          </p>
+        }
+      </div>
+    </section>
+  }
+</div>

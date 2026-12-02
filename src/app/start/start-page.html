@@ -10,8 +10,8 @@
       en een wijsheid die bij je past.
     </p>
 
-    <!-- Useful content in the hero: the animal of the current Chinese year, from the API. -->
-    <app-year-animal [animals]="animalList()" [loading]="animals.isLoading()" />
+    <!-- A preview of your result, filled in from the form while you type. -->
+    <app-result-preview [birthDate]="previewBirthDate()" [city]="previewCity()" />
   </section>
 
   <form class="card form" novalidate (submit)="go($event)" aria-labelledby="form-title">
@@ -80,35 +80,13 @@
         [formField]="fields.city"
         [attr.aria-invalid]="city.touched() && city.invalid()"
         aria-describedby="city-error"
+        (change)="commitCity()"
       />
       <p id="city-error" class="error field-error" aria-live="polite">
         @if (city.touched() && city.invalid()) {
           {{ city.errors()[0]?.message }}
         }
       </p>
-    </div>
-
-    <!-- Your animal, live from the birth date: useful before GO, and it fills the card. -->
-    <div class="me" aria-live="polite">
-      @if (myAnimal(); as m) {
-        <span class="me-seal" aria-hidden="true">
-          <app-animal-picture [animal]="m.animal" [size]="52" />
-        </span>
-        <p class="me-body">
-          <span class="me-label">Jouw dier</span>
-          <span class="me-name">{{ m.element.name }}-{{ m.animal.name }}</span>
-          <span class="me-facts">
-            Chinees jaar {{ m.year }} · <span lang="zh-Hans">{{ m.name.hanzi }}年</span> ·
-            {{ m.force }}
-          </span>
-        </p>
-      } @else {
-        <span class="me-seal me-seal-empty" aria-hidden="true"><fa-icon [icon]="faDragon" /></span>
-        <p class="me-body">
-          <span class="me-label">Jouw dier</span>
-          <span class="me-facts">Kies je geboortedatum en je ziet hier meteen je Chinese dier.</span>
-        </p>
-      }
     </div>
 
     <div class="card-actions form-actions">

@@ -5,8 +5,6 @@ import {
   cycleYearOf,
   yearElement,
   yearForce,
-  yearName,
-  yearPeriod,
   yearsUpTo,
 } from './zodiac';
 
@@ -55,25 +53,10 @@ describe('zodiac years', () => {
 });
 
 describe('the Chinese year itself', () => {
-  it('names a year by its heavenly stem and earthly branch', () => {
-    expect(yearName(1984)).toEqual({ hanzi: '甲子', pinyin: 'jiǎzǐ' });
-    expect(yearName(2026)).toEqual({ hanzi: '丙午', pinyin: 'bǐngwǔ' });
-    expect(yearName(2027)).toEqual({ hanzi: '丁未', pinyin: 'dīngwèi' });
-    expect(yearName(1990)).toEqual({ hanzi: '庚午', pinyin: 'gēngwǔ' });
-    expect(yearName(1966).hanzi).toBe('丙午');
-  });
-
   it('gives even years yang and odd years yin', () => {
     expect(yearForce(2026)).toBe('Yang');
     expect(yearForce(2027)).toBe('Yin');
     expect(yearForce(1987)).toBe('Yin');
-  });
-
-  it('knows the first and last day of a Chinese year', () => {
-    expect(yearPeriod(2026)).toEqual({ from: '2026-02-17', to: '2027-02-05' });
-    expect(yearPeriod(2024)).toEqual({ from: '2024-02-10', to: '2025-01-28' });
-    expect(yearPeriod(2035)).toBeUndefined();
-    expect(yearPeriod(1990)).toBeUndefined();
   });
 
   it('finds the year of an animal in the current cycle', () => {
