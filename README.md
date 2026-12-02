@@ -1,17 +1,17 @@
-# 福信 FuXin
+# 吉日 JiRi
 
-> Your weather and Chinese horoscope, in one lucky message
+> Your weather and Chinese horoscope, for a lucky day
 
-FuXin (福信, _fú xìn_, "lucky message") is a small Dutch-language web app with its own house
-style, "Lak & Goud" (lacquer and gold). You enter your name, birth date and city and get the weather in your city right
-now, your Chinese zodiac animal, the element and the force (yin or yang) of your birthday, and a
-saying about your animal. The frontend is built with **Angular 22** using **signals only** (no
-RxJS in the app code) and talks to its own **Express REST API**, which sits in front of the
+JiRi (吉日, _jí rì_, "lucky day") is a small Dutch-language web app. You enter your name, birth
+date and city and get the weather in your city right now, your Chinese zodiac animal, the element
+and the force (yin or yang) of your birthday, and a saying about your animal. The frontend is
+built with **Angular 22** using **signals only** (no RxJS in the app code) and talks to its own
+**Express REST API**, which sits in front of the
 [Visual Crossing weather API](https://www.visualcrossing.com/weather-api).
 
 _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 
-> Screenshots will be added here (start screen, result, zodiac).
+> Screenshots will be added here (Start, Mijn lot, Dierenriem, Stijlen).
 
 ## User story
 
@@ -20,48 +20,55 @@ _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 
 ## Features
 
-- **Start screen** (`/`): title, three fields (name, birth date, city) and a GO button. Signal
-  Forms with Dutch error messages; after a failed GO the focus moves to the first field to fix.
-  Your last details are filled in again when you come back.
-- **Result screen** (`/horoscoop`), laid out as a chat of lucky messages:
-  - a **live clock** in the time zone of the city, with the date in the Chinese calendar
-    (农历, e.g. 丙午年十月廿四);
-  - the **current weather**: temperature, feels like, humidity, wind, and an **animated weather
-    icon** (sun, clear night, partly cloudy by day and night, cloudy, rain, snow, fog, wind,
-    storm) that stands still when "reduce motion" is on;
-  - **"Welkom &lt;name&gt; (&lt;year&gt;)"** with your age;
-  - your **Chinese animal** with its picture, character and pinyin, the name of your year
-    (e.g. 金马年) and its traits and lucky numbers. Born in January or February before Chinese
-    New Year? Then you get the animal of the year before;
+The layout is responsive and built on a 1200 px container. From 768 px wide (tablet and desktop)
+the menu sits in a sticky header; on phones it becomes a tab bar at the bottom.
+
+- **Start** (`/`): a short intro next to a form card on desktop, stacked on phones. Three fields
+  (name, birth date, city) and a GO button. Signal Forms with Dutch error messages; after a failed
+  GO the focus moves to the first field to fix. Your last details are filled in again when you
+  come back. The birth date uses our own **date picker** (`<app-date-picker>`): pick a year, a
+  month, then a day, fully usable with the keyboard (WAI-ARIA date picker pattern).
+- **Mijn lot** (`/horoscoop`), your result as a dashboard of cards:
+  - "Welkom &lt;name&gt;" with your age, and your **Chinese animal** with its picture, character
+    and pinyin, the name of your year (e.g. 金马年), its traits and lucky numbers. Born in January
+    or February before Chinese New Year? Then you get the animal of the year before;
+  - the **current weather**: temperature, feels like, humidity, wind, and our own **animated
+    weather icon** (sun, clear night, partly cloudy by day and night, cloudy, rain, snow, fog,
+    wind, storm) that stands still when "reduce motion" is on. With it a **live clock** in the
+    time zone of the city, with the date in the Chinese calendar (农历, e.g. 丙午年十月廿四);
   - a random **quote or characteristic** of your animal, with a button for a new one;
   - the **element** (wood, fire, earth, metal, water) and **force** (yin or yang) of your
     birthday;
-  - an **"Opnieuw"** (again) button back to the start screen.
+  - a **share** card, and an **"Opnieuw"** (again) button back to the start.
 - **Shareable link**: everything is in the URL
   (`/horoscoop?name=…&birthDate=YYYY-MM-DD&city=…`), so a link opens the same result. Share it
   with the phone's own share sheet (Web Share API), copy it, or send it straight to WhatsApp,
   Facebook or X.
-- **Zodiac page** (`/dierenriem`): the twelve animals with their element, force, traits, lucky
-  numbers and recent years.
-- **Own house style "Lak & Goud"**: a lacquer-red seal with a golden lucky coin as logo and
-  favicon, a palette made with [coolors.co](https://coolors.co/1c1917-a4161a-e0a526-1f6f5c-fbf6ee)
-  (ink, lacquer red, imperial gold, jade, rice paper), self-hosted fonts (Plus Jakarta Sans, Noto Serif
-  SC, Ma Shan Zheng brush script, no request to Google) and Font Awesome icons. Clean white cards on rice paper, one
-  accent colour, Chinese characters (with pinyin) as design elements. Responsive from small phones
-  up. Everything is documented in the [brand guide](docs/huisstijl.md).
+- **Dierenriem** (`/dierenriem`): a grid of the twelve animals. Pick one to see its element,
+  force, traits, lucky numbers and recent years, in a sticky panel next to the grid on desktop or
+  below it on phones. The chosen animal is in the URL (`?dier=snake`).
+- **Stijlen** (`/stijlen`): seven colour palettes from [coolors.co](https://coolors.co): Fiery
+  Ocean (the default), Black & Gold Elegance, Dark Sunset, Sunny Beach Day, Rustic Charm, Golden
+  Twilight (dark) and our own Lak & Goud. Each one is shown as a live mini preview of the app with
+  its contrast scores. "Toepassen" (apply) switches the whole app and remembers the choice;
+  `?thema=<id>` previews a theme in one tab without saving it.
+- **Own house style**: a seal with a lucky coin as logo and favicon, colour roles instead of fixed
+  colours (so every palette stays readable), self-hosted fonts (Plus Jakarta Sans, Noto Serif SC,
+  Ma Shan Zheng brush script, no request to Google) and Font Awesome icons. Everything is
+  documented in the [brand guide](docs/huisstijl.md).
 - Fully **Dutch UI** (`nl-BE` formatting for dates and times).
 
 ## Tech stack
 
-| Layer    | Technology                                                                                                                           |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes                              |
-| Design   | Own design tokens in CSS, self-hosted fonts via `@fontsource`, Font Awesome (`@fortawesome/angular-fontawesome`), `NgOptimizedImage` |
-| Testing  | Vitest + jsdom (Angular), `node:test` (API), axe-core for AXE checks                                                                 |
-| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                                                   |
-| Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own                             |
-| Hosting  | Vercel: the app as static files, the API as one function (Build Output API, bundled with esbuild)                                    |
-| Tooling  | TypeScript 6, Prettier                                                                                                               |
+| Layer    | Technology                                                                                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes                                                          |
+| Design   | Colour roles in CSS custom properties, set per theme; self-hosted fonts via `@fontsource`, Font Awesome (`@fortawesome/angular-fontawesome`), `NgOptimizedImage` |
+| Testing  | Vitest + jsdom (Angular), `node:test` (API), axe-core for AXE checks                                                                                             |
+| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                                                                               |
+| Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own                                                         |
+| Hosting  | Vercel: the app as static files, the API as one function (Build Output API, bundled with esbuild)                                                                |
+| Tooling  | TypeScript 6, Prettier                                                                                                                                           |
 
 ## Signals, no RxJS
 
@@ -73,6 +80,7 @@ All state and all asynchronous data in the frontend go through Angular signals:
 | Fetching data                          | `resource()` with `fetch` and its `AbortSignal`, so stale requests are cancelled  |
 | Query params (name, birth date, city)  | `input()` via `withComponentInputBinding()`                                       |
 | The form                               | Signal Forms: `form()`, `validate()`, `maxLength()`, `submit()` and `[formField]` |
+| The date picker                        | a Signal Forms `FormValueControl` with `model()`, so `[formField]` works on it    |
 | "New quote", reset for a new horoscope | `linkedSignal`                                                                    |
 | The ticking clock                      | a `signal` set every whole second, cleaned up with `DestroyRef`                   |
 | Services                               | `@Service()` (Angular 22) and `inject()`                                          |
@@ -103,20 +111,26 @@ Why an API in between instead of calling Visual Crossing from the browser?
 - **The zodiac is computed once, in one place**: the year of the Chinese calendar comes from
   `Intl` (ICU), so someone born before Chinese New Year gets the right animal.
 
+The browser keeps two things in `localStorage`, on this device only: your last details
+(`jiri.profile`; the old key `fuxin.profile` is still read) and the chosen theme (`jiri.theme`).
+
 ## Project structure
 
 ```text
 .
 ├── src/app/
-│   ├── app.ts / app.html      # shell: top bar, skip link, <main>, footer, tab bar
-│   ├── app.routes.ts          # /, /horoscoop, /dierenriem (lazy)
+│   ├── app.ts / app.html      # shell: header with menu, skip link, <main>, footer
+│   ├── app.routes.ts          # /, /horoscoop, /dierenriem, /stijlen (lazy)
 │   ├── api/                   # API client and models (same shapes as the server)
-│   ├── brand/                 # tab icons, animated weather icon, animal picture
+│   ├── brand/                 # app name (BRAND), logo, animated weather icon, animal picture
 │   ├── profile/               # profile, validation and ProfileStore (localStorage)
-│   ├── start/                 # screen 1: the form
-│   ├── fortune/               # screen 2: clock, weather, welcome, animal, saying
+│   ├── start/                 # Start: intro and form
+│   ├── fortune/               # Mijn lot: animal, weather and clock, saying, element and force
 │   ├── share/                 # share panel and share links
-│   └── zodiac/                # the twelve animals
+│   ├── zodiac/                # Dierenriem: the twelve animals and the detail panel
+│   ├── theme/                 # Stijlen: the palettes, colour roles, contrast, ThemeStore
+│   └── ui/date-picker/        # the accessible date picker
+├── public/brand/              # jiri-mark.svg, jiri-icon-512.png
 ├── server/
 │   ├── src/
 │   │   ├── main.ts            # local server (port 3000)
@@ -128,10 +142,14 @@ Why an API in between instead of calling Visual Crossing from the browser?
 │   │   └── vercel.ts          # the same app as a Vercel function
 │   ├── test/                  # API tests (node:test)
 │   └── .env.example
+├── docs/                      # Dutch README and the brand guide (huisstijl.md)
 ├── scripts/vercel-build.mjs   # build for Vercel (Build Output API)
 ├── vercel.json
 └── proxy.conf.json            # ng serve: /api → http://localhost:3000
 ```
+
+The app name lives in one place, `src/app/brand/brand.ts` (`BRAND`): the logo, page titles, footer
+and share texts all read it.
 
 ## Getting started
 
@@ -173,11 +191,13 @@ serves both the API and the built app (with an SPA fallback) on one port.
 ## Tests
 
 ```bash
-npm test          # Angular unit tests (Vitest): 22 tests
+npm test          # Angular unit tests (Vitest): 69 tests in 7 files
 npm run test:api  # API tests (node:test) against a fake weather service: 39 tests
 ```
 
-The API tests never call the real Visual Crossing, so they need no key.
+The Angular tests include a check of every colour pair in every theme (`themes.spec.ts`), so a
+new palette cannot break the contrast. The API tests never call the real Visual Crossing, so they
+need no key.
 
 ## REST API
 
@@ -209,18 +229,23 @@ with an invalid key or when the daily limit is reached, `502` otherwise.
 
 ## Accessibility
 
-Built to pass the AXE checks and WCAG 2.1 AA:
+Built to pass the AXE checks and WCAG 2.2 AA, in every theme:
 
-- a "Naar de inhoud" skip link to `<main>`; focused items are never hidden behind the top bar
-  or the tab bar (`scroll-padding`);
-- the tab bar is a `<nav aria-label="Hoofdmenu">`; the active tab gets `aria-current="page"`;
+- a "Naar de inhoud" skip link to `<main>`; focused items are never hidden behind the sticky
+  header or the tab bar (`scroll-padding`);
+- one menu, `<nav aria-label="Hoofdmenu">`; the active page gets `aria-current="page"`;
 - every page has its own `<h1>` and page title;
 - Chinese characters have `lang="zh-Hans"`; decorative characters and icons are `aria-hidden`;
-- form errors are linked to their field (`aria-describedby`, `aria-invalid`);
-- colour contrast is at least AA, measured for every pair (see the [brand guide](docs/huisstijl.md)):
-  white on lacquer red `#A4161A` is 7.8:1; gold `#E0A526` never carries text on a light
-  background, it is only a fill; input borders reach 3.6:1 (WCAG 1.4.11);
-- every page passes axe-core (WCAG 2.2 AA + best practices) with 0 violations;
+- form errors are linked to their field (`aria-describedby`, `aria-invalid`) and announced;
+- the date picker follows the WAI-ARIA date picker dialog pattern: arrow keys, Page Up/Down,
+  Home/End, Enter and Escape, with focus back on the button when it closes;
+- colour contrast is at least AA for every theme. Colours that carry text are adjusted per theme
+  until they reach 4.5:1, borders of form fields 3:1, and a unit test checks every pair (see the
+  [brand guide](docs/huisstijl.md));
+- axe-core (WCAG 2.2 AA + best practices) finds 0 violations on `/`, `/horoscoop`,
+  `/dierenriem` and `/stijlen`, in a light theme (Fiery Ocean) and in the dark theme (Golden
+  Twilight);
+- nothing scrolls sideways, down to 280 px wide;
 - animations stop when the system asks for reduced motion.
 
 ## Deploying to Vercel
@@ -245,12 +270,12 @@ a static site, the API as one Vercel Function under `/api`.
 - bundles the API (`server/src/vercel.ts` + Express) into one file with esbuild;
 - writes everything to `.vercel/output` (Vercel's Build Output API): static files, the function
   and the routing. `/api/...` goes to the function; any other path without a file (e.g.
-  `/horoscoop`, `/dierenriem`) goes to `index.html`, so the Angular router takes over.
+  `/horoscoop`, `/stijlen`) goes to `index.html`, so the Angular router takes over.
 
 The weather of a city is kept in Vercel's CDN for ten minutes and the list of animals for a day;
 a new deploy clears that cache.
 
 ## Credits
 
-Weather data by [Visual Crossing](https://www.visualcrossing.com). Designed and built by Wesley
-Bogaerts as a SyntraPXL assignment.
+Weather data by [Visual Crossing](https://www.visualcrossing.com). Colour palettes from
+[coolors.co](https://coolors.co). Designed and built by Wesley Bogaerts as a SyntraPXL assignment.

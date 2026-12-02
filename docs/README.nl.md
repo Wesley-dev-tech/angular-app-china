@@ -1,23 +1,42 @@
-# 福信 FuXin
+# 吉日 JiRi
 
 _English version: [README.md](../README.md)_
 
-FuXin (福信, _fú xìn_, "geluksbericht") is een kleine webapp: je vult je naam, geboortedatum en
-stad in en krijgt het huidige weer in je stad, je Chinese dierenriemteken, het element en yin of
-yang van je geboortejaar en een spreuk over je dier.
+JiRi (吉日, _jí rì_, "geluksdag") is een kleine webapp: je vult je naam, geboortedatum en stad in
+en krijgt het huidige weer in je stad, je Chinese dierenriemteken, het element en yin of yang van
+je geboortejaar en een spreuk over je dier.
 
-De app heeft drie pagina's, bereikbaar via de tabbalk onderaan:
+De app is responsive en gebouwd op een container van 1200 px. Vanaf 768 px (tablet en desktop)
+staat het menu in een vaste header bovenaan, op een telefoon wordt het een tabbalk onderaan. Er
+zijn vier pagina's:
 
-| Pagina     | Route         | Wat                                                       |
-| ---------- | ------------- | --------------------------------------------------------- |
-| Start      | `/`           | Formulier met naam, geboortedatum en stad                 |
-| Mijn lot   | `/horoscoop`  | Je resultaat: weer, dier, element, yin/yang en een spreuk |
-| Dierenriem | `/dierenriem` | De twaalf dieren van de Chinese dierenriem                |
+| Pagina     | Route         | Wat                                                                                     |
+| ---------- | ------------- | --------------------------------------------------------------------------------------- |
+| Start      | `/`           | Korte intro en een formulier met naam, geboortedatum en stad                            |
+| Mijn lot   | `/horoscoop`  | Je resultaat als dashboard: dier, weer met klok, spreuk, element en kracht, delen       |
+| Dierenriem | `/dierenriem` | De twaalf dieren in een raster, met een detailpaneel                                    |
+| Stijlen    | `/stijlen`    | Zeven kleurpaletten van coolors.co, elk als live voorbeeld van de app, om toe te passen |
+
+- **Start:** op desktop staan de intro en de formulierkaart naast elkaar. De geboortedatum kies je
+  met een eigen datumkiezer (`<app-date-picker>`, in `src/app/ui/date-picker/`): eerst het jaar,
+  dan de maand, dan de dag. Hij werkt volledig met het toetsenbord volgens het WAI-ARIA-patroon
+  voor een datumkiezer en is een Signal Forms-`FormValueControl`, dus `[formField]` werkt erop.
+- **Mijn lot:** een dashboard van kaarten: je dier met afbeelding, jaarnaam (bv. 金马年),
+  eigenschappen en geluksgetallen; het weer met eigen geanimeerde SVG-weericonen en een live klok
+  in de tijdzone van de stad, met de datum in de Chinese kalender (农历); een spreuk met een knop
+  voor een nieuwe; je element en je kracht (yin of yang); en een kaart om te delen.
+- **Dierenriem:** kies een dier in het raster. Op desktop verschijnt de uitleg in een paneel dat
+  naast het raster blijft staan, op een telefoon eronder. Het gekozen dier staat in de URL
+  (`?dier=snake`).
+- **Stijlen:** Fiery Ocean (standaard), Black & Gold Elegance, Dark Sunset, Sunny Beach Day,
+  Rustic Charm, Golden Twilight (donker) en ons eigen Lak & Goud. Elk palet toont een mini-versie
+  van de app met de gemeten contrasten. "Toepassen" zet de hele app in dat palet en onthoudt de
+  keuze; met `?thema=<id>` bekijk je een thema in één tabblad zonder het op te slaan.
 
 Het resultaat staat volledig in de URL (`/horoscoop?name=…&birthDate=JJJJ-MM-DD&city=…`), dus je
-kunt een link gewoon delen. Het laatste profiel wordt in `localStorage` bewaard (sleutel
-`fuxin.profile`, alleen op dit toestel), zodat de tab "Mijn lot" terug naar je laatste resultaat
-gaat.
+kunt een link gewoon delen. In `localStorage` (alleen op dit toestel) bewaart de app je laatste
+profiel onder `jiri.profile`, zodat de tab "Mijn lot" terug naar je laatste resultaat gaat (de
+oude sleutel `fuxin.profile` wordt nog gelezen), en het gekozen thema onder `jiri.theme`.
 
 ## Techniek
 
@@ -28,10 +47,15 @@ gaat.
 - **Weer:** de [Visual Crossing Timeline API](https://www.visualcrossing.com/weather-api). De
   sleutel blijft op de server; de Angular-app kent alleen `/api/weather`. Antwoorden per stad
   worden tien minuten in het geheugen bewaard.
-- **Huisstijl "Lak & Goud":** een eigen logo en favicon (een lakrood zegel met een gouden
-  geluksmunt), een palet van [coolors.co](https://coolors.co/1c1917-a4161a-e0a526-1f6f5c-fbf6ee),
-  zelf meegeleverde lettertypes (Plus Jakarta Sans, Noto Serif SC, Ma Shan Zheng, via `@fontsource`) en Font Awesome-iconen via
-  `@fortawesome/angular-fontawesome`. Alles staat beschreven in de [huisstijlgids](huisstijl.md).
+- **Huisstijl:** een eigen logo en favicon (een zegel met een geluksmunt, `public/brand/jiri-mark.svg`
+  en `public/brand/jiri-icon-512.png`), zelf meegeleverde lettertypes (Plus Jakarta Sans, Noto
+  Serif SC, Ma Shan Zheng, via `@fontsource`, dus geen verzoek naar Google) en Font
+  Awesome-iconen via `@fortawesome/angular-fontawesome`. Componenten gebruiken geen vaste kleuren
+  maar kleurrollen (`--primary`, `--on-primary`, `--primary-ink` …). Elk thema vult die rollen in
+  en past ze aan tot ze WCAG AA halen; `themes.spec.ts` test elk kleurpaar van elk thema. Alles
+  staat beschreven in de [huisstijlgids](huisstijl.md).
+- **Naam:** de naam van de app staat op één plek, `src/app/brand/brand.ts` (`BRAND`). Logo,
+  paginatitels, footer en deelteksten lezen hem daar.
 - **Dierenriem:** het Chinese jaar wordt bepaald met de Chinese kalender van `Intl` (ICU), zodat
   iemand die in januari of februari voor Chinees Nieuwjaar geboren is het juiste dier krijgt.
 
@@ -40,14 +64,18 @@ gaat.
 ```text
 .
 ├── src/app/
-│   ├── app.ts / app.html      # shell: header, skip link, <main>, footer, tabbalk
-│   ├── app.routes.ts          # /, /horoscoop, /dierenriem (lazy)
+│   ├── app.ts / app.html      # shell: header met menu, skip link, <main>, footer
+│   ├── app.routes.ts          # /, /horoscoop, /dierenriem, /stijlen (lazy)
 │   ├── api/                   # API-client en modellen (zelfde vormen als de server)
-│   ├── brand/                 # iconen en dierenafbeeldingen
+│   ├── brand/                 # appnaam (BRAND), logo, weericonen, dierenafbeeldingen
 │   ├── profile/               # profiel, validatie en ProfileStore (localStorage)
-│   ├── start/                 # startpagina met het formulier
+│   ├── start/                 # Start: intro en formulier
 │   ├── fortune/               # Mijn lot
-│   └── zodiac/                # Dierenriem
+│   ├── share/                 # deelpaneel en deellinks
+│   ├── zodiac/                # Dierenriem
+│   ├── theme/                 # Stijlen: paletten, kleurrollen, contrast, ThemeStore
+│   └── ui/date-picker/        # de toegankelijke datumkiezer
+├── public/brand/              # jiri-mark.svg, jiri-icon-512.png
 ├── server/
 │   ├── src/
 │   │   ├── main.ts            # lokale server (poort 3000)
@@ -89,13 +117,13 @@ met een fallback naar `index.html` voor alle niet-API-routes.
 
 ## Scripts
 
-| Script             | Wat                                                   |
-| ------------------ | ----------------------------------------------------- |
-| `npm start`        | Angular-ontwikkelserver op poort 4200 (met API-proxy) |
-| `npm run build`    | Productiebuild naar `dist/china-app/`                 |
-| `npm test`         | Unit tests van de Angular-app (Vitest)                |
-| `npm run api`      | Express-API in watch-modus, leest `server/.env`       |
-| `npm run test:api` | Tests van de API (`node --test`)                      |
+| Script             | Wat                                                             |
+| ------------------ | --------------------------------------------------------------- |
+| `npm start`        | Angular-ontwikkelserver op poort 4200 (met API-proxy)           |
+| `npm run build`    | Productiebuild naar `dist/china-app/`                           |
+| `npm test`         | Unit tests van de Angular-app (Vitest): 69 tests in 7 bestanden |
+| `npm run api`      | Express-API in watch-modus, leest `server/.env`                 |
+| `npm run test:api` | Tests van de API (`node --test`): 39 tests                      |
 
 ## REST-API
 
@@ -137,15 +165,24 @@ een ongeldige sleutel of als de daglimiet bereikt is, anders `502`.
 
 ## Toegankelijkheid
 
-De app moet slagen voor alle AXE-controles en voldoet aan WCAG 2.1 AA:
+De app moet slagen voor alle AXE-controles en voldoet aan WCAG 2.2 AA, in elk thema:
 
-- een skip link "Naar de inhoud" naar `<main id="inhoud">`;
-- de tabbalk is een `<nav aria-label="Hoofdmenu">`, de actieve tab krijgt `aria-current="page"`;
+- een skip link "Naar de inhoud" naar `<main id="inhoud">`; wat focus krijgt, verdwijnt nooit
+  onder de header of de tabbalk;
+- één menu, `<nav aria-label="Hoofdmenu">`; de actieve pagina krijgt `aria-current="page"`;
 - elke pagina heeft een eigen `<h1>` en een eigen paginatitel;
 - Chinese tekens hebben `lang="zh-Hans"`; decoratieve tekens en iconen zijn `aria-hidden`;
-- formulierfouten zijn gekoppeld aan hun veld, kleurcontrast haalt minstens AA (elk kleurpaar is
-  gemeten, zie de [huisstijlgids](huisstijl.md)) en de focus is altijd zichtbaar;
-- elke pagina slaagt voor axe-core (WCAG 2.2 AA en best practices) met 0 overtredingen.
+- formulierfouten zijn gekoppeld aan hun veld en worden voorgelezen, en de focus is altijd
+  zichtbaar;
+- de datumkiezer volgt het WAI-ARIA-patroon: pijltjes, Page Up/Down, Home/End, Enter en Escape,
+  en bij het sluiten gaat de focus terug naar de knop;
+- kleurcontrast haalt minstens AA in elk thema (elk kleurpaar is gemeten en getest, zie de
+  [huisstijlgids](huisstijl.md));
+- axe-core (WCAG 2.2 AA en best practices) vindt 0 overtredingen op `/`, `/horoscoop`,
+  `/dierenriem` en `/stijlen`, in een licht thema (Fiery Ocean) en in het donkere thema (Golden
+  Twilight);
+- niets scrolt zijwaarts, tot 280 px breed;
+- animaties stoppen als het systeem om minder beweging vraagt.
 
 ## Deployen naar Vercel
 
@@ -162,7 +199,7 @@ De app (Angular) en de API (Express) draaien samen op één Vercel-project: de A
 - installeert de pakketten van de app én van `server/` (`npm ci` en `npm ci --prefix server --omit=dev`);
 - bouwt de Angular-app (`ng build`);
 - bundelt de API (`server/src/vercel.ts` + Express) met esbuild tot één bestand;
-- schrijft alles in `.vercel/output` (Vercels Build Output API): statische bestanden, de functie en de routering. `/api/...` gaat naar de functie, elk ander pad zonder bestand (bv. `/horoscoop`, `/dierenriem`) naar `index.html`, zodat de Angular-router het overneemt.
+- schrijft alles in `.vercel/output` (Vercels Build Output API): statische bestanden, de functie en de routering. `/api/...` gaat naar de functie, elk ander pad zonder bestand (bv. `/horoscoop`, `/stijlen`) naar `index.html`, zodat de Angular-router het overneemt.
 
 Je kunt de build lokaal nabootsen met `npm run build:vercel` (of `node scripts/vercel-build.mjs --skip-ng` om alleen de API opnieuw te bundelen). Het resultaat staat in `.vercel/output` en wordt niet ingecheckt.
 
