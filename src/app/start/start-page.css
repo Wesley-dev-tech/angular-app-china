@@ -38,7 +38,10 @@
 
 
 /* ── form card ── */
+/* Taller fields and button (the date picker reads --input-h too), so the content fills the
+   height of the hero instead of wide gaps between the parts. */
 .form {
+  --input-h: 56px;
   gap: 16px;
   /* When the hero is taller, the spare height goes evenly between the parts, never one band. */
   justify-content: space-between;
@@ -90,15 +93,8 @@
   padding-top: 0;
 }
 
-/* Where the details are kept, centred under the button. */
-.form-note {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-2);
-  font-size: 0.875rem;
-  text-align: center;
+.go {
+  min-height: var(--input-h);
 }
 
 .go-icon {
@@ -273,8 +269,28 @@
     grid-column: span 8;
   }
 
+  /* The form is as tall as the hero: larger fields, labels and title fill that height, so the
+     gaps between the parts stay close to 16px. */
   .form {
+    --input-h: 62px;
     grid-column: span 4;
+  }
+
+  .form-head {
+    gap: 6px;
+  }
+
+  #form-title {
+    font-size: 1.75rem;
+  }
+
+  .form-help {
+    font-size: 1rem;
+  }
+
+  .form .field-label {
+    margin-bottom: 10px;
+    font-size: 1rem;
   }
 
   .features {
@@ -292,6 +308,20 @@
 
 /* Small desktops: the 4-column form card is narrow, keep "Toon mijn geluksbericht" on one line. */
 @media (min-width: 1024px) and (max-width: 1279.98px) {
+  /* Here the hero is taller (its preview wraps) and the narrower the screen, the taller: the
+     fields grow along, from 68px at 1024px wide to 62px at 1200px. */
+  .form {
+    --input-h: clamp(62px, 103px - 3.41vw, 68px);
+  }
+
+  #form-title {
+    font-size: 1.875rem;
+  }
+
+  .form .field-label {
+    margin-bottom: 12px;
+  }
+
   .go {
     gap: 8px;
     padding: 0 14px;

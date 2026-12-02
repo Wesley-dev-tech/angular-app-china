@@ -8,7 +8,6 @@ import {
   faCloudSun,
   faDragon,
   faLocationDot,
-  faLock,
   faUser,
   faYinYang,
 } from '@fortawesome/free-solid-svg-icons';
@@ -57,7 +56,6 @@ export class StartPage {
   protected readonly faCakeCandles = faCakeCandles;
   protected readonly faLocationDot = faLocationDot;
   protected readonly faArrowRight = faArrowRight;
-  protected readonly faLock = faLock;
 
   protected readonly brand = BRAND;
 
@@ -71,19 +69,19 @@ export class StartPage {
       icon: faCloudSun,
       label: 'Het weer',
       title: 'Weer en tijd in je stad',
-      text: 'Temperatuur, wind en vochtigheid, met de lokale tijd en de Chinese datum.',
+      text: 'Temperatuur, wind en vochtigheid, de lokale tijd en de Chinese datum.',
     },
     {
       icon: faDragon,
       label: 'Dierenriem',
       title: 'Je Chinese dier',
-      text: 'Vanaf Chinees Nieuwjaar gerekend, met je jaarnaam, eigenschappen en geluksgetallen.',
+      text: 'Je dier met de naam van je jaar, je eigenschappen en je geluksgetallen.',
     },
     {
       icon: faYinYang,
       label: 'Element & kracht',
       title: 'Wat je geboortejaar je meegeeft',
-      text: 'Een van de vijf elementen en yin of yang, met de regel erachter en een wijsheid.',
+      text: 'Je element en yin of yang, met de regel erachter en een wijsheid.',
     },
   ] as const;
 

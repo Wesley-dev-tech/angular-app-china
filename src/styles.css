@@ -447,7 +447,8 @@ a {
 
 .input {
   width: 100%;
-  min-height: 52px;
+  /* A page may make its fields taller (the date picker uses .input too, so a variable). */
+  min-height: var(--input-h, 52px);
   padding: 0 16px;
   border: 1px solid var(--field-border);
   border-radius: var(--radius-sm);
