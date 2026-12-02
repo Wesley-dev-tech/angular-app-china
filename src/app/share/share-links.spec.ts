@@ -1,25 +1,23 @@
-import { isLocalHost, PUBLIC_ORIGIN, shareBase, shareLinks } from './share-links';
+import { PUBLIC_ORIGIN, shareLinks, shareUrl } from './share-links';
 
-describe('shareBase', () => {
-  it('knows the hosts that only exist on this computer', () => {
-    for (const host of ['localhost', 'app.localhost', '127.0.0.1', '[::1]', '::1']) {
-      expect(isLocalHost(host)).toBe(true);
-    }
-    for (const host of ['angular-app-china.vercel.app', 'preview-abc.vercel.app', 'example.com']) {
-      expect(isLocalHost(host)).toBe(false);
-    }
+describe('shareUrl', () => {
+  it('puts the route and its query on the public site', () => {
+    expect(shareUrl('/horoscoop?name=Wesley&city=Balen')).toBe(
+      `${PUBLIC_ORIGIN}/horoscoop?name=Wesley&city=Balen`,
+    );
+    expect(shareUrl('/')).toBe(`${PUBLIC_ORIGIN}/`);
   });
 
-  it('shares the public site from a local copy, with the same route and query', () => {
-    for (const base of ['http://localhost:4200/', 'http://127.0.0.1:4200/', 'http://[::1]:4200/']) {
-      const url = new URL('/horoscoop?name=Wesley&city=Balen', shareBase(base)).href;
-      expect(url).toBe(`${PUBLIC_ORIGIN}/horoscoop?name=Wesley&city=Balen`);
-    }
+  it('keeps a city with a comma, a space and an accent readable for the receiver', () => {
+    const url = new URL(shareUrl('/horoscoop?name=Caroline&city=Balen,%20Belgi%C3%AB'));
+    expect(url.origin).toBe(PUBLIC_ORIGIN);
+    expect(url.searchParams.get('city')).toBe('Balen, België');
   });
 
-  it('keeps its own origin on any other host, also a preview', () => {
-    expect(shareBase('https://preview-abc.vercel.app/')).toBe('https://preview-abc.vercel.app/');
-    expect(shareBase(`${PUBLIC_ORIGIN}/`)).toBe(`${PUBLIC_ORIGIN}/`);
+  it('never points to the host the app runs on', () => {
+    // jsdom runs on localhost; on a phone it can be one Vercel deployment, which asks for a login.
+    expect(new URL(shareUrl('/horoscoop')).host).not.toBe(location.host);
+    expect(new URL(shareUrl('/horoscoop')).host).toBe('angular-app-china.vercel.app');
   });
 });
 

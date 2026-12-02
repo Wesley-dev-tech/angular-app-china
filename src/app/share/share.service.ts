@@ -2,7 +2,7 @@ import { DOCUMENT, inject, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { BRAND } from '../brand/brand';
 import { Profile } from '../profile/profile';
-import { ShareLinks, shareBase, shareLinks } from './share-links';
+import { ShareLinks, shareLinks, shareUrl } from './share-links';
 
 /** What we share: the same for the share sheet, the copied link and the networks. */
 export interface ShareMessage {
@@ -41,8 +41,9 @@ export class ShareService {
     return {
       title: BRAND.latin,
       text: `${first}. Ontdek jouw dier en je weer op ${BRAND.latin}:`,
-      // From a local copy (localhost, [::1]) the link goes to the public site, never to this host.
-      url: new URL(this.router.serializeUrl(tree), shareBase(this.document.baseURI)).href,
+      // Always the public site, never this host: a local copy and a single Vercel deployment
+      // (which asks for a login) are both useless to whoever gets the link.
+      url: shareUrl(this.router.serializeUrl(tree)),
     };
   }
 

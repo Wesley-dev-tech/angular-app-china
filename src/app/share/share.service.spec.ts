@@ -46,8 +46,8 @@ describe('ShareService', () => {
     expect(new URL(message.url).searchParams.get('birthDate')).toBe('1987-01-17');
   });
 
-  it('points every link to the public site when the app runs locally', () => {
-    // jsdom runs on localhost, like `ng serve`.
+  it('points every link to the public site, whatever host the app runs on', () => {
+    // jsdom runs on localhost, like `ng serve`; a Vercel deployment URL gets the same treatment.
     const message = sharer.message(wesley);
     const expected = `${PUBLIC_ORIGIN}/horoscoop?name=Wesley&birthDate=1987-01-17&city=Balen`;
     expect(message.url).toBe(expected);
