@@ -1,4 +1,12 @@
-/* Page head */
+/* Page head: in a card like the other pages, the intro over the full width of the card. */
+.page-head.card {
+  max-width: none;
+}
+
+.page-head .lead {
+  max-width: none;
+}
+
 .eyebrow-mark {
   font-size: 1.375rem;
   line-height: 1;
@@ -21,7 +29,7 @@
 }
 
 .animals {
-  gap: 12px;
+  gap: var(--stack-sm);
   container-type: inline-size;
 }
 
@@ -31,7 +39,7 @@
 
 /* Focus lands here after "Opnieuw proberen". */
 .section-title {
-  justify-self: start;
+  align-self: flex-start;
   border-radius: 4px;
 }
 
@@ -41,16 +49,16 @@
 
 /*
  * The cycle: 1 / 2 / 3 / 4 / 6 columns of wide, low tiles
- * The steps follow the width of the card: a tile needs about 168px to keep "Metaal Yang" on one
- * line, so a column is only added when every tile still has that room (two columns may wrap the
- * nature onto two lines on a phone). Every row is as tall as the tallest tile in the grid, so
- * all twelve are the same height.
+ * The steps follow the width of the card: on a wide tile "Metaal Yang" needs about 168px next to
+ * the seal, so a column is only added when every tile still has that room. Below 528px (phones)
+ * the nature of the year gets its own line under the seal, so it never wraps. Every row is as
+ * tall as the tallest tile in the grid, so all twelve are the same height.
  */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: 1fr;
-  gap: 10px;
+  gap: var(--stack-sm);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -62,19 +70,19 @@
   }
 }
 
-@container (min-width: 524px) {
+@container (min-width: 528px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@container (min-width: 702px) {
+@container (min-width: 708px) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@container (min-width: 1058px) {
+@container (min-width: 1068px) {
   .grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -90,9 +98,15 @@
   position: relative;
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'picture name'
+    'picture year'
+    'picture nature';
+  align-content: center;
+  justify-items: start;
+  gap: 4px 12px;
   min-height: 44px;
   padding: 12px 12px 12px 14px;
   border: 1px solid var(--line);
@@ -104,6 +118,21 @@
   transition:
     background-color 0.18s var(--ease),
     border-color 0.18s var(--ease);
+}
+
+/* Phones: the seal next to name and year (together exactly as tall as the seal), the nature of
+   the year below over the full width of the tile. */
+@container (max-width: 527.98px) {
+  .animal {
+    grid-template-areas:
+      'picture name'
+      'picture year'
+      'nature nature';
+  }
+
+  .nature {
+    margin-top: 4px;
+  }
 }
 
 .animal:hover {
@@ -136,18 +165,14 @@
 }
 
 .picture {
+  position: relative;
+  grid-area: picture;
+  align-self: center;
   display: flex;
-  flex: none;
-}
-
-.info {
-  display: grid;
-  justify-items: start;
-  gap: 4px;
-  min-width: 0;
 }
 
 .name {
+  grid-area: name;
   max-width: 100%;
   font-size: 0.9375rem;
   font-weight: 700;
@@ -157,6 +182,7 @@
 
 /* The year of this cycle; the current year in a small accent pill. */
 .year {
+  grid-area: year;
   color: var(--text-2);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
@@ -172,24 +198,17 @@
   font-weight: 800;
 }
 
-/* The element of that year with its colour dot, then its force. */
+/* The element of that year, then its force. */
 .nature {
+  grid-area: nature;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 2px 8px;
   max-width: 100%;
   color: var(--text-2);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
-}
-
-.element-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  max-width: 100%;
 }
 
 /* On the tinted tile, the full text colour keeps 4.5:1. */
@@ -200,35 +219,54 @@
   color: var(--text);
 }
 
-.swatch {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+/*
+ * The emoji of the animal jumps out of its seal and fades (0.6s), when a mouse comes over the
+ * tile or a finger touches it. It floats above the tiles and takes no room; with "reduce motion"
+ * it never appears.
+ */
+.pop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 1.75rem;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 0;
 }
 
-.swatch[data-element='wood'] {
-  background: var(--el-wood);
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    animation: pop-out 0.6s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
 }
 
-.swatch[data-element='fire'] {
-  background: var(--el-fire);
-}
-
-.swatch[data-element='earth'] {
-  background: var(--el-earth);
-}
-
-.swatch[data-element='metal'] {
-  background: var(--el-metal);
-}
-
-.swatch[data-element='water'] {
-  background: var(--el-water);
+@keyframes pop-out {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.4);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-30px) scale(1.1) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-34px) scale(1) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.9);
+  }
 }
 
 /* Loading */
 .placeholder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   cursor: default;
 }
 
@@ -239,6 +277,7 @@
 
 .placeholder .info {
   flex: 1;
+  display: grid;
   gap: 8px;
 }
 
@@ -263,7 +302,7 @@
 }
 
 .panel-skeleton {
-  gap: 16px;
+  gap: var(--stack);
 }
 
 .panel-skeleton .circle {
@@ -275,16 +314,16 @@
 /* Error */
 .problem {
   display: grid;
-  gap: 16px;
+  gap: var(--stack);
   justify-items: start;
-}
-
-.problem .btn {
-  gap: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animal {
     transition: none;
+  }
+
+  .pop {
+    display: none;
   }
 }

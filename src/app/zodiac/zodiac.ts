@@ -1,4 +1,12 @@
-import type { Animal, ElementKey } from '../api/china.models';
+import type { Animal, AnimalKey, ElementKey } from '../api/china.models';
+
+/** Dutch nouns with "het"; every other animal takes "de" (de Rat, het Paard). */
+const NEUTER: ReadonlySet<AnimalKey> = new Set<AnimalKey>(['rabbit', 'horse', 'pig']);
+
+/** The Dutch article of an animal: "het" for Konijn, Paard and Varken, else "de". */
+export function article(key: AnimalKey): 'de' | 'het' {
+  return NEUTER.has(key) ? 'het' : 'de';
+}
 
 /** The element of each last digit of a Chinese year, in pairs: 0-1 metal, 2-3 water, ... */
 const YEAR_ELEMENTS: readonly { key: ElementKey; name: string }[] = [

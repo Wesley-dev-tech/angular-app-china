@@ -1,5 +1,6 @@
-import type { Animal } from '../api/china.models';
+import type { Animal, AnimalKey } from '../api/china.models';
 import {
+  article,
   chineseYear,
   cycleYear,
   cycleYearOf,
@@ -49,6 +50,28 @@ describe('zodiac years', () => {
     expect(yearElement(1984).name).toBe('Hout');
     expect(yearElement(1942).name).toBe('Water');
     expect(yearElement(1978).name).toBe('Aarde');
+  });
+});
+
+describe('the Dutch article of an animal', () => {
+  const keys: AnimalKey[] = [
+    'rat',
+    'ox',
+    'tiger',
+    'rabbit',
+    'dragon',
+    'snake',
+    'horse',
+    'goat',
+    'monkey',
+    'rooster',
+    'dog',
+    'pig',
+  ];
+
+  it('uses "het" for Konijn, Paard and Varken and "de" for the other animals', () => {
+    expect(keys.filter((k) => article(k) === 'het')).toEqual(['rabbit', 'horse', 'pig']);
+    expect(keys.filter((k) => article(k) === 'de')).toHaveLength(9);
   });
 });
 

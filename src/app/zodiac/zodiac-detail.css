@@ -30,9 +30,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line);
+  gap: var(--stack-sm) 20px;
+  margin-bottom: var(--stack);
 }
 
 .titles {
@@ -109,54 +108,38 @@ h2:focus-visible {
   font-weight: 700;
 }
 
-/* Body: the facts, then the wisdom, each as tall as its content */
+/*
+ * Body: every fact in a box of its own, then the wisdom box, all with the same space between
+ * them (--stack-sm), like the tiles on the start page.
+ */
 .body {
   display: grid;
-  gap: 16px;
+  gap: var(--stack-sm);
 }
 
-/* Facts as a clean definition list */
 .facts {
   display: grid;
+  gap: var(--stack-sm);
   margin: 0;
 }
 
 .fact {
   display: grid;
-  gap: 8px;
-  padding: 12px 0;
+  align-content: start;
+  gap: var(--stack-sm);
   min-width: 0;
-}
-
-.fact + .fact {
-  border-top: 1px solid var(--line);
-}
-
-@container (min-width: 500px) {
-  .fact {
-    grid-template-columns: 10.5rem minmax(0, 1fr);
-    gap: 16px;
-  }
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 /*
- * Wide card: the facts in pairs, element | force and traits | lucky numbers, then the years
- * over the full width. The wisdom follows as the last row, also over the full width.
+ * Wider card: the boxes in pairs, element | force and traits | lucky numbers (each pair as tall
+ * as its taller box), then the years over the full width.
  */
-@container (min-width: 820px) {
+@container (min-width: 640px) {
   .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--gap);
-  }
-
-  .fact {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 8px;
-  }
-
-  .fact:nth-child(2) {
-    border-top: 0;
   }
 
   .fact:nth-child(5) {
@@ -311,12 +294,12 @@ dd {
   font-weight: 800;
 }
 
-/* Wisdom: as tall as its saying and buttons */
+/* Wisdom: as tall as its saying and buttons, the same padding as the fact boxes */
 .wisdom {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px;
+  gap: var(--stack-sm);
+  padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface-2);
@@ -342,8 +325,8 @@ h3 {
 
 .saying.filled {
   display: grid;
-  gap: 6px;
-  padding: 16px 18px;
+  gap: 8px;
+  padding: 16px;
   border-left: 3px solid var(--primary);
   border-radius: 4px var(--radius-sm) var(--radius-sm) 4px;
   background: var(--surface);
@@ -369,24 +352,12 @@ h3 {
   font-size: 0.875rem;
 }
 
+/* The two buttons (their look is the global .btn): the same space between them as between the
+   boxes, side by side or one below the other. */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-}
-
-.actions .btn {
-  gap: 8px;
-  max-width: 100%;
-  white-space: normal;
-}
-
-.back {
-  border-color: var(--line);
-}
-
-.back:hover {
-  background: var(--surface);
+  gap: var(--stack-sm);
 }
 
 @media (prefers-reduced-motion: reduce) {

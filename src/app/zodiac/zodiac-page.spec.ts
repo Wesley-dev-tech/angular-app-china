@@ -3,7 +3,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ApiError, ChinaApi } from '../api/china-api';
 import type { Animal, AnimalKey, Saying } from '../api/china.models';
-import { yearElement } from './zodiac';
+import { article as articleOfZodiac, yearElement } from './zodiac';
 import { article, ZodiacPage } from './zodiac-page';
 
 const KEYS: AnimalKey[] = [
@@ -168,10 +168,81 @@ describe('ZodiacPage', () => {
     expect(root.querySelector('.page-head .this-year')).toBeNull();
   });
 
-  it('uses "het" for Konijn, Paard and Varken and "de" for the other animals', () => {
-    expect(KEYS.filter((k) => article(k) === 'het')).toEqual(['rabbit', 'horse', 'pig']);
+  it('still exports the article helper for other screens (it lives in ./zodiac)', () => {
+    expect(article).toBe(articleOfZodiac);
+    expect(article('horse')).toBe('het');
     expect(article('rat')).toBe('de');
-    expect(article('goat')).toBe('de');
+  });
+
+  describe('the emoji that jumps out of a seal', () => {
+    const popOf = (button: HTMLElement) => button.querySelector<HTMLElement>('.picture .pop');
+
+    // Only the reduced-motion test replaces it; put back what the test DOM had.
+    const original = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+
+    afterEach(() => {
+      if (original) {
+        Object.defineProperty(window, 'matchMedia', original);
+      } else {
+        delete (window as { matchMedia?: unknown }).matchMedia;
+      }
+    });
+
+    it('is not there at rest: no emoji anywhere on the page', async () => {
+      const { root } = await open();
+
+      expect(root.querySelector('.pop')).toBeNull();
+      expect(root.textContent).not.toContain('*');
+    });
+
+    it('jumps out of the seal when the mouse comes over a tile, hidden from screen readers', async () => {
+      const { harness, root } = await open();
+      const tiger = animalButtons(root)[2]!;
+
+      tiger.dispatchEvent(new Event('pointerenter'));
+      await harness.fixture.whenStable();
+
+      const pop = popOf(tiger)!;
+      expect(pop.textContent).toBe('*');
+      expect(pop.getAttribute('aria-hidden')).toBe('true');
+      expect(pop.closest('[aria-hidden="true"]')).not.toBeNull();
+      // Only this tile.
+      expect(root.querySelectorAll('.pop')).toHaveLength(1);
+
+      // When the jump is over, it leaves the DOM again.
+      pop.dispatchEvent(new Event('animationend'));
+      await harness.fixture.whenStable();
+      expect(popOf(tiger)).toBeNull();
+    });
+
+    it('also jumps when a finger touches a tile, and a second touch does not restart it', async () => {
+      const { harness, root } = await open();
+      const dog = animalButtons(root)[10]!;
+
+      dog.dispatchEvent(new Event('pointerdown'));
+      await harness.fixture.whenStable();
+      const pop = popOf(dog);
+      expect(pop).not.toBeNull();
+
+      dog.dispatchEvent(new Event('pointerdown'));
+      await harness.fixture.whenStable();
+      expect(popOf(dog)).toBe(pop);
+    });
+
+    it('does nothing when the user asks for less motion', async () => {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: vi.fn((query: string) => ({ matches: query.includes('reduce'), media: query })),
+      });
+      const { harness, root } = await open();
+      const tiger = animalButtons(root)[2]!;
+
+      tiger.dispatchEvent(new Event('pointerenter'));
+      tiger.dispatchEvent(new Event('pointerdown'));
+      await harness.fixture.whenStable();
+
+      expect(root.querySelector('.pop')).toBeNull();
+    });
   });
 
   it('shows the details of the chosen animal and keeps it in the link', async () => {
