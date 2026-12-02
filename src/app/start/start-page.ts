@@ -69,7 +69,7 @@ export class StartPage {
       icon: faCloudSun,
       label: 'Het weer',
       title: 'Weer en tijd in je stad',
-      text: 'Temperatuur, gevoelstemperatuur, wind en vocht, met de lokale tijd en de Chinese datum.',
+      text: 'Temperatuur, wind en vochtigheid, met de lokale tijd en de Chinese datum.',
     },
     {
       icon: faDragon,
