@@ -45,3 +45,5 @@ Thumbs.db
 
 # Vercel (Build Output API, written by scripts/vercel-build.mjs)
 .vercel
+.env*
+!.env.example
