@@ -1,0 +1,129 @@
+import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { HttpError } from './errors.ts';
+import type { ApiErrorBody } from './types.ts';
+import * as v from './validate.ts';
+import type { WeatherSource } from './weather.ts';
+import { ANIMALS } from './zodiac-data.ts';
+import {
+  chineseYearOf,
+  findAnimal,
+  horoscopeFor,
+  randomSaying,
+  toAnimal,
+  type Random,
+} from './zodiac.ts';
+
+export interface AppDeps {
+  weather: WeatherSource;
+  /** The current moment; the tests set a fixed one. */
+  now?: () => Date;
+  /** Picks the random saying; the tests set a fixed one. */
+  random?: Random;
+  /** Optional folder with the built Angular app, served for every non-API route. */
+  staticDir?: string;
+}
+
+/** A date as YYYY-MM-DD (UTC). */
+const isoDay = (date: Date) => date.toISOString().slice(0, 10);
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function createApp({
+  weather,
+  now = () => new Date(),
+  random = Math.random,
+  staticDir,
+}: AppDeps): express.Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '10kb' }));
+
+  const api = express.Router();
+  const today = () => isoDay(now());
+
+  api.get('/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  // ── weather (read-only proxy over Visual Crossing) ───────────
+  api.get('/weather', async (req, res) => {
+    const city = v.city(req.query['city']);
+    const result = await weather.current(city, abortOnClose(req, res));
+    res.set('Cache-Control', 'no-cache').json(result);
+  });
+
+  // ── zodiac (the twelve animals) ──────────────────────────────
+  api.get('/zodiac', (_req, res) => {
+    const year = chineseYearOf(today());
+    res.json(ANIMALS.map((animal) => toAnimal(animal, year)));
+  });
+
+  api.get('/zodiac/:animal', (req, res) => {
+    const key = v.animalKey(req.params['animal']);
+    res.json(toAnimal(findAnimal(key), chineseYearOf(today())));
+  });
+
+  /** A random quote or feature: a different answer every time, so never cached. */
+  api.get('/zodiac/:animal/saying', (req, res) => {
+    const key = v.animalKey(req.params['animal']);
+    res.set('Cache-Control', 'no-store').json(randomSaying(findAnimal(key), random));
+  });
+
+  // ── horoscope (animal, element and force of one birth date) ──
+  api.get('/horoscope', (req, res) => {
+    // One day of room: somewhere in the world it is already tomorrow.
+    const latest = isoDay(new Date(now().getTime() + DAY_MS));
+    const birthDate = v.birthDate(req.query['birthDate'], latest);
+    res.set('Cache-Control', 'no-store').json(horoscopeFor(birthDate, today(), random));
+  });
+
+  api.use((req, _res, next) => {
+    next(
+      new HttpError(404, 'NOT_FOUND', `Geen route voor ${req.method} ${req.baseUrl}${req.path}.`),
+    );
+  });
+
+  app.use('/api', api);
+
+  // ── production: serve the Angular build with an SPA fallback ─
+  if (staticDir && existsSync(join(staticDir, 'index.html'))) {
+    app.use(express.static(staticDir, { index: false, maxAge: '1h' }));
+    app.get('/{*path}', (_req, res) => res.sendFile(join(staticDir, 'index.html')));
+  }
+
+  app.use(errorHandler);
+  return app;
+}
+
+/** Aborts the request to the weather service when the browser cancels its own request. */
+function abortOnClose(_req: Request, res: Response): AbortSignal {
+  const controller = new AbortController();
+  res.on('close', () => {
+    if (!res.writableEnded) controller.abort();
+  });
+  return controller.signal;
+}
+
+const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+  // Client went away: nobody to answer.
+  if (res.destroyed) return;
+
+  let status = 500;
+  let body: ApiErrorBody = { error: { code: 'INTERNAL', message: 'Er ging iets mis.' } };
+
+  if (err instanceof HttpError) {
+    status = err.status;
+    body = { error: { code: err.code, message: err.message, details: err.details } };
+  } else if (err?.type === 'entity.parse.failed') {
+    status = 400;
+    body = {
+      error: { code: 'INVALID_JSON', message: 'De body van het verzoek is geen geldige JSON.' },
+    };
+  } else {
+    console.error(err);
+  }
+
+  res.status(status).json(body);
+};
