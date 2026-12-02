@@ -5,10 +5,14 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faArrowRight,
   faCakeCandles,
+  faCloudSun,
+  faDragon,
   faLocationDot,
   faLock,
   faUser,
+  faYinYang,
 } from '@fortawesome/free-solid-svg-icons';
+import { BRAND } from '../brand/brand';
 import {
   birthDateProblem,
   cityProblem,
@@ -21,14 +25,15 @@ import {
   profileParams,
 } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
+import { DatePicker } from '../ui/date-picker/date-picker';
 
 /** A validator result from a "problem" function: null when the value is fine. */
 const asError = (kind: string, message: string | null) => (message ? { kind, message } : null);
 
-/** Screen 1: name, birth date and city, then GO. */
+/** Screen 1: a short introduction next to the form (name, birth date and city), then GO. */
 @Component({
   selector: 'app-start-page',
-  imports: [FormField, FaIconComponent],
+  imports: [FormField, FaIconComponent, DatePicker],
   templateUrl: './start-page.html',
   styleUrl: './start-page.css',
 })
@@ -43,6 +48,15 @@ export class StartPage {
   protected readonly faArrowRight = faArrowRight;
   protected readonly faLock = faLock;
 
+  protected readonly brand = BRAND;
+
+  /** What the result page shows, as three short lines next to the form. */
+  protected readonly features = [
+    { icon: faCloudSun, text: 'Het weer van nu in jouw stad' },
+    { icon: faDragon, text: 'Je Chinese dier en zijn eigenschappen' },
+    { icon: faYinYang, text: 'Je element, yin of yang en een wijsheid' },
+  ] as const;
+
   protected readonly today = isoDay(new Date());
   protected readonly minDate = MIN_BIRTH_DATE;
 
@@ -53,10 +67,16 @@ export class StartPage {
 
   protected readonly fields = form(this.model, (p) => {
     // maxLength() also puts maxlength on the input (a plain [maxlength] binding is not allowed).
-    maxLength(p.name, MAX_NAME_LENGTH, { message: `Je naam mag maximaal ${MAX_NAME_LENGTH} tekens lang zijn.` });
-    maxLength(p.city, MAX_CITY_LENGTH, { message: `Een stad mag maximaal ${MAX_CITY_LENGTH} tekens lang zijn.` });
+    maxLength(p.name, MAX_NAME_LENGTH, {
+      message: `Je naam mag maximaal ${MAX_NAME_LENGTH} tekens lang zijn.`,
+    });
+    maxLength(p.city, MAX_CITY_LENGTH, {
+      message: `Een stad mag maximaal ${MAX_CITY_LENGTH} tekens lang zijn.`,
+    });
     validate(p.name, ({ value }) => asError('name', nameProblem(value())));
-    validate(p.birthDate, ({ value }) => asError('birthDate', birthDateProblem(value(), this.today)));
+    validate(p.birthDate, ({ value }) =>
+      asError('birthDate', birthDateProblem(value(), this.today)),
+    );
     validate(p.city, ({ value }) => asError('city', cityProblem(value())));
   });
 

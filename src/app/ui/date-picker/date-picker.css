@@ -1,0 +1,227 @@
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+/* ── trigger: looks like .input (the global class), but it is a button ── */
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.trigger[aria-expanded='true'] {
+  border-color: var(--focus);
+}
+
+.trigger-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger-text.is-placeholder {
+  color: var(--text-2);
+}
+
+.trigger-icon {
+  flex: none;
+  color: var(--primary-ink);
+  font-size: 1.0625rem;
+}
+
+/* ── the calendar panel ── */
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: 100%;
+  max-width: 340px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  animation: panel-in 0.16s var(--ease);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* On phones the calendar is as wide as the field. */
+@media (max-width: 767.98px) {
+  .panel {
+    max-width: none;
+  }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.nav-btn,
+.switch-btn,
+.cell {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background-color 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+
+.nav-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  color: var(--primary-ink);
+}
+
+.switch-btn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+}
+
+.switch-icon {
+  color: var(--text-2);
+  font-size: 0.75rem;
+}
+
+.nav-btn:hover:not(:disabled),
+.switch-btn:hover,
+.cell:hover:not(:disabled):not(.is-selected) {
+  background: var(--surface-2);
+}
+
+.nav-btn:disabled {
+  color: var(--text-2);
+  cursor: default;
+  opacity: 0.45;
+}
+
+.nav-btn:focus-visible,
+.switch-btn:focus-visible,
+.cell:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── day grid ── */
+.days {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.days th {
+  padding: 4px 0 6px;
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.days abbr {
+  text-decoration: none;
+}
+
+.days td {
+  padding: 2px;
+  text-align: center;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.day {
+  aspect-ratio: 1;
+  min-height: 32px;
+  max-height: 44px;
+  font-size: 0.9375rem;
+}
+
+/* Today: a ring, not a fill (the fill is for the chosen day). */
+.cell.is-today {
+  box-shadow: inset 0 0 0 1.5px var(--primary-ink);
+  font-weight: 700;
+}
+
+.cell.is-selected {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.cell.is-selected:hover {
+  background: var(--primary-hover);
+}
+
+.cell:disabled {
+  color: var(--text-2);
+  cursor: default;
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+/* ── month and year grids (4 × 3) ── */
+.picks {
+  display: grid;
+  gap: 6px;
+}
+
+.picks-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pick {
+  min-height: 48px;
+  font-size: 0.9375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

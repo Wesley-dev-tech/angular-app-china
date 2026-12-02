@@ -1,0 +1,168 @@
+<button
+  #trigger
+  type="button"
+  class="input trigger"
+  [attr.id]="id() ?? null"
+  [attr.aria-labelledby]="labelIds()"
+  [attr.aria-describedby]="describedBy() ?? null"
+  [attr.aria-invalid]="showInvalid() ? 'true' : null"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? panelId : null"
+  [disabled]="disabled()"
+  (click)="toggle()"
+  (keydown)="onTriggerKeydown($event)"
+>
+  <span [id]="valueId" class="trigger-text" [class.is-placeholder]="!display()">
+    {{ display() || placeholder() }}
+  </span>
+  <fa-icon class="trigger-icon" [icon]="faCalendarDays" />
+</button>
+
+@if (open()) {
+  <div
+    class="panel"
+    role="dialog"
+    [id]="panelId"
+    [attr.aria-label]="dialogLabel()"
+    (keydown)="onPanelKeydown($event)"
+  >
+    <div class="panel-head">
+      <button
+        type="button"
+        class="nav-btn"
+        [attr.aria-label]="prevLabel()"
+        [disabled]="!canPrev()"
+        (click)="step(-1)"
+      >
+        <fa-icon [icon]="faChevronLeft" />
+      </button>
+
+      <button type="button" class="switch-btn" (click)="switchView()">
+        <span [id]="headingId" aria-live="polite">{{ heading() }}</span>
+        <span class="sr-only">, {{ switchLabel() }}</span>
+        @if (view() !== 'years') {
+          <fa-icon class="switch-icon" [icon]="faChevronDown" />
+        }
+      </button>
+
+      <button
+        type="button"
+        class="nav-btn"
+        [attr.aria-label]="nextLabel()"
+        [disabled]="!canNext()"
+        (click)="step(1)"
+      >
+        <fa-icon [icon]="faChevronRight" />
+      </button>
+    </div>
+
+    @switch (view()) {
+      @case ('days') {
+        <table
+          class="days"
+          role="grid"
+          [attr.aria-labelledby]="headingId"
+          (keydown)="onDaysKeydown($event)"
+        >
+          <thead>
+            <tr>
+              @for (w of weekdays; track w.short) {
+                <th scope="col">
+                  <abbr [title]="w.long">{{ w.short }}</abbr>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (week of weeks(); track $index) {
+              <tr>
+                @for (cell of week; track $index) {
+                  @if (cell) {
+                    <td [attr.aria-selected]="cell.selected">
+                      <button
+                        type="button"
+                        class="cell day"
+                        [class.is-selected]="cell.selected"
+                        [class.is-today]="cell.today"
+                        [attr.tabindex]="isActiveDay(cell) ? 0 : -1"
+                        [attr.data-active]="isActiveDay(cell) ? '' : null"
+                        [attr.aria-label]="cell.label"
+                        [attr.aria-current]="cell.today ? 'date' : null"
+                        [disabled]="cell.disabled"
+                        (click)="pickDay(cell)"
+                      >
+                        {{ cell.day }}
+                      </button>
+                    </td>
+                  } @else {
+                    <td></td>
+                  }
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+      @case ('months') {
+        <div
+          class="picks"
+          role="grid"
+          [attr.aria-labelledby]="headingId"
+          (keydown)="onMonthsKeydown($event)"
+        >
+          @for (row of monthRows(); track $index) {
+            <div class="picks-row" role="row">
+              @for (cell of row; track cell.key) {
+                <div role="gridcell" [attr.aria-selected]="cell.selected">
+                  <button
+                    type="button"
+                    class="cell pick"
+                    [class.is-selected]="cell.selected"
+                    [class.is-today]="cell.current"
+                    [attr.tabindex]="isActiveMonth(cell) ? 0 : -1"
+                    [attr.data-active]="isActiveMonth(cell) ? '' : null"
+                    [attr.aria-label]="cell.label"
+                    [disabled]="cell.disabled"
+                    (click)="pickMonth(cell)"
+                  >
+                    {{ cell.text }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+      @case ('years') {
+        <div
+          class="picks"
+          role="grid"
+          [attr.aria-labelledby]="headingId"
+          (keydown)="onYearsKeydown($event)"
+        >
+          @for (row of yearRows(); track $index) {
+            <div class="picks-row" role="row">
+              @for (cell of row; track cell.key) {
+                <div role="gridcell" [attr.aria-selected]="cell.selected">
+                  <button
+                    type="button"
+                    class="cell pick"
+                    [class.is-selected]="cell.selected"
+                    [class.is-today]="cell.current"
+                    [attr.tabindex]="isActiveYear(cell) ? 0 : -1"
+                    [attr.data-active]="isActiveYear(cell) ? '' : null"
+                    [disabled]="cell.disabled"
+                    (click)="pickYear(cell)"
+                  >
+                    {{ cell.text }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+}
