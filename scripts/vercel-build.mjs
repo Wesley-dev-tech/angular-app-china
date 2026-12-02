@@ -42,6 +42,9 @@ const FUNCTION_RUNTIME = 'nodejs24.x';
 const HASHED_ASSET =
   '^/(?:(?:main|chunk|polyfills|styles|scripts|worker)-[A-Za-z0-9]{8}\\.(?:js|css)|media/.+)$';
 
+/** Angular service worker files (ngsw-config.json): always revalidated, never cached. */
+const SERVICE_WORKER_FILES = '^/(?:ngsw-worker\\.js|ngsw\\.json|safety-worker\\.js|worker-basic\\.min\\.js)$';
+
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -59,6 +62,12 @@ const ROUTES = [
   {
     src: HASHED_ASSET,
     headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
+    continue: true,
+  },
+  // PWA: the service worker and its manifest must never be cached, or app updates stall.
+  {
+    src: SERVICE_WORKER_FILES,
+    headers: { 'Cache-Control': 'no-cache' },
     continue: true,
   },
   // The whole API is one Express app, so one function. Before the filesystem check:

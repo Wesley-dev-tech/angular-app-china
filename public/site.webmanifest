@@ -1,0 +1,57 @@
+{
+  "id": "/",
+  "name": "吉日 JiRi · Jouw weer en Chinese horoscoop",
+  "short_name": "JiRi",
+  "description": "Het weer van nu, je Chinese dier, je element, yin of yang en een wijsheid die bij je past.",
+  "lang": "nl",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#fcf8ed",
+  "theme_color": "#fcf8ed",
+  "categories": ["lifestyle", "weather", "entertainment"],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dierenriem",
+      "short_name": "Dierenriem",
+      "description": "De twaalf dieren van de Chinese dierenriem",
+      "url": "/dierenriem",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Start",
+      "short_name": "Start",
+      "description": "Vul je naam, geboortedatum en stad in",
+      "url": "/",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
