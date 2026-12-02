@@ -8,22 +8,16 @@
     <p class="lead">
       Elk Chinees jaar hoort bij een van twaalf dieren, altijd in dezelfde volgorde. Kies een dier
       voor zijn element, kracht, eigenschappen en geluksgetallen.
+      @if (current(); as now) {
+        Het Chinese jaar {{ currentYear() }} hoort bij {{ article(now.key) }} {{ now.name }}.
+      }
     </p>
-    @if (current(); as now) {
-      <p class="this-year">
-        <span class="dot" aria-hidden="true"></span>
-        <span
-          >Het dier van het Chinese jaar {{ currentYear() }}: <strong>{{ now.name }}</strong></span
-        >
-        <span class="hanzi" lang="zh-Hans" aria-hidden="true">{{ now.hanzi }}</span>
-      </p>
-    }
   </header>
 
   <!-- Always there, outside the busy section: only its text changes. -->
   <p class="sr-only" role="status">{{ status() }}</p>
 
-  <!-- The cycle in one row (like on the start page), the chosen animal right below it. -->
+  <!-- The cycle of twelve in one card, the chosen animal right below it. -->
   <div class="layout">
     <section
       class="card animals"
@@ -51,24 +45,26 @@
                 <span class="picture" aria-hidden="true">
                   <app-animal-picture [animal]="a" [size]="40" />
                 </span>
-                <span class="name">{{ a.name }}</span>
-                <!-- The year of this cycle, with its element and force, so card and year always
-                     agree, e.g. Rat 2020: Metaal, Yang. -->
-                <span class="year" [class.now]="isCurrent">
-                  <span class="sr-only">, jaar in deze cyclus </span>{{ cy }}
-                  @if (isCurrent) {
-                    <span class="sr-only">, dit jaar</span>
+                <!-- Seal on the left; name, year and the nature of that year on the right, so
+                     card and year always agree, e.g. Rat 2020: Metaal, Yang. -->
+                <span class="info">
+                  <span class="name">{{ a.name }}</span>
+                  <span class="year" [class.now]="isCurrent">
+                    <span class="sr-only">, jaar in deze cyclus </span>{{ cy }}
+                    @if (isCurrent) {
+                      <span class="sr-only">, dit jaar</span>
+                    }
+                  </span>
+                  @if (cy !== undefined) {
+                    <span class="nature">
+                      <span class="element-line">
+                        <span class="swatch" [attr.data-element]="yearElement(cy).key"></span>
+                        <span class="sr-only">, </span>{{ yearElement(cy).name }}
+                      </span>
+                      <span class="sr-only">, </span>{{ yearForce(cy) }}
+                    </span>
                   }
                 </span>
-                @if (cy !== undefined) {
-                  <span class="nature">
-                    <span class="element-line">
-                      <span class="swatch" [attr.data-element]="yearElement(cy).key"></span>
-                      <span class="sr-only">, </span>{{ yearElement(cy).name }}
-                    </span>
-                    <span class="sr-only">, </span>{{ yearForce(cy) }}
-                  </span>
-                }
               </button>
             </li>
           }
@@ -78,8 +74,10 @@
           @for (i of placeholders; track i) {
             <li class="animal placeholder">
               <span class="skeleton seal"></span>
-              <span class="skeleton line"></span>
-              <span class="skeleton line short"></span>
+              <span class="info">
+                <span class="skeleton line"></span>
+                <span class="skeleton line short"></span>
+              </span>
             </li>
           }
         </ul>

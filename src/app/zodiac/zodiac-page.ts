@@ -18,6 +18,14 @@ import { AnimalPicture } from '../brand/animal-picture';
 import { chineseYear, cycleYear, yearElement, yearForce } from './zodiac';
 import { ZodiacDetail } from './zodiac-detail';
 
+/** Dutch nouns with "het"; every other animal takes "de" (de Rat, het Paard). */
+const NEUTER: ReadonlySet<AnimalKey> = new Set<AnimalKey>(['rabbit', 'horse', 'pig']);
+
+/** The Dutch article of an animal: "het" for Konijn, Paard and Varken, else "de". */
+export function article(key: AnimalKey): 'de' | 'het' {
+  return NEUTER.has(key) ? 'het' : 'de';
+}
+
 /** Screen 3: the twelve animals of the Chinese zodiac, and the details of one of them. */
 @Component({
   selector: 'app-zodiac-page',
@@ -44,6 +52,7 @@ export class ZodiacPage {
   /** Element and force of that year: the same rule as the API and the start page. */
   protected readonly yearElement = yearElement;
   protected readonly yearForce = yearForce;
+  protected readonly article = article;
 
   protected readonly animals = resource({
     loader: ({ abortSignal }) => this.api.animals(abortSignal),
@@ -73,7 +82,7 @@ export class ZodiacPage {
 
   /** Text of the polite status message outside the busy section. */
   protected readonly status = computed(() =>
-    this.animals.isLoading() ? 'De dieren worden geladen…' : '',
+    this.animals.isLoading() ? 'De dieren worden geladen...' : '',
   );
 
   private readonly detail = viewChild(ZodiacDetail);

@@ -4,7 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { ApiError, ChinaApi } from '../api/china-api';
 import type { Animal, AnimalKey, Saying } from '../api/china.models';
 import { yearElement } from './zodiac';
-import { ZodiacPage } from './zodiac-page';
+import { article, ZodiacPage } from './zodiac-page';
 
 const KEYS: AnimalKey[] = [
   'rat',
@@ -154,6 +154,24 @@ describe('ZodiacPage', () => {
     expect(current[0]!.textContent).toContain(NAMES[indexOf(chinese)]);
     expect(current[0]!.textContent).toContain(String(chinese));
     expect(root.querySelector('.page-head')?.textContent).toContain(`Chinese jaar ${chinese}`);
+  });
+
+  it('names the animal of this year in the intro, with the right article', async () => {
+    const year = new Date().getFullYear();
+    const { root } = await open();
+
+    const lead = root.querySelector('.page-head .lead')?.textContent?.replace(/\s+/g, ' ');
+    const now = KEYS[indexOf(year)]!;
+    expect(lead).toContain(
+      `Het Chinese jaar ${year} hoort bij ${article(now)} ${NAMES[indexOf(year)]}.`,
+    );
+    expect(root.querySelector('.page-head .this-year')).toBeNull();
+  });
+
+  it('uses "het" for Konijn, Paard and Varken and "de" for the other animals', () => {
+    expect(KEYS.filter((k) => article(k) === 'het')).toEqual(['rabbit', 'horse', 'pig']);
+    expect(article('rat')).toBe('de');
+    expect(article('goat')).toBe('de');
   });
 
   it('shows the details of the chosen animal and keeps it in the link', async () => {

@@ -1,4 +1,4 @@
-/* ── page head ─────────────────────────────────────────────── */
+/* Page head */
 .eyebrow-mark {
   font-size: 1.375rem;
   line-height: 1;
@@ -6,70 +6,10 @@
   text-transform: none;
 }
 
-/* "Het dier van het Chinese jaar …" as a pill. --primary-ink on --primary-soft is 4.5:1+. */
-.this-year {
-  justify-self: start;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  max-width: 100%;
-  margin-top: 4px;
-  padding: 8px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--primary-soft);
-  color: var(--primary-ink);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-/* Desktop: the intro keeps a readable width on the left and the pill moves to the right, at
-   the bottom of the head (like the buttons on "Mijn lot"), so the row has no empty half. */
-@media (min-width: 1024px) {
-  .page-head {
-    max-width: none;
-    grid-template-columns: minmax(0, 68ch) auto;
-    justify-content: space-between;
-    column-gap: 32px;
-  }
-
-  .page-head > * {
-    grid-column: 1;
-  }
-
-  .page-head > .this-year {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    align-self: end;
-    margin-top: 0;
-  }
-}
-
-.this-year strong {
-  font-weight: 800;
-}
-
-.this-year .dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--primary);
-}
-
-.this-year .hanzi {
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
 /*
- * ── two cards, one below the other ──
- * The cycle of twelve in one card (one row on desktop, like on the start page), the chosen
- * animal in a card right below it. Nothing is stretched to match anything else.
+ * Two cards, one below the other
+ * The cycle of twelve in one card, the chosen animal in a card right below it. Nothing is
+ * stretched to match anything else.
  */
 .layout {
   display: grid;
@@ -82,6 +22,7 @@
 
 .animals {
   gap: 12px;
+  container-type: inline-size;
 }
 
 .animals .card-label {
@@ -99,33 +40,43 @@
 }
 
 /*
- * ── the cycle: 3 / 4 / 6 / 12 columns, the same steps as the row on the start page ──
- * Rows are as tall as their tallest tile and no taller.
+ * The cycle: 1 / 2 / 3 / 4 / 6 columns of wide, low tiles
+ * The steps follow the width of the card: a tile needs about 168px to keep "Metaal Yang" on one
+ * line, so a column is only added when every tile still has that room (two columns may wrap the
+ * nature onto two lines on a phone). Every row is as tall as the tallest tile in the grid, so
+ * all twelve are the same height.
  */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
   gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 480px) {
+@container (min-width: 276px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 524px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 702px) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 768px) {
+@container (min-width: 1058px) {
   .grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 }
 
@@ -134,22 +85,21 @@
   min-width: 0;
 }
 
-/* ── an animal tile: seal, name, year, element and force, close together ── */
+/* An animal tile: the seal on the left, name, year and nature of that year on the right */
 .animal {
   position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
   min-height: 44px;
-  padding: 10px 4px 12px;
+  padding: 12px 12px 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
-  text-align: center;
+  text-align: left;
   cursor: pointer;
   transition:
     background-color 0.18s var(--ease),
@@ -165,7 +115,7 @@
   border-radius: var(--radius);
 }
 
-/* The animal in the card below: a 2px rim, a soft fill and a bar at the bottom, so the state is
+/* The animal in the card below: a 2px rim, a soft fill and a bar on the left, so the state is
    not told by colour alone. */
 .animal[aria-current='true'] {
   border-color: var(--primary);
@@ -176,32 +126,37 @@
 .animal[aria-current='true']::after {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 4px;
-  width: 24px;
-  height: 3px;
+  top: 50%;
+  left: 4px;
+  width: 3px;
+  height: 28px;
   border-radius: 2px;
   background: var(--primary);
-  translate: -50% 0;
+  translate: 0 -50%;
 }
 
 .picture {
   display: flex;
-  margin-bottom: 2px;
+  flex: none;
+}
+
+.info {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
 }
 
 .name {
   max-width: 100%;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-/* The year of this cycle; the current year in a small accent pill (the head names it too). */
+/* The year of this cycle; the current year in a small accent pill. */
 .year {
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
   color: var(--text-2);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
@@ -209,15 +164,20 @@
 }
 
 .year.now {
+  margin-left: -6px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent-ink);
   font-weight: 800;
 }
 
-/* The element of that year with its colour dot, and its force below it. */
+/* The element of that year with its colour dot, then its force. */
 .nature {
-  display: grid;
-  justify-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
   max-width: 100%;
   color: var(--text-2);
   font-size: 0.75rem;
@@ -228,7 +188,7 @@
 .element-line {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   max-width: 100%;
 }
 
@@ -267,10 +227,9 @@
   background: var(--el-water);
 }
 
-/* ── loading ── */
+/* Loading */
 .placeholder {
   cursor: default;
-  gap: 8px;
 }
 
 .placeholder:hover {
@@ -278,7 +237,13 @@
   background: var(--surface);
 }
 
+.placeholder .info {
+  flex: 1;
+  gap: 8px;
+}
+
 .skeleton.seal {
+  flex: none;
   width: 40px;
   height: 40px;
   border-radius: var(--radius-sm);
@@ -307,7 +272,7 @@
   border-radius: var(--radius);
 }
 
-/* ── error ── */
+/* Error */
 .problem {
   display: grid;
   gap: 16px;

@@ -4,12 +4,15 @@
   <header class="head">
     <app-animal-picture class="portrait" [animal]="a" [size]="72" />
     <div class="titles">
-      <p class="order">Dier {{ a.order }} van 12</p>
       <h2 id="detail-title" #heading tabindex="-1">
         <span class="title-name">{{ a.name }}</span>
         <span class="brush big" lang="zh-Hans" aria-hidden="true">{{ a.hanzi }}</span>
       </h2>
       <p class="pinyin" aria-hidden="true">{{ a.pinyin }}</p>
+    </div>
+    <!-- Its place in the cycle, at the right end of the row. -->
+    <div class="meta">
+      <p class="order">Dier {{ a.order }} van 12</p>
       @if (isCurrent()) {
         <p class="now">Dier van dit jaar</p>
       }
@@ -59,6 +62,9 @@
             <span class="pinyin" aria-hidden="true">{{ a.force.pinyin }}</span>
           </p>
           <p class="fact-text">{{ a.force.description }}</p>
+          <p class="fact-text">
+            Elk {{ a.name }}-jaar is {{ a.force.name }}: dier en kracht horen altijd samen.
+          </p>
         </dd>
       </div>
 
@@ -127,7 +133,7 @@
         }
       </div>
       @if (saying.isLoading()) {
-        <p class="note">Een wijsheid wordt geladen…</p>
+        <p class="note">Een wijsheid wordt geladen...</p>
       }
 
       <div class="actions">

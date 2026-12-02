@@ -25,7 +25,7 @@
   }
 }
 
-/* ── head: the picture, the name and its brush character ── */
+/* Head: the picture, the name and its brush character */
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -40,6 +40,25 @@
   display: grid;
   gap: 4px;
   min-width: 0;
+}
+
+/* Its place in the cycle, at the right end of the head. */
+.meta {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  margin-left: auto;
+  text-align: right;
+}
+
+/* Narrow card: on its own line below the name, aligned left. */
+@container (max-width: 539.98px) {
+  .meta {
+    flex-basis: 100%;
+    justify-items: start;
+    margin-left: 0;
+    text-align: left;
+  }
 }
 
 .order {
@@ -82,8 +101,6 @@ h2:focus-visible {
 
 /* "Dier van dit jaar": a fill gets its own text colour. */
 .now {
-  justify-self: start;
-  margin-top: 4px;
   padding: 2px 12px;
   border-radius: var(--radius-pill);
   background: var(--primary);
@@ -92,15 +109,13 @@ h2:focus-visible {
   font-weight: 700;
 }
 
-/* ── body ── */
+/* Body: the facts, then the wisdom, each as tall as its content */
 .body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 16px;
 }
 
-/* ── facts as a clean definition list ── */
+/* Facts as a clean definition list */
 .facts {
   display: grid;
   margin: 0;
@@ -125,43 +140,27 @@ h2:focus-visible {
 }
 
 /*
- * Wide card: two columns. Element | force on top; below them, on the left, traits, lucky numbers
- * and years, and on the right the wisdom over those three rows, so both columns end together.
- * The list shares the rows and columns of the body (subgrid), the wisdom sits in its free cell.
+ * Wide card: the facts in pairs, element | force and traits | lucky numbers, then the years
+ * over the full width. The wisdom follows as the last row, also over the full width.
  */
 @container (min-width: 820px) {
-  .body {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(4, auto);
-    column-gap: var(--gap);
-    row-gap: 0;
-  }
-
   .facts {
-    grid-column: 1 / -1;
-    grid-row: 1 / -1;
-    grid-template-columns: subgrid;
-    grid-template-rows: subgrid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
   }
 
   .fact {
-    grid-column: 1;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 8px;
   }
 
   .fact:nth-child(2) {
-    grid-column: 2;
-    grid-row: 1;
     border-top: 0;
   }
 
-  .wisdom {
-    grid-column: 2;
-    grid-row: 2 / -1;
-    margin-top: 12px;
+  .fact:nth-child(5) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -312,10 +311,8 @@ dd {
   font-weight: 800;
 }
 
-/* ── wisdom ── */
-/* Grows into any height left in the card; the buttons stay at its bottom. */
+/* Wisdom: as tall as its saying and buttons */
 .wisdom {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -343,12 +340,8 @@ h3 {
   font-size: 0.875rem;
 }
 
-/* When the grid next to the card is taller, the saying itself grows (text centred in its
-   panel), so the room goes to content and not to an empty band above the buttons. */
 .saying.filled {
   display: grid;
-  flex: 1 0 auto;
-  align-content: center;
   gap: 6px;
   padding: 16px 18px;
   border-left: 3px solid var(--primary);
@@ -380,7 +373,6 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: auto;
 }
 
 .actions .btn {
