@@ -15,6 +15,23 @@
 }
 
 /*
+ * The smallest phones: 生肖 always stays together, and mark and words a little tighter so the
+ * eyebrow fits on one line at 280px. Narrower still, the words wrap between words, never the mark.
+ */
+@media (max-width: 319.98px) {
+  .page-head .eyebrow {
+    gap: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .eyebrow-mark {
+    flex: none;
+    font-size: 1.25rem;
+    white-space: nowrap;
+  }
+}
+
+/*
  * Two cards, one below the other
  * The cycle of twelve in one card, the chosen animal in a card right below it. Nothing is
  * stretched to match anything else.
