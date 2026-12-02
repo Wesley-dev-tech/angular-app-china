@@ -170,7 +170,7 @@ serves both the API and the built app (with an SPA fallback) on one port.
 ## Tests
 
 ```bash
-npm test          # Angular unit tests (Vitest): 19 tests
+npm test          # Angular unit tests (Vitest): 20 tests
 npm run test:api  # API tests (node:test) against a fake weather service: 38 tests
 ```
 
