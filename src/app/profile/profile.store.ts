@@ -7,7 +7,7 @@ const LEGACY_KEY = 'fuxin.profile';
 
 /**
  * The last profile that was looked up. It fills the start form again ("Opnieuw") and
- * lets the "Mijn lot" tab go back to the last result. Kept in localStorage, on this device only.
+ * lets the "Mijn geluk" tab go back to the last result. Kept in localStorage, on this device only.
  */
 @Service()
 export class ProfileStore {

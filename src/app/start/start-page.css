@@ -11,7 +11,7 @@
 
 /* Hero card */
 .hero {
-  gap: 16px;
+  gap: var(--stack);
 }
 
 .hero .card-label {
@@ -42,7 +42,7 @@
    height of the hero instead of wide gaps between the parts. */
 .form {
   --input-h: 56px;
-  gap: 16px;
+  gap: var(--stack);
   /* When the hero is taller, the spare height goes evenly between the parts, never one band. */
   justify-content: space-between;
 }
@@ -109,7 +109,7 @@
 /* What is in the result: one card like "De twaalf dieren", its label on top and three equal
    tiles inside, with the same rim and corners as the animal tiles */
 .features {
-  gap: 12px;
+  gap: var(--stack-sm);
   min-width: 0;
 }
 
@@ -119,7 +119,7 @@
 
 .features-list {
   display: grid;
-  gap: 10px;
+  gap: var(--stack-sm);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -163,7 +163,7 @@
 
 /* The twelve animals: one compact row on desktop, every tile as tall as its content */
 .cycle {
-  gap: 12px;
+  gap: var(--stack-sm);
 }
 
 .cycle .card-label {
@@ -173,7 +173,7 @@
 .cycle-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--stack-sm);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -184,7 +184,8 @@
   min-width: 0;
 }
 
-/* Seal, name and year close together: 10px padding, 4px between them, no stretching. */
+/* Seal, name and year close together: 4px between them, no stretching. 12px above and below,
+   6px at the sides, so the longest name (Varken) still fits on one line at 280px wide. */
 .cycle-item {
   display: flex;
   flex: 1;
@@ -192,7 +193,7 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
-  padding: 10px 4px;
+  padding: 12px 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--text);

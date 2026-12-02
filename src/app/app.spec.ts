@@ -35,13 +35,13 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('has one main menu with Start, Mijn lot and Dierenriem', async () => {
+  it('has one main menu with Start, Mijn geluk and Dierenriem', async () => {
     const root = await render();
     const links = tabLinks(root);
 
     // One navigation landmark: the same menu is the header pills and the mobile tab bar.
     expect(root.querySelectorAll('nav')).toHaveLength(1);
-    expect(links.map((a) => a.textContent?.trim())).toEqual(['Start', 'Mijn lot', 'Dierenriem']);
+    expect(links.map((a) => a.textContent?.trim())).toEqual(['Start', 'Mijn geluk', 'Dierenriem']);
     expect(links.map((a) => new URL(a.href).pathname)).toEqual(['/', '/horoscoop', '/dierenriem']);
   });
 
@@ -62,13 +62,13 @@ describe('App', () => {
     expect(main?.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('opens "Mijn lot" without query params when there is no last profile', async () => {
+  it('opens "Mijn geluk" without query params when there is no last profile', async () => {
     const fortune = tabLinks(await render())[1]!;
 
     expect(new URL(fortune.href).search).toBe('');
   });
 
-  it('opens "Mijn lot" with the last profile as query params', async () => {
+  it('opens "Mijn geluk" with the last profile as query params', async () => {
     last.set({ name: 'Wesley', birthDate: '1990-05-12', city: 'Balen' });
 
     const fortune = tabLinks(await render())[1]!;

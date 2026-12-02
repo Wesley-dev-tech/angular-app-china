@@ -3,7 +3,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--stack-sm);
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--line);
@@ -21,7 +21,7 @@
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--stack-sm);
 }
 
 .tile {
@@ -104,7 +104,7 @@
   }
 }
 
-/* Element and force: the same badges as on Mijn lot. */
+/* Element and force: the same badges as on Mijn geluk. */
 .badge {
   border-radius: var(--radius);
   font-family: var(--font-brush);
@@ -172,15 +172,18 @@
 }
 
 /* Phones: the preview stays short, so the form follows soon. The mark above the value, and the
-   long description of element and force is left for Mijn lot. */
+   long description of element and force is left for Mijn geluk. No frame of its own here: a box
+   in a box in a card leaves too little room, so the tiles sit straight in the hero card. */
 @media (max-width: 559.98px) {
   :host {
-    padding: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
   }
 
   .tile {
     gap: 8px;
-    padding: 12px;
+    padding: 14px;
   }
 
   .desc {

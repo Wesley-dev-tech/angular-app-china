@@ -60,8 +60,8 @@ export class StartPage {
   protected readonly brand = BRAND;
 
   /**
-   * What the result page (Mijn lot) shows: three equal tiles below the hero and the form. The
-   * label names the part, the title says what you get (as the cards on Mijn lot call it), the
+   * What the result page (Mijn geluk) shows: three equal tiles below the hero and the form. The
+   * label names the part, the title says what you get (as the cards on Mijn geluk call it), the
    * text names what is in it.
    */
   protected readonly features = [

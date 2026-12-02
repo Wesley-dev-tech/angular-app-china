@@ -23,7 +23,7 @@ export class App {
   protected readonly faScroll = faScroll;
   protected readonly faDragon = faDragon;
 
-  /** "Mijn lot" opens the last result; without one, its page asks for your details. */
+  /** "Mijn geluk" opens the last result; without one, its page asks for your details. */
   protected readonly lastProfile = this.profiles.last;
 
   /** A tab is active on its page, whatever the query params (a shared link has others). */

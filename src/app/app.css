@@ -218,12 +218,13 @@
 
 /* Small screens: logo in the header, the menu becomes a bottom tab bar */
 @media (max-width: 767.98px) {
-  /* A floating tab bar of liquid glass, clear of the screen edges (like iOS). --tabbar-h is
-     the room it takes at the bottom of the page: 64px bar + 10px margin + 6px air. */
+  /* A floating tab bar of liquid glass, clear of the screen edges (like iOS) and on the same
+     gutter as the cards, so its edges line up with theirs. --tabbar-h is the room it takes at
+     the bottom of the page: 64px bar + 10px margin + 6px air. */
   .main-nav {
     position: fixed;
-    left: 10px;
-    right: 10px;
+    left: var(--gutter);
+    right: var(--gutter);
     bottom: calc(10px + env(safe-area-inset-bottom));
     z-index: 20;
     gap: 2px;
@@ -234,17 +235,29 @@
     box-shadow: var(--glass-shadow);
   }
 
+  /* Every tab takes a third of the bar (the whole third is the touch target), icon and label
+     centred, the label under the icon. */
   .main-nav a {
     flex: 1 1 0;
     min-width: 0;
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
+    gap: 4px;
     height: 100%;
     padding: 0 2px;
     border-radius: 27px;
     font-size: 0.75rem;
     font-weight: 600;
+  }
+
+  /* The current page is marked compactly: a small pill of raised glass around the icon only,
+     not the whole third. The tab itself stays clear. */
+  .main-nav a.active,
+  .main-nav a:hover {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .main-nav a::after {
@@ -256,15 +269,38 @@
   }
 
   .nav-icon {
-    width: 22px;
-    height: 20px;
+    width: 52px;
+    height: 28px;
+    border-radius: var(--radius-pill);
     font-size: 1.125rem;
+    transition:
+      background-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
   }
 
+  /* Raised glass with a hint of the primary colour, as a quiet button on hover. */
+  .main-nav a.active .nav-icon {
+    background: color-mix(in srgb, var(--primary-soft) 70%, var(--glass-bg));
+    box-shadow: var(--glass-shadow);
+  }
+
+  @media (hover: hover) {
+    .main-nav a:hover:not(.active) .nav-icon {
+      background: var(--glass-bg);
+      box-shadow: var(--glass-edge);
+    }
+  }
+
+  /* The label is never cut off: the longest one fits a third of the bar down to 280px wide, and
+     the descenders (the g of "geluk") hang below the trimmed text box, so nothing may clip. */
   .nav-label {
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow: visible;
+    white-space: nowrap;
+  }
+
+  .main-nav a.active .nav-label {
+    font-weight: 700;
   }
 }
 
@@ -296,7 +332,8 @@ main {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  /* Logo, meaning and copyright are three separate blocks: the small gap of a card. */
+  gap: var(--stack-sm);
   max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 20px var(--gutter);
