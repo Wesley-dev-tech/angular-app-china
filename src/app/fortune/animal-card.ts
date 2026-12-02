@@ -54,8 +54,8 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
           <p class="pinyin">{{ h.animal.pinyin }}</p>
         </div>
         <p class="year">
-          Geboren in het <span class="hanzi" lang="zh-Hans">{{ h.yearName }}</span>, het jaar van
-          {{ article() }} {{ h.element.name }}-{{ h.animal.name }} (Chinees jaar
+          Geboren in het jaar van {{ article() }}
+          <span class="kind">{{ h.element.name }}-{{ h.animal.name }}</span> (Chinees jaar
           {{ h.chineseYear }}).
         </p>
         @if (h.beforeChineseNewYear) {
@@ -212,7 +212,9 @@ export function nextAnimalYear(animalYear: number, thisYear: number): number {
       color: var(--text-2);
       font-size: 0.9375rem;
     }
-    .year .hanzi {
+    /* Element and animal stay on one line: "Vuur-Tijger" never breaks at the hyphen. */
+    .kind {
+      white-space: nowrap;
       font-weight: 700;
       color: var(--primary-ink);
     }
