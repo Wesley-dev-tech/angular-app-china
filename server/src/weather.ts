@@ -1,0 +1,140 @@
+import { HttpError, notFound, upstream } from './errors.ts';
+import type { Weather, WeatherKind } from './types.ts';
+
+/** Where the current weather comes from. The tests use a fake one. */
+export interface WeatherSource {
+  current(city: string, signal?: AbortSignal): Promise<Weather>;
+}
+
+/** Dutch and Chinese label for every kind of weather the app can draw. */
+export const WEATHER_LABELS: Record<WeatherKind, { label: string; hanzi: string }> = {
+  sunny: { label: 'Zonnig', hanzi: '晴' },
+  'clear-night': { label: 'Helder', hanzi: '晴' },
+  'partly-cloudy': { label: 'Half bewolkt', hanzi: '多云' },
+  'partly-cloudy-night': { label: 'Half bewolkt', hanzi: '多云' },
+  cloudy: { label: 'Bewolkt', hanzi: '阴' },
+  rain: { label: 'Regen', hanzi: '雨' },
+  snow: { label: 'Sneeuw', hanzi: '雪' },
+  fog: { label: 'Mist', hanzi: '雾' },
+  wind: { label: 'Winderig', hanzi: '风' },
+  storm: { label: 'Onweer', hanzi: '雷' },
+};
+
+/**
+ * Visual Crossing names the weather with an icon id such as "partly-cloudy-day",
+ * "showers-night" or "thunder-rain". This turns it into one of our own kinds.
+ */
+export function kindOfIcon(icon: string): WeatherKind {
+  const night = icon.endsWith('night');
+  if (icon.includes('thunder')) return 'storm';
+  if (icon.includes('snow')) return 'snow';
+  if (icon.includes('rain') || icon.includes('showers')) return 'rain';
+  if (icon.includes('fog')) return 'fog';
+  if (icon.includes('wind')) return 'wind';
+  if (icon.includes('partly-cloudy')) return night ? 'partly-cloudy-night' : 'partly-cloudy';
+  if (icon.includes('cloudy')) return 'cloudy';
+  if (icon.includes('clear')) return night ? 'clear-night' : 'sunny';
+  return 'cloudy';
+}
+
+/** The part of the Visual Crossing answer that is used. */
+interface TimelineResponse {
+  resolvedAddress?: string;
+  timezone?: string;
+  currentConditions?: {
+    datetimeEpoch?: number;
+    temp?: number;
+    feelslike?: number;
+    humidity?: number;
+    windspeed?: number;
+    icon?: string;
+  };
+}
+
+/** Turns the Visual Crossing answer into our own `Weather`. */
+export function toWeather(data: TimelineResponse, city: string): Weather {
+  const now = data.currentConditions;
+  if (!now || typeof now.temp !== 'number') {
+    throw upstream('De weerdienst gaf geen huidig weer terug.');
+  }
+  const kind = kindOfIcon(now.icon ?? '');
+  return {
+    city: data.resolvedAddress || city,
+    temperature: now.temp,
+    feelsLike: now.feelslike ?? now.temp,
+    humidity: Math.round(now.humidity ?? 0),
+    windSpeed: Math.round(now.windspeed ?? 0),
+    kind,
+    ...WEATHER_LABELS[kind],
+    timezone: data.timezone ?? 'UTC',
+    observedAt: new Date((now.datetimeEpoch ?? Date.now() / 1000) * 1000).toISOString(),
+  };
+}
+
+export interface VisualCrossingOptions {
+  apiKey: string;
+  /** How long one city is remembered, so a reload does not use up the quota. */
+  cacheMs?: number;
+  fetch?: typeof fetch;
+}
+
+const TIMELINE = 'https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline';
+
+/**
+ * The current weather from the Visual Crossing Timeline API (the suggestion in the
+ * assignment). The key stays on the server: the Angular app only knows /api/weather.
+ */
+export class VisualCrossingWeather implements WeatherSource {
+  private readonly apiKey: string;
+  private readonly cacheMs: number;
+  private readonly fetch: typeof fetch;
+  private readonly cache = new Map<string, { at: number; weather: Weather }>();
+
+  constructor({ apiKey, cacheMs = 10 * 60_000, fetch: fetchFn = fetch }: VisualCrossingOptions) {
+    this.apiKey = apiKey;
+    this.cacheMs = cacheMs;
+    this.fetch = fetchFn;
+  }
+
+  async current(city: string, signal?: AbortSignal): Promise<Weather> {
+    if (!this.apiKey) {
+      throw upstream(
+        'Er is geen sleutel voor de weerdienst ingesteld (VISUAL_CROSSING_API_KEY).',
+        503,
+      );
+    }
+    const key = city.toLowerCase();
+    const hit = this.cache.get(key);
+    if (hit && Date.now() - hit.at < this.cacheMs) return hit.weather;
+
+    const url =
+      `${TIMELINE}/${encodeURIComponent(city)}` +
+      `?unitGroup=metric&include=current&iconSet=icons2&contentType=json` +
+      `&key=${encodeURIComponent(this.apiKey)}`;
+
+    let res: Response;
+    try {
+      res = await this.fetch(url, { signal });
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      throw upstream('De weerdienst is niet bereikbaar.');
+    }
+    if (!res.ok) throw await this.failure(res, city);
+
+    const weather = toWeather((await res.json()) as TimelineResponse, city);
+    this.cache.set(key, { at: Date.now(), weather });
+    if (this.cache.size > 500) this.cache.delete(this.cache.keys().next().value!);
+    return weather;
+  }
+
+  /** Visual Crossing answers errors as plain text; give each one a clear Dutch message. */
+  private async failure(res: Response, city: string): Promise<HttpError> {
+    await res.text().catch(() => '');
+    if (res.status === 400) return notFound(`De stad "${city}" werd niet gevonden.`);
+    if (res.status === 401) return upstream('De sleutel voor de weerdienst is niet geldig.', 503);
+    if (res.status === 429) {
+      return upstream('De daglimiet van de weerdienst is bereikt. Probeer het morgen opnieuw.', 503);
+    }
+    return upstream(`De weerdienst gaf een fout (HTTP ${res.status}).`);
+  }
+}
