@@ -1,0 +1,138 @@
+.page {
+  max-width: 520px;
+  padding-top: 32px;
+}
+
+.hero {
+  text-align: center;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.hero-hanzi {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+/* Two red seals, like a stamped New Year greeting. */
+.hero-hanzi span {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: var(--seal);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px -8px rgb(198 40 40 / 0.7);
+}
+
+.hero-hanzi span:first-child {
+  transform: rotate(-4deg);
+}
+
+.hero-hanzi span:last-child {
+  background: var(--green-ink);
+  transform: rotate(4deg);
+  box-shadow: 0 6px 16px -8px rgb(5 127 64 / 0.7);
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.intro {
+  color: var(--text-2);
+  font-size: 15px;
+  max-width: 40ch;
+}
+
+/* ── the form as one WeChat cell group ── */
+form {
+  display: grid;
+}
+
+.field label {
+  flex: none;
+  width: 9.5em;
+  font-weight: 500;
+}
+
+.label-hanzi {
+  display: block;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+input {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  font-size: 17px;
+}
+
+input::placeholder {
+  color: #767676;
+}
+
+input:focus-visible {
+  outline: none;
+}
+
+.field:focus-within {
+  box-shadow: inset 3px 0 0 var(--green-ink);
+  background: #fafafa;
+}
+
+input[aria-invalid='true'] {
+  color: var(--red);
+}
+
+.field-error {
+  padding: 0 16px;
+}
+
+/* The error lines sit between the cells, so the global separator needs this help. */
+.field-error + .field::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+
+.field-error:not(:empty) {
+  padding-bottom: 8px;
+}
+
+.go {
+  padding: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.privacy {
+  text-align: center;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+@media (max-width: 380px) {
+  .field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .field label {
+    width: auto;
+  }
+}

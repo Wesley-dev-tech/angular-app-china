@@ -1,1 +1,327 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * 福信 FuXin house style: WeChat (微信) light.
+ * Light grey page, white list cells, chat bubbles and a tab bar.
+ *
+ * Contrast (WCAG AA): WeChat green #07C160 carries white text at only 2.4:1, so it is a
+ * fill colour (bubbles, avatars, decoration). Buttons, links, active tabs and focus rings
+ * use the darker --green-ink (5.1:1 with white).
+ */
+:root {
+  color-scheme: light;
+
+  --green: #07c160;
+  --green-ink: #057f40;
+  --green-ink-hover: #046a35;
+  --green-soft: #e6f8ee;
+  /* The bubble of a message you sent, in WeChat. Dark text on it: 12:1. */
+  --bubble-mine: #95ec69;
+  --red: #c62828;
+  --seal: #e64340;
+  --gold: #b7791f;
+
+  --bg: #ededed;
+  --cell: #ffffff;
+  --cell-active: #ececec;
+  --line: #e5e5e5;
+  --text: #191919;
+  /* Secondary text: 5.6:1 on the page, 6.5:1 on a cell. */
+  --text-2: #5e5e5e;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --tabbar-h: 56px;
+  --page-w: 720px;
+
+  --font:
+    system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', 'Segoe UI', Roboto, sans-serif;
+  --font-hanzi: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--green-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--green-ink);
+  outline-offset: 2px;
+}
+
+[lang|='zh'] {
+  font-family: var(--font-hanzi);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── page column ────────────────────────────────────────────── */
+.page {
+  width: 100%;
+  max-width: var(--page-w);
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.section-title {
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+/* ── list cells (the heart of WeChat) ───────────────────────── */
+.cells {
+  background: var(--cell);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+  position: relative;
+}
+
+.cell + .cell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+
+.cell-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cell-note {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+/* A white card: a cell group with room inside. */
+.card {
+  background: var(--cell);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+/* ── buttons ────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.btn-primary {
+  background: var(--green-ink);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--green-ink-hover);
+}
+
+.btn-secondary {
+  background: var(--cell);
+  color: var(--green-ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.btn-secondary:hover {
+  background: var(--cell-active);
+}
+
+.btn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.btn-block {
+  width: 100%;
+  min-height: 48px;
+  font-size: 17px;
+}
+
+/* ── chat ───────────────────────────────────────────────────── */
+.chat {
+  display: grid;
+  gap: 14px;
+}
+
+/* The grey time pill WeChat puts between messages. */
+.time-pill {
+  justify-self: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #dcdcdc;
+  color: #4d4d4d;
+  font-size: 13px;
+}
+
+.msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.msg.mine {
+  flex-direction: row-reverse;
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  background: var(--green-ink);
+  color: #fff;
+  font-family: var(--font-hanzi);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.avatar.me {
+  background: #576b95;
+}
+
+.bubble {
+  position: relative;
+  max-width: min(82%, 520px);
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--cell);
+  overflow-wrap: anywhere;
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.mine .bubble {
+  background: var(--bubble-mine);
+}
+
+.mine .bubble::before {
+  left: auto;
+  right: -5px;
+}
+
+/* ── small parts ────────────────────────────────────────────── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hanzi {
+  font-family: var(--font-hanzi);
+}
+
+.pinyin {
+  color: var(--text-2);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.error {
+  color: var(--red);
+  font-size: 14px;
+}
+
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #f2f2f2 25%, #e6e6e6 50%, #f2f2f2 75%) 0 0 / 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

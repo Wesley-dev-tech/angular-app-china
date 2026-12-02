@@ -1,0 +1,66 @@
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, maxLength, submit, validate } from '@angular/forms/signals';
+import { Router } from '@angular/router';
+import {
+  birthDateProblem,
+  cityProblem,
+  isoDay,
+  MAX_CITY_LENGTH,
+  MAX_NAME_LENGTH,
+  MIN_BIRTH_DATE,
+  nameProblem,
+  Profile,
+  profileParams,
+} from '../profile/profile';
+import { ProfileStore } from '../profile/profile.store';
+
+/** A validator result from a "problem" function: null when the value is fine. */
+const asError = (kind: string, message: string | null) => (message ? { kind, message } : null);
+
+/** Screen 1: name, birth date and city, then GO. */
+@Component({
+  selector: 'app-start-page',
+  imports: [FormField],
+  templateUrl: './start-page.html',
+  styleUrl: './start-page.css',
+})
+export class StartPage {
+  private readonly router = inject(Router);
+  private readonly profiles = inject(ProfileStore);
+
+  protected readonly today = isoDay(new Date());
+  protected readonly minDate = MIN_BIRTH_DATE;
+
+  /** "Opnieuw" comes back here: start from the last details, so one change is enough. */
+  private readonly model = signal<Profile>(
+    this.profiles.last() ?? { name: '', birthDate: '', city: '' },
+  );
+
+  protected readonly fields = form(this.model, (p) => {
+    // maxLength() also puts maxlength on the input (a plain [maxlength] binding is not allowed).
+    maxLength(p.name, MAX_NAME_LENGTH, { message: `Je naam mag maximaal ${MAX_NAME_LENGTH} tekens lang zijn.` });
+    maxLength(p.city, MAX_CITY_LENGTH, { message: `Een stad mag maximaal ${MAX_CITY_LENGTH} tekens lang zijn.` });
+    validate(p.name, ({ value }) => asError('name', nameProblem(value())));
+    validate(p.birthDate, ({ value }) => asError('birthDate', birthDateProblem(value(), this.today)));
+    validate(p.city, ({ value }) => asError('city', cityProblem(value())));
+  });
+
+  protected async go(event: Event): Promise<void> {
+    event.preventDefault();
+    const ok = await submit(this.fields, async () => {
+      const profile = profileParams(this.model());
+      this.profiles.remember(profile);
+      await this.router.navigate(['/horoscoop'], { queryParams: profile });
+      return undefined;
+    });
+    if (!ok) this.focusFirstInvalid();
+  }
+
+  /** After a failed GO, put the focus on the first field that needs fixing. */
+  private focusFirstInvalid(): void {
+    const first = [this.fields.name, this.fields.birthDate, this.fields.city].find((f) =>
+      f().invalid(),
+    );
+    first?.().focusBoundControl();
+  }
+}
