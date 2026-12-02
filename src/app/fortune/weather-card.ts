@@ -5,12 +5,13 @@ import {
   faGauge,
   faLocationDot,
   faRotateRight,
-  faSatelliteDish,
+  faTemperatureArrowUp,
   faTemperatureHalf,
   faTemperatureLow,
   faWind,
 } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
+import type { Weather } from '../api/china.models';
 import { WeatherIcon } from '../brand/weather-icon';
 import { LiveClock } from './live-clock';
 
@@ -85,6 +86,21 @@ export function beaufort(windSpeed: number): { force: number; name: string } {
               <span class="stat-value">{{ round(w.feelsLike) }}°</span>
             </li>
             <li>
+              <fa-icon class="stat-icon" [icon]="faTemperatureArrowUp" />
+              <span class="stat-label">Vandaag</span>
+              <span class="stat-value range">
+                <span class="range-part" aria-hidden="true">
+                  <span class="range-tag">min.</span> {{ today().min }}°
+                </span>
+                <span class="range-part" aria-hidden="true">
+                  <span class="range-tag">max.</span> {{ today().max }}°
+                </span>
+                <span class="sr-only">
+                  minimum {{ today().min }} graden, maximum {{ today().max }} graden
+                </span>
+              </span>
+            </li>
+            <li>
               <fa-icon class="stat-icon" [icon]="faDroplet" />
               <span class="stat-label">Vochtigheid</span>
               <span class="stat-value">{{ round(w.humidity) }}%</span>
@@ -103,11 +119,6 @@ export function beaufort(windSpeed: number): { force: number; name: string } {
               <fa-icon class="stat-icon" [icon]="faGauge" />
               <span class="stat-label">Windkracht</span>
               <span class="stat-value">{{ wind().force }} Bft, {{ wind().name }}</span>
-            </li>
-            <li>
-              <fa-icon class="stat-icon" [icon]="faSatelliteDish" />
-              <span class="stat-label">Gemeten om</span>
-              <time class="stat-value" [attr.datetime]="w.observedAt">{{ measuredAt() }}</time>
             </li>
           </ul>
         } @else if (weather.isLoading()) {
@@ -247,37 +258,77 @@ export function beaufort(windSpeed: number): { force: number; name: string } {
       font-size: 1.0625rem;
       font-variant-numeric: tabular-nums;
     }
-    /* A narrow card (a third of a small desktop, or a small phone): one reading per row, icon,
-       label and value on one line, so the two-column tiles do not wrap into tall boxes. */
+    /* Today: "min. 4°" and "max. 11°" side by side, each on one line; in a slim tile the two
+       parts go under each other instead of breaking. */
+    .range {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 10px;
+    }
+    .range-part {
+      white-space: nowrap;
+    }
+    .range-tag {
+      color: var(--text-2);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    /* A narrow card (a third of a small desktop, or a small phone): still two columns, with
+       slimmer tiles so every label stays on one line. */
     @container (max-width: 22rem) {
-      .stats {
-        grid-template-columns: minmax(0, 1fr);
-      }
       .stats li {
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        column-gap: 10px;
+        padding: 8px 10px;
+        column-gap: 5px;
+      }
+      .stat-label {
+        font-size: 0.75rem;
+      }
+      .stat-icon {
+        font-size: 0.75rem;
       }
       .stat-value {
-        grid-column: auto;
-        text-align: right;
+        font-size: 1rem;
       }
     }
-    /* Wide (the full row on tablets): place and clock on the left, the readings on the right. */
+    /* The smallest phones: the icon above its label, so a long label never breaks. */
+    @container (max-width: 17rem) {
+      .stats li {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 8px;
+      }
+      .stat-value {
+        font-size: 0.9375rem;
+      }
+    }
+    /* Wide (the full row on tablets): place, clock and temperature on the left, the six
+       readings on the right, so the tiles keep the width they have on a desktop. The body
+       steps aside (display: contents) so its parts sit in the card grid. */
     @container (min-width: 44rem) {
       .weather {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-        align-content: start;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        grid-template-rows: auto auto 1fr;
+        grid-template-areas:
+          'label label'
+          'top stats'
+          'now stats';
         gap: 16px 24px;
       }
       .card-label {
-        grid-column: 1 / -1;
+        grid-area: label;
+      }
+      .top {
+        grid-area: top;
       }
       .body {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: stretch;
-        gap: 16px 24px;
+        display: contents;
+      }
+      .now {
+        grid-area: now;
+        align-self: end;
+      }
+      .stats {
+        grid-area: stats;
       }
       .body > .loading-text,
       .body > .error,
@@ -327,7 +378,7 @@ export class WeatherCard {
   protected readonly faTemperatureHalf = faTemperatureHalf;
   protected readonly faDroplet = faDroplet;
   protected readonly faWind = faWind;
-  protected readonly faSatelliteDish = faSatelliteDish;
+  protected readonly faTemperatureArrowUp = faTemperatureArrowUp;
   protected readonly faTemperatureLow = faTemperatureLow;
   protected readonly faGauge = faGauge;
   protected readonly faRotateRight = faRotateRight;
@@ -352,18 +403,24 @@ export class WeatherCard {
   });
   protected readonly wind = computed(() => beaufort(this.current()?.windSpeed ?? 0));
 
-  /** When the weather service measured it, as a time in the city ("13:00"). */
-  protected readonly measuredAt = computed(() => {
+  /** The lowest and highest temperature of today, in whole degrees. */
+  protected readonly today = computed(() => {
     const w = this.current();
-    if (!w) return '';
-    const at = new Date(w.observedAt);
-    try {
-      return new Intl.DateTimeFormat('nl-BE', { timeStyle: 'short', timeZone: w.timezone }).format(
-        at,
-      );
-    } catch {
-      // A time zone this browser does not know: the browser's own.
-      return new Intl.DateTimeFormat('nl-BE', { timeStyle: 'short' }).format(at);
-    }
+    return w ? todayRange(w) : { min: 0, max: 0 };
   });
+}
+
+/**
+ * The lowest and highest temperature of today in whole degrees. The range always holds the
+ * temperature right now; an older cached answer without day values gives just that reading.
+ */
+export function todayRange(weather: Pick<Weather, 'temperature' | 'todayMin' | 'todayMax'>): {
+  min: number;
+  max: number;
+} {
+  const { temperature, todayMin = temperature, todayMax = temperature } = weather;
+  return {
+    min: Math.round(Math.min(todayMin, temperature)),
+    max: Math.round(Math.max(todayMax, temperature)),
+  };
 }

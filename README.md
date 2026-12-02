@@ -217,10 +217,11 @@ All routes are `GET` under `/api` and answer with JSON. Errors always have the s
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `/api`                       |                                                                                                                 | `200` Overview of all endpoints                 |
 | `/api/health`                |                                                                                                                 | `200` `{ "status": "ok" }`                      |
-| `/api/weather`               | `city`: 2 to 80 characters, letters, spaces and `, . ' -` only                                                  | Current weather in that city                    |
+| `/api/weather`               | `city`: 2 to 80 characters, letters, spaces and `, . ' -` only                                                  | Current weather in that city, with the low and high of today in its own time zone (`todayMin`, `todayMax`, °C) |
 | `/api/zodiac`                |                                                                                                                 | The twelve animals                              |
 | `/api/zodiac/:animal`        | `animal`: `rat`, `ox`, `tiger`, `rabbit`, `dragon`, `snake`, `horse`, `goat`, `monkey`, `rooster`, `dog`, `pig` | One animal                                      |
 | `/api/zodiac/:animal/saying` | as above                                                                                                        | A random quote or characteristic (never cached) |
+| `/api/zodiac/:animal/sayings` | as above                                                                                                       | Every quote, then every characteristic; the app shuffles them so none repeats before all were shown |
 | `/api/horoscope`             | `birthDate`: `YYYY-MM-DD`, a real date, from 1900, not in the future                                            | Animal, element, yin/yang and a saying          |
 
 Examples:
@@ -229,6 +230,7 @@ Examples:
 curl "http://localhost:3000/api/weather?city=Balen"
 curl "http://localhost:3000/api/zodiac/snake"
 curl "http://localhost:3000/api/zodiac/snake/saying"
+curl "http://localhost:3000/api/zodiac/snake/sayings"
 curl "http://localhost:3000/api/horoscope?birthDate=1990-05-12"
 ```
 

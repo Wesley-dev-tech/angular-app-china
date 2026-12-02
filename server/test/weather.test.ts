@@ -57,6 +57,9 @@ describe('toWeather', () => {
       hanzi: '多云',
       timezone: 'Europe/Brussels',
       observedAt: new Date(1796207880 * 1000).toISOString(),
+      // No day values in this answer: today is just the reading right now.
+      todayMin: 6.4,
+      todayMax: 6.4,
     });
   });
 

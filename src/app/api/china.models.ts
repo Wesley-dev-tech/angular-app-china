@@ -118,6 +118,12 @@ export interface Weather {
   timezone: string;
   /** When the weather was measured, ISO 8601. */
   observedAt: string;
+  /**
+   * The lowest and highest temperature of today (the local day of the city), degrees Celsius.
+   * The API always sends both; optional here for answers the service worker cached before.
+   */
+  todayMin?: number;
+  todayMax?: number;
 }
 
 /** Every error response has this body. */

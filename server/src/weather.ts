@@ -38,7 +38,7 @@ export function kindOfIcon(icon: string): WeatherKind {
 }
 
 /** The part of the Visual Crossing answer that is used. */
-interface TimelineResponse {
+export interface TimelineResponse {
   resolvedAddress?: string;
   timezone?: string;
   currentConditions?: {
@@ -49,6 +49,40 @@ interface TimelineResponse {
     windspeed?: number;
     icon?: string;
   };
+  /** The forecast per day, starting with today in the time zone of the city. */
+  days?: { datetime?: string; tempmin?: number; tempmax?: number }[];
+}
+
+/** The local date ("2026-12-02") of a moment in a time zone, or undefined for an unknown zone. */
+function localDate(at: Date, timeZone: string): string | undefined {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(at);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The lowest and highest temperature of today: the day with the local date of the measurement,
+ * else the first day (Visual Crossing starts at today). The temperature right now belongs to
+ * today too, so the range always holds it; without day values the range is that one reading.
+ */
+export function todayRange(
+  data: TimelineResponse,
+  observedAt: Date,
+  temperature: number,
+): { todayMin: number; todayMax: number } {
+  const days = data.days ?? [];
+  const date = localDate(observedAt, data.timezone ?? 'UTC');
+  const today = days.find((day) => day.datetime === date) ?? days[0];
+  const min = typeof today?.tempmin === 'number' ? today.tempmin : temperature;
+  const max = typeof today?.tempmax === 'number' ? today.tempmax : temperature;
+  return { todayMin: Math.min(min, temperature), todayMax: Math.max(max, temperature) };
 }
 
 /** Turns the Visual Crossing answer into our own `Weather`. */
@@ -58,6 +92,7 @@ export function toWeather(data: TimelineResponse, city: string): Weather {
     throw upstream('De weerdienst gaf geen huidig weer terug.');
   }
   const kind = kindOfIcon(now.icon ?? '');
+  const observedAt = new Date((now.datetimeEpoch ?? Date.now() / 1000) * 1000);
   return {
     city: data.resolvedAddress || city,
     temperature: now.temp,
@@ -67,7 +102,8 @@ export function toWeather(data: TimelineResponse, city: string): Weather {
     kind,
     ...WEATHER_LABELS[kind],
     timezone: data.timezone ?? 'UTC',
-    observedAt: new Date((now.datetimeEpoch ?? Date.now() / 1000) * 1000).toISOString(),
+    observedAt: observedAt.toISOString(),
+    ...todayRange(data, observedAt, now.temp),
   };
 }
 
@@ -78,7 +114,8 @@ export interface VisualCrossingOptions {
   fetch?: typeof fetch;
 }
 
-const TIMELINE = 'https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline';
+const TIMELINE =
+  'https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline';
 
 /**
  * The current weather from the Visual Crossing Timeline API (the suggestion in the
@@ -109,7 +146,7 @@ export class VisualCrossingWeather implements WeatherSource {
 
     const url =
       `${TIMELINE}/${encodeURIComponent(city)}` +
-      `?unitGroup=metric&include=current&iconSet=icons2&contentType=json` +
+      `?unitGroup=metric&include=current,days&iconSet=icons2&contentType=json` +
       `&key=${encodeURIComponent(this.apiKey)}`;
 
     let res: Response;
@@ -133,7 +170,10 @@ export class VisualCrossingWeather implements WeatherSource {
     if (res.status === 400) return notFound(`De stad "${city}" werd niet gevonden.`);
     if (res.status === 401) return upstream('De sleutel voor de weerdienst is niet geldig.', 503);
     if (res.status === 429) {
-      return upstream('De daglimiet van de weerdienst is bereikt. Probeer het morgen opnieuw.', 503);
+      return upstream(
+        'De daglimiet van de weerdienst is bereikt. Probeer het morgen opnieuw.',
+        503,
+      );
     }
     return upstream(`De weerdienst gaf een fout (HTTP ${res.status}).`);
   }

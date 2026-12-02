@@ -126,11 +126,15 @@ Pages open with a **card label** or eyebrow (small capitals), the h1 and a **lea
 ## Liquid glass
 
 Everything that floats is glass, as on iOS: the sticky header, the menu capsule, the floating
-tab bar on phones and the quiet buttons. Glass is a translucent surface (`--glass-panel`,
-`--glass-bg`) with a backdrop blur (`--glass-blur`), a thin light edge and a brighter top line
-(`--glass-edge`, `--glass-shadow`). At rest a button has no fill, only a hairline; the raised
-glass appears on hover and for the current page. The main button stays solid Persian Green with
-the light glass edge. Content scrolls visibly underneath the header and the tab bar.
+tab bar on phones. Glass is a translucent surface (`--glass-panel`, `--glass-bg`) with a
+backdrop blur (`--glass-blur`), a thin light edge and a brighter top line (`--glass-edge`,
+`--glass-shadow`). The navigation in the header keeps its glass: at rest a menu link has no fill,
+the raised glass appears on hover and for the current page. Content scrolls visibly underneath
+the header and the tab bar.
+
+Buttons are not glass. They are flat, with 12px corners and 48px high. The primary button is
+solid Persian Green; every other button is white with a 1px border in `--field-border`. Focus
+is a 3px ring in `--focus`, 2px away from the button.
 
 ## Icons
 
