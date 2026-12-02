@@ -88,16 +88,11 @@ Components never use a colour directly. They use **roles**, and a theme fills th
 
 The rule of thumb: a fill `--x` gets its text in `--on-x`; coloured text uses `--x-ink`.
 
-`src/app/theme/themes.ts` derives every role from a palette (`themeVars()`), darkening or
-lightening text colours until they reach WCAG AA; `themes.spec.ts` checks every pair.
-`ThemeStore` sets the roles on `<html>`.
-
-### Other palettes
-
-Sunny Beach Day is the default. The **Stijlen** page still lets a visitor try six other
-coolors.co palettes (Fiery Ocean, Black & Gold Elegance, Dark Sunset, Rustic Charm, Golden
-Twilight as a dark theme, and Lak & Goud); every one passes the same AA checks. A choice is kept
-in `localStorage` (`jiri.theme`) on that device only.
+`src/app/theme/themes.ts` derives every role from the palette (`themeVars(HOUSE_STYLE)`),
+darkening text colours until they reach WCAG AA; `themes.spec.ts` checks every pair. The
+results are written out in the `:root` of `src/styles.css`, so the colours are there from the
+first paint. Sunny Beach Day is the only palette: the other coolors.co palettes were only used to
+choose it.
 
 ## Type
 
@@ -117,7 +112,11 @@ Pages open with a **card label** or eyebrow (small capitals), the h1 and a **lea
 - **Container** 1200 px, centred, with a fluid gutter of 16 to 40 px.
 - **One grid:** every page uses 12 columns with one gap (`--gap`: 24 px, 16 px on phones), so
   card edges line up from row to row.
-- **Equal boxes:** cards in a row have the same height; there is no empty space inside a card.
+- **No empty space, ever:** cards in a row have the same height and there is no empty space
+  inside a card. Where a card or the page has room left, it is filled with useful content (your
+  animal in the form, next year's animal, the twelve animals of the cycle) or the layout is
+  changed. A page fills the screen up to the footer, with the same space above and below.
+- **Equal boxes:** cards in a row have the same height.
   Every card is a flex column with one padding (`--card-pad`), a `.card-label` on top and its
   buttons in `.card-actions`, pinned to the bottom.
 - **Breakpoints:** phones below 768 px (one column, floating tab bar), tablet 768 to 1023 px,
@@ -153,7 +152,7 @@ Everything stops when the system asks for reduced motion.
 
 ## Accessibility
 
-Every page must pass AXE and WCAG 2.2 AA in every theme: measured contrast (see above), a visible
+Every page must pass AXE and WCAG 2.2 AA: measured contrast (see above), a visible
 focus ring, focus never hidden under the header or tab bar, a skip link to the content,
 `lang="zh-Hans"` on Chinese text, `aria-current` on the active page and form errors announced
 with `aria-live` and linked with `aria-describedby`.

@@ -11,7 +11,7 @@ built with **Angular 22** using **signals only** (no RxJS in the app code) and t
 
 _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 
-> Screenshots will be added here (Start, Mijn lot, Dierenriem, Stijlen).
+> Screenshots will be added here (Start, Mijn lot, Dierenriem).
 
 ## User story
 
@@ -27,36 +27,41 @@ the menu sits in a sticky header; on phones it becomes a tab bar at the bottom.
   (name, birth date, city) and a GO button. Signal Forms with Dutch error messages; after a failed
   GO the focus moves to the first field to fix. Your last details are filled in again when you
   come back. The birth date uses our own **date picker** (`<app-date-picker>`): pick a year, a
-  month, then a day, fully usable with the keyboard (WAI-ARIA date picker pattern).
+  month, then a day, fully usable with the keyboard (WAI-ARIA date picker pattern). As soon as
+  the birth date is valid, the form shows **your animal** with the element, force and name of
+  your Chinese birth year (e.g. Vuur-Tijger, 丙寅年, Yang). Next to the form, the **animal of
+  this year**: its name in the sixty-year cycle (2026 is a Fire Horse, 丙午年 bǐngwǔ nián), its
+  force, lucky numbers and the exact period (17 Feb 2026 to 5 Feb 2027), next year's animal
+  (Fire Goat, 丁未年, from 6 Feb 2027) and every year of the animal with the element of that
+  year. Below, the **twelve animals** of the current cycle in order (e.g. 2020 to 2031), each a
+  link to its page. The page always fills the screen up to the footer: no empty bands.
 - **Mijn lot** (`/horoscoop`), your result as a dashboard of cards:
   - "Welkom &lt;name&gt;" with your age, and your **Chinese animal** with its picture, character
     and pinyin, the name of your year (e.g. 金马年), its traits and lucky numbers. Born in January
     or February before Chinese New Year? Then you get the animal of the year before;
-  - the **current weather**: temperature, feels like, humidity, wind, and our own **animated
+  - the **current weather**: temperature, feels like, humidity, wind, dew point, wind force
+    (Beaufort), and our own **animated
     weather icon** (sun, clear night, partly cloudy by day and night, cloudy, rain, snow, fog,
     wind, storm) that stands still when "reduce motion" is on. With it a **live clock** in the
     time zone of the city, with the date in the Chinese calendar (农历, e.g. 丙午年十月廿四);
   - a random **quote or characteristic** of your animal, with a button for a new one;
-  - the **element** (wood, fire, earth, metal, water) and **force** (yin or yang) of your
-    birthday;
+  - the **element** (wood, fire, earth, metal, water) of your birth year, with its place in the
+    cycle of the five elements, and its **force** (yin or yang), each with the rule behind it;
   - a **share** card, and an **"Opnieuw"** (again) button back to the start.
 - **Shareable link**: everything is in the URL
   (`/horoscoop?name=…&birthDate=YYYY-MM-DD&city=…`), so a link opens the same result. Share it
   with the phone's own share sheet (Web Share API), copy it, or send it straight to WhatsApp,
   Facebook or X.
-- **Dierenriem** (`/dierenriem`): a grid of the twelve animals. Pick one to see its element,
-  force, traits, lucky numbers and recent years, in a sticky panel next to the grid on desktop or
-  below it on phones. The chosen animal is in the URL (`?dier=snake`).
-- **Stijlen** (`/stijlen`): the house style Sunny Beach Day plus six other palettes from
-  [coolors.co](https://coolors.co) to try: Fiery Ocean, Black & Gold Elegance, Dark Sunset, Rustic
-  Charm, Golden Twilight (dark) and our own Lak & Goud. Each one is shown as a live mini preview
-  of the app with its contrast scores. "Toepassen" (apply) switches the whole app and remembers
-  the choice; `?thema=<id>` previews a theme in one tab without saving it.
+- **Dierenriem** (`/dierenriem`): a grid of the twelve animals, each card with its year in the
+  current cycle and the element and force of that year (Rat 2020: Metal, Yang). Pick one to see
+  its fixed element, force, traits, lucky numbers, years and a saying (there right away), in a
+  sticky panel next to the grid on desktop or below it on phones. The chosen animal is in the
+  URL (`?dier=snake`).
 - **Own house style** on the coolors.co palette
   [Sunny Beach Day](https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51), all five colours in
   use: a seal with the character 吉 ("luck") as logo and favicon, the zodiac animals as seals with
   their brush character, liquid glass for the header, menu, floating tab bar and buttons, colour
-  roles instead of fixed colours (so every palette stays readable), self-hosted fonts (Outfit for
+  roles instead of fixed colours (measured for WCAG AA), self-hosted fonts (Outfit for
   headings, Nunito Sans for text, Noto Serif SC and the Ma Shan Zheng brush for Chinese, no
   request to Google) and Font Awesome icons. Everything is documented in the
   [brand guide](docs/huisstijl.md).
@@ -67,7 +72,7 @@ the menu sits in a sticky header; on phones it becomes a tab bar at the bottom.
 | Layer    | Technology                                                                                                                                                       |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Frontend | Angular 22: standalone components, signals, Signal Forms (`@angular/forms/signals`), lazy-loaded routes                                                          |
-| Design   | Colour roles in CSS custom properties, set per theme; self-hosted fonts via `@fontsource`, Font Awesome (`@fortawesome/angular-fontawesome`), `NgOptimizedImage` |
+| Design   | Colour roles in CSS custom properties (house style Sunny Beach Day); self-hosted fonts via `@fontsource`, Font Awesome (`@fortawesome/angular-fontawesome`), `NgOptimizedImage` |
 | Testing  | Vitest + jsdom (Angular), `node:test` (API), axe-core for AXE checks                                                                                             |
 | Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                                                                               |
 | Data     | [Visual Crossing](https://www.visualcrossing.com) for the weather; the zodiac data (in Dutch) is our own                                                         |
@@ -115,8 +120,8 @@ Why an API in between instead of calling Visual Crossing from the browser?
 - **The zodiac is computed once, in one place**: the year of the Chinese calendar comes from
   `Intl` (ICU), so someone born before Chinese New Year gets the right animal.
 
-The browser keeps two things in `localStorage`, on this device only: your last details
-(`jiri.profile`; the old key `fuxin.profile` is still read) and the chosen theme (`jiri.theme`).
+The browser keeps one thing in `localStorage`, on this device only: your last details
+(`jiri.profile`; the old key `fuxin.profile` is still read).
 
 ## Project structure
 
@@ -124,7 +129,7 @@ The browser keeps two things in `localStorage`, on this device only: your last d
 .
 ├── src/app/
 │   ├── app.ts / app.html      # shell: header with menu, skip link, <main>, footer
-│   ├── app.routes.ts          # /, /horoscoop, /dierenriem, /stijlen (lazy)
+│   ├── app.routes.ts          # /, /horoscoop, /dierenriem (lazy)
 │   ├── api/                   # API client and models (same shapes as the server)
 │   ├── brand/                 # app name (BRAND), logo, animated weather icon, animal picture
 │   ├── profile/               # profile, validation and ProfileStore (localStorage)
@@ -132,7 +137,7 @@ The browser keeps two things in `localStorage`, on this device only: your last d
 │   ├── fortune/               # Mijn lot: animal, weather and clock, saying, element and force
 │   ├── share/                 # share panel and share links
 │   ├── zodiac/                # Dierenriem: the twelve animals and the detail panel
-│   ├── theme/                 # Stijlen: the palettes, colour roles, contrast, ThemeStore
+│   ├── theme/                 # house style: colour roles from the palette, contrast
 │   └── ui/date-picker/        # the accessible date picker
 ├── public/brand/              # jiri-mark.svg, jiri-icon-512.png
 ├── server/
@@ -195,12 +200,12 @@ serves both the API and the built app (with an SPA fallback) on one port.
 ## Tests
 
 ```bash
-npm test          # Angular unit tests (Vitest): 69 tests in 7 files
+npm test          # Angular unit tests (Vitest): 77 tests in 11 files
 npm run test:api  # API tests (node:test) against a fake weather service: 39 tests
 ```
 
-The Angular tests include a check of every colour pair in every theme (`themes.spec.ts`), so a
-new palette cannot break the contrast. The API tests never call the real Visual Crossing, so they
+The Angular tests include a check of every colour pair of the house style (`themes.spec.ts`),
+so a colour change cannot break the contrast. The API tests never call the real Visual Crossing, so they
 need no key.
 
 ## REST API
@@ -233,7 +238,7 @@ with an invalid key or when the daily limit is reached, `502` otherwise.
 
 ## Accessibility
 
-Built to pass the AXE checks and WCAG 2.2 AA, in every theme:
+Built to pass the AXE checks and WCAG 2.2 AA:
 
 - a "Naar de inhoud" skip link to `<main>`; focused items are never hidden behind the sticky
   header or the tab bar (`scroll-padding`);
@@ -243,12 +248,11 @@ Built to pass the AXE checks and WCAG 2.2 AA, in every theme:
 - form errors are linked to their field (`aria-describedby`, `aria-invalid`) and announced;
 - the date picker follows the WAI-ARIA date picker dialog pattern: arrow keys, Page Up/Down,
   Home/End, Enter and Escape, with focus back on the button when it closes;
-- colour contrast is at least AA for every theme. Colours that carry text are adjusted per theme
+- colour contrast is at least AA. Colours that carry text are adjusted
   until they reach 4.5:1, borders of form fields 3:1, and a unit test checks every pair (see the
   [brand guide](docs/huisstijl.md));
 - axe-core (WCAG 2.2 AA + best practices) finds 0 violations on `/`, `/horoscoop`,
-  `/dierenriem` and `/stijlen`, in the house style (Sunny Beach Day) and in the dark theme
-  (Golden Twilight);
+  and `/dierenriem`, from phone (280 px) to wide desktop sizes;
 - nothing scrolls sideways, down to 280 px wide;
 - animations stop when the system asks for reduced motion.
 
@@ -297,7 +301,7 @@ a static site, the API as one Vercel Function under `/api`.
 - bundles the API (`server/src/vercel.ts` + Express) into one file with esbuild;
 - writes everything to `.vercel/output` (Vercel's Build Output API): static files, the function
   and the routing. `/api/...` goes to the function; any other path without a file (e.g.
-  `/horoscoop`, `/stijlen`) goes to `index.html`, so the Angular router takes over.
+  `/horoscoop`) goes to `index.html`, so the Angular router takes over.
 
 The weather of a city is kept in Vercel's CDN for ten minutes and the list of animals for a day;
 a new deploy clears that cache.
