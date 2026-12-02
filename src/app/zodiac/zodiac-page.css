@@ -67,11 +67,9 @@
 }
 
 /*
- * ── two panes ─────────────────────────────────────────────────
- * Below 1200px: the grid, then the detail, both full width. From 1200px: 6 + 6 columns of the
- * page grid. Both panes are a label row plus a content row (subgrid), so the labels and the tops
- * of the grid and the detail card line up, and both content rows are as tall as the taller one:
- * the rows of animal cards stretch, or the wisdom box of the detail grows.
+ * ── two cards, one below the other ──
+ * The cycle of twelve in one card (one row on desktop, like on the start page), the chosen
+ * animal in a card right below it. Nothing is stretched to match anything else.
  */
 .layout {
   display: grid;
@@ -82,31 +80,12 @@
   min-width: 0;
 }
 
-.animals,
-.panel {
-  display: grid;
-  align-content: start;
+.animals {
   gap: 12px;
 }
 
-@media (min-width: 1200px) {
-  .layout.split {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-    row-gap: 12px;
-  }
-
-  .layout.split > .animals,
-  .layout.split > .panel {
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    align-content: stretch;
-  }
-}
-
-/* The label above the detail, styled like the title above the grid. */
-.panel-label {
-  min-width: 0;
+.animals .card-label {
+  margin: 0;
 }
 
 /* Focus lands here after "Opnieuw proberen". */
@@ -120,31 +99,33 @@
 }
 
 /*
- * ── the grid: 2 / 3 / 4 columns ──
- * Phones up to 360px wide: 2; other phones and the half-width pane on a desktop: 3 (4 rows);
- * tablets and the full-width grid below 1200px: 4 (3 rows). Every row is equally tall (1fr), so
- * all twelve cards have the same size; next to the detail the rows share the height of the
- * detail card. (Media queries, not container queries: a size container cannot be a subgrid.)
+ * ── the cycle: 3 / 4 / 6 / 12 columns, the same steps as the row on the start page ──
+ * Rows are as tall as their tallest tile and no taller.
  */
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: var(--gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 360px) {
+@media (min-width: 480px) {
   .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 680px) and (max-width: 1199.98px) {
+@media (min-width: 768px) {
   .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 }
 
@@ -153,135 +134,116 @@
   min-width: 0;
 }
 
-/* ── an animal card ── */
+/* ── an animal tile: seal, name, year, element and force, close together ── */
 .animal {
   position: relative;
   flex: 1;
   min-width: 0;
-  display: grid;
-  justify-items: center;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 4px;
   min-height: 44px;
-  padding: 18px 8px 14px;
+  padding: 10px 4px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-sm);
   text-align: center;
   cursor: pointer;
   transition:
     background-color 0.18s var(--ease),
-    border-color 0.18s var(--ease),
-    box-shadow 0.18s var(--ease),
-    transform 0.18s var(--ease);
-}
-
-@media (max-width: 679.98px) {
-  .animal {
-    padding: 14px 6px 12px;
-  }
+    border-color 0.18s var(--ease);
 }
 
 .animal:hover {
-  border-color: var(--field-border);
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-
-.animal:active {
-  transform: translateY(0);
+  border-color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .animal:focus-visible {
   border-radius: var(--radius);
 }
 
-/* In the panel: a 2px primary rim, a soft fill and a check, so the state is not told by colour
-   alone. */
+/* The animal in the card below: a 2px rim, a soft fill and a bar at the bottom, so the state is
+   not told by colour alone. */
 .animal[aria-current='true'] {
   border-color: var(--primary);
   background: var(--primary-soft);
-  box-shadow:
-    inset 0 0 0 1px var(--primary),
-    var(--shadow);
+  box-shadow: inset 0 0 0 1px var(--primary);
 }
 
-/* --text-2 is not 4.5:1 on --primary-soft: the full text colour is. */
-.animal[aria-current='true'] .chinese,
-.animal[aria-current='true'] .chinese .pinyin,
-.animal[aria-current='true'] .nature,
-.animal[aria-current='true'] .year {
-  color: var(--text);
-}
-
-.check {
+.animal[aria-current='true']::after {
+  content: '';
   position: absolute;
-  top: 8px;
-  right: 8px;
-  display: grid;
-  place-items: center;
+  left: 50%;
+  bottom: 4px;
   width: 24px;
-  height: 24px;
-  border-radius: 50%;
+  height: 3px;
+  border-radius: 2px;
   background: var(--primary);
-  color: var(--on-primary);
-  font-size: 0.75rem;
+  translate: -50% 0;
 }
 
 .picture {
-  display: grid;
-  margin-bottom: 6px;
+  display: flex;
+  margin-bottom: 2px;
 }
 
 .name {
   max-width: 100%;
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.chinese {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 2px 6px;
-  max-width: 100%;
+/* The year of this cycle; the current year in a small accent pill (the head names it too). */
+.year {
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
   color: var(--text-2);
   font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
 }
 
-.chinese .hanzi {
-  color: var(--text);
-  font-size: 0.9375rem;
+.year.now {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 800;
 }
 
-.chinese .pinyin {
-  font-size: 0.75rem;
-}
-
-/* The fixed element and force of the animal: a colour dot of the element plus the names. */
+/* The element of that year with its colour dot, and its force below it. */
 .nature {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 2px 4px;
+  display: grid;
+  justify-items: center;
   max-width: 100%;
   color: var(--text-2);
   font-size: 0.75rem;
   font-weight: 600;
+  line-height: 1.3;
+}
+
+.element-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+/* On the tinted tile, the full text colour keeps 4.5:1. */
+.animal:hover .year:not(.now),
+.animal:hover .nature,
+.animal[aria-current='true'] .year:not(.now),
+.animal[aria-current='true'] .nature {
+  color: var(--text);
 }
 
 .swatch {
   flex: none;
   width: 8px;
   height: 8px;
-  margin-right: 2px;
   border-radius: 50%;
 }
 
@@ -305,52 +267,21 @@
   background: var(--el-water);
 }
 
-/* The year, with "dit jaar" beside it on the current card (one line, so no card is taller). */
-.year-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 2px 6px;
-  max-width: 100%;
-  min-height: 20px;
-}
-
-.year {
-  color: var(--text-2);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.now {
-  padding: 0 8px;
-  font-size: 0.6875rem;
-  line-height: 18px;
-}
-
-@media (max-width: 359.98px) {
-  .chinese .pinyin {
-    display: none;
-  }
-}
-
 /* ── loading ── */
 .placeholder {
   cursor: default;
-  gap: 10px;
+  gap: 8px;
 }
 
 .placeholder:hover {
   border-color: var(--line);
-  box-shadow: var(--shadow-sm);
-  transform: none;
+  background: var(--surface);
 }
 
-.skeleton.circle {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
+.skeleton.seal {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
 }
 
 .skeleton.line {
@@ -362,22 +293,18 @@
   width: 45%;
 }
 
-/* The same height as the label line above the grid. */
 .skeleton.label-skeleton {
-  align-self: center;
   width: 30%;
-  height: 12px;
 }
 
 .panel-skeleton {
-  display: grid;
-  align-content: start;
   gap: 16px;
 }
 
 .panel-skeleton .circle {
-  width: 88px;
-  height: 88px;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius);
 }
 
 /* ── error ── */
@@ -394,10 +321,5 @@
 @media (prefers-reduced-motion: reduce) {
   .animal {
     transition: none;
-  }
-
-  .animal:hover,
-  .animal:active {
-    transform: none;
   }
 }

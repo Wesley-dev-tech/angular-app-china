@@ -1,7 +1,8 @@
 @let a = animal();
 <section #card class="card detail" aria-labelledby="detail-title">
+  <p class="card-label panel-label">{{ label() }}</p>
   <header class="head">
-    <app-animal-picture class="portrait" [animal]="a" [size]="88" />
+    <app-animal-picture class="portrait" [animal]="a" [size]="72" />
     <div class="titles">
       <p class="order">Dier {{ a.order }} van 12</p>
       <h2 id="detail-title" #heading tabindex="-1">

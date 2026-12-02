@@ -1,7 +1,6 @@
 /*
- * The layout follows the width of the panel (half the page next to the grid, full width below
- * it). The card fills the height it gets: when the grid next to it is taller, the wisdom box
- * grows, with its buttons pinned to the bottom.
+ * A card like the others on the site: its label on top, then the animal, the facts and the
+ * wisdom. The layout follows the width of the card (container queries).
  */
 :host {
   display: flex;
@@ -13,9 +12,6 @@
 .detail {
   position: relative;
   flex: 1;
-  padding: 0;
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
   /* Clear the sticky top bar of the app shell when scrolled into view. */
   scroll-margin-top: calc(var(--header-h) + 16px);
   scroll-margin-bottom: calc(var(--tabbar-h) + 16px);
@@ -29,25 +25,14 @@
   }
 }
 
-/* ── top band: the picture, the name and its brush character ── */
+/* ── head: the picture, the name and its brush character ── */
 .head {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 20px;
-  padding: 24px var(--card-pad) 20px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--line);
-  background: var(--primary-soft);
-}
-
-/* A thin primary line on top of the band. */
-.head::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: var(--primary);
 }
 
 .titles {
@@ -57,7 +42,6 @@
   min-width: 0;
 }
 
-/* On the --primary-soft band: --primary-ink and --text keep 4.5:1. */
 .order {
   color: var(--primary-ink);
   font-size: 0.75rem;
@@ -114,9 +98,7 @@ h2:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 4px var(--card-pad) var(--card-pad);
 }
-
 
 /* ── facts as a clean definition list ── */
 .facts {
@@ -142,31 +124,44 @@ h2:focus-visible {
   }
 }
 
-/* Full width (below the grid): the facts in two columns (label above its value) and the
-   wisdom across the whole width below them. Nothing has to stretch, so no empty box. */
+/*
+ * Wide card: two columns. Element | force on top; below them, on the left, traits, lucky numbers
+ * and years, and on the right the wisdom over those three rows, so both columns end together.
+ * The list shares the rows and columns of the body (subgrid), the wisdom sits in its free cell.
+ */
 @container (min-width: 820px) {
-  .facts {
+  .body {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
     column-gap: var(--gap);
+    row-gap: 0;
+  }
+
+  .facts {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
   }
 
   .fact {
+    grid-column: 1;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 8px;
   }
 
-  .fact + .fact {
+  .fact:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
     border-top: 0;
   }
 
-  .fact:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
-  }
-
-  /* An odd one out at the end (the years) takes the whole row. */
-  .fact:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .wisdom {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    margin-top: 12px;
   }
 }
 

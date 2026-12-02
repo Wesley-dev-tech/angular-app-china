@@ -36,6 +36,8 @@ export class ZodiacDetail {
   private readonly api = inject(ChinaApi);
 
   readonly animal = input.required<Animal>();
+  /** The label at the top of the card: "Dier van dit jaar" or "Gekozen dier". */
+  readonly label = input.required<string>();
   /** Whether this is the animal of the current year. */
   readonly isCurrent = input(false);
   /** The current Chinese year (from the API data), to mark it in the list of years. */

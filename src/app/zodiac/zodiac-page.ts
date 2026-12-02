@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCheck, faRotateRight } from '@fortawesome/free-solid-svg-icons';
+import { faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import type { AnimalKey } from '../api/china.models';
 import { AnimalPicture } from '../brand/animal-picture';
@@ -35,7 +35,6 @@ export class ZodiacPage {
   /** `?dier=<key>`: the chosen animal lives in the link, so it can be shared. */
   readonly dier = input<string>();
 
-  protected readonly faCheck = faCheck;
   protected readonly faRotateRight = faRotateRight;
 
   protected readonly placeholders = Array.from({ length: 12 }, (_, i) => i);
