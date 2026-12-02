@@ -51,8 +51,12 @@
   <div class="footer-inner">
     <app-logo [size]="28" />
     <p class="tagline">
-      <span lang="zh-Hans">{{ brand.hanzi }}</span> betekent “{{ brand.meaning }}”: je weer en
-      je Chinese horoscoop van vandaag.
+      <!-- &ngsp;: a real space between the characters and their pronunciation. -->
+      <span lang="zh-Hans">{{ brand.hanzi }}</span>&ngsp;<span class="pinyin">{{
+        brand.pinyin
+      }}</span>
+      is Chinees voor
+      “{{ brand.meaning }}”. Elke dag je weer en je Chinese horoscoop op één plek.
     </p>
     <p class="copyright">© {{ year }} {{ brand.latin }} · Designed by Wesley Bogaerts</p>
   </div>

@@ -92,7 +92,9 @@ describe('App', () => {
 
     expect(footer?.querySelector('a')).toBeNull();
     expect(footer?.querySelector('.tagline [lang="zh-Hans"]')?.textContent).toBe(BRAND.hanzi);
-    expect(footer?.querySelector('.tagline')?.textContent).toContain(`“${BRAND.meaning}”`);
+    const tagline = footer?.querySelector('.tagline')?.textContent?.replace(/\s+/g, ' ');
+    expect(tagline).toContain(`${BRAND.pinyin} is Chinees voor “${BRAND.meaning}”.`);
+    expect(tagline).toContain('Elke dag je weer en je Chinese horoscoop op één plek.');
   });
 
   it('shows the logo in the brand link, named by its visible wordmark', async () => {
