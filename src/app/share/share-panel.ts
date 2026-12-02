@@ -55,40 +55,22 @@ type CopyState = 'idle' | 'copied' | 'failed';
           </button>
         </div>
 
-        <ul class="networks" aria-label="Delen via">
-          <li>
-            <a
-              class="btn btn-secondary"
-              [href]="links().whatsapp"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <fa-icon [icon]="faWhatsapp" />
-              WhatsApp<span class="sr-only"> (opent in een nieuw venster)</span>
-            </a>
-          </li>
-          <li>
-            <a
-              class="btn btn-secondary"
-              [href]="links().facebook"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <fa-icon [icon]="faFacebookF" />
-              Facebook<span class="sr-only"> (opent in een nieuw venster)</span>
-            </a>
-          </li>
-          <li>
-            <a
-              class="btn btn-secondary"
-              [href]="links().x"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <fa-icon [icon]="faXTwitter" />
-              X<span class="sr-only"> (opent in een nieuw venster)</span>
-            </a>
-          </li>
+        <!-- Only the brand icon is visible; the name is hidden text (and a tooltip). -->
+        <ul class="networks" aria-label="Sociale netwerken">
+          @for (net of networks(); track net.name) {
+            <li>
+              <a
+                class="btn btn-secondary icon-btn"
+                [href]="net.href"
+                [title]="'Delen via ' + net.name"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <fa-icon [icon]="net.icon" />
+                <span class="sr-only">Delen via {{ net.name }} (opent in een nieuw venster)</span>
+              </a>
+            </li>
+          }
         </ul>
       </div>
 
@@ -139,47 +121,63 @@ type CopyState = 'idle' | 'copied' | 'failed';
       font-size: 0.9375rem;
       max-width: 60ch;
     }
-    /* The buttons: one grid of rows, all 48px high and 8px apart. Phones: one column. */
+    /* The buttons, all 48px high and 12px apart. Phones: "Delen" and "Link kopiëren" each over
+       the full width, the three square icon buttons in a row below them, aligned left. */
     .card-actions {
       display: grid;
-      gap: 8px;
+      gap: 12px;
       padding-top: 0;
       min-width: 0;
     }
-    .main,
-    .networks {
+    .main {
       display: grid;
-      gap: 8px;
+      gap: 12px;
       min-width: 0;
     }
     .networks {
+      display: flex;
+      gap: 12px;
       margin: 0;
       padding: 0;
       list-style: none;
     }
     .networks li {
-      display: grid;
-      min-width: 0;
+      display: flex;
     }
-    /* Wide enough for three network buttons with their full names (from 32rem, so tablets and
-       up): "Delen" and "Link kopiëren" side by side, the three networks below them in three
-       equal columns. */
-    @container (min-width: 32rem) {
+    /* A square icon button: 48 by 48, the brand icon of 20px in the middle. */
+    .icon-btn {
+      width: 48px;
+      min-width: 48px;
+      padding: 0;
+    }
+    .icon-btn fa-icon {
+      font-size: 1.25rem;
+    }
+    /* Room for the two text buttons side by side (each at least as wide as "Link kopiëren"). */
+    @container (min-width: 26rem) {
       .main {
         grid-auto-flow: column;
         grid-auto-columns: minmax(0, 1fr);
       }
-      .networks {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* Room for everything on one row: the two text buttons, equally wide, then the three
+       icon buttons. */
+    @container (min-width: 38rem) {
+      .card-actions {
+        grid-template-columns: minmax(0, 1fr) auto;
       }
     }
-    /* Wide: the text on the left, the buttons on the right, centred on one line. */
-    @container (min-width: 54rem) {
+    /* Wide: the text on the left, the buttons on the right, centred on one line. The text
+       buttons are 11rem each. */
+    @container (min-width: 58rem) {
       .share {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 30rem;
+        grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         gap: 16px 40px;
+      }
+      .main {
+        grid-auto-columns: 11rem;
       }
       .card-actions {
         margin-top: 0;
@@ -218,9 +216,6 @@ export class SharePanel {
 
   protected readonly faShareNodes = faShareNodes;
   protected readonly faLink = faLink;
-  protected readonly faWhatsapp = faWhatsapp;
-  protected readonly faFacebookF = faFacebookF;
-  protected readonly faXTwitter = faXTwitter;
 
   protected readonly canShare = typeof navigator !== 'undefined' && 'share' in navigator;
   protected readonly copyState = signal<CopyState>('idle');
@@ -237,6 +232,16 @@ export class SharePanel {
   );
 
   protected readonly links = computed(() => shareLinks(this.text(), this.url()));
+
+  /** The networks, as icon buttons in this order. */
+  protected readonly networks = computed(() => {
+    const links = this.links();
+    return [
+      { name: 'WhatsApp', icon: faWhatsapp, href: links.whatsapp },
+      { name: 'Facebook', icon: faFacebookF, href: links.facebook },
+      { name: 'X', icon: faXTwitter, href: links.x },
+    ];
+  });
 
   private resetTimer: ReturnType<typeof setTimeout> | undefined;
 
