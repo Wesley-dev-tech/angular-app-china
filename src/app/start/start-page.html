@@ -97,18 +97,27 @@
     </div>
   </form>
 
-  <ul class="features" aria-label="Wat je krijgt">
-    @for (feature of features; track feature.title) {
-      <li class="card feature">
-        <p class="card-label">{{ feature.label }}</p>
-        <h2 class="feature-title">
-          <span class="feature-icon"><fa-icon [icon]="feature.icon" /></span>
-          {{ feature.title }}
-        </h2>
-        <p class="feature-text">{{ feature.text }}</p>
-      </li>
-    }
-  </ul>
+  <!-- What the result page shows: a title says what these three tiles are about. -->
+  <section class="features" aria-labelledby="features-title">
+    <div class="features-head">
+      <h2 id="features-title" class="features-title">Wat staat er in je geluksbericht?</h2>
+      <p class="features-intro">
+        Na “Toon mijn geluksbericht” krijg je dit op de pagina Mijn lot.
+      </p>
+    </div>
+    <ul class="features-list">
+      @for (feature of features; track feature.title) {
+        <li class="card feature">
+          <p class="card-label">{{ feature.label }}</p>
+          <h3 class="feature-title">
+            <span class="feature-icon"><fa-icon [icon]="feature.icon" /></span>
+            {{ feature.title }}
+          </h3>
+          <p class="feature-text">{{ feature.text }}</p>
+        </li>
+      }
+    </ul>
+  </section>
 
   <!-- The twelve animals: a quick way into the zodiac, and it fills the page to the footer. -->
   @if (cycle().length) {

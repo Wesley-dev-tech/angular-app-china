@@ -99,8 +99,31 @@
   transform: translateX(3px);
 }
 
-/* ── feature tiles: three equal cards ── */
+/* ── what is in the result: a title and one line, then three equal cards ── */
 .features {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Title and line on one baseline from 768px, stacked on phones. */
+.features-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.features-title {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+}
+
+.features-intro {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.features-list {
   display: grid;
   gap: var(--gap);
   margin: 0;
@@ -232,7 +255,7 @@
 /* ── desktop: one 12-column grid, hero 8 + form 4 above tiles 4 + 4 + 4 (on tablets the tiles
    would be too narrow for their titles, so they stay full width like the cards above) ── */
 @media (min-width: 1024px) {
-  .features {
+  .features-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
