@@ -30,15 +30,30 @@ class PlainHost {
 
 @Component({
   imports: [DatePicker, FormField],
-  template: `<app-date-picker id="birth" [formField]="fields.birthDate" />`,
+  template: `
+    <app-date-picker id="birth" [formField]="fields.birthDate" />
+    <button type="button" id="elsewhere">Ergens anders</button>
+  `,
 })
 class FormHost {
   readonly model = signal({ birthDate: '' });
   readonly fields = form(this.model, (p) => {
     validate(p.birthDate, ({ value }) =>
-      value() ? null : { kind: 'required', message: 'Kies je geboortedatum.' },
+      !value()
+        ? { kind: 'required', message: 'Kies je geboortedatum.' }
+        : /^\d{4}-\d{2}-\d{2}$/.test(value())
+          ? null
+          : { kind: 'date', message: 'Dit is geen bestaande datum.' },
     );
   });
+}
+
+/** Types text into the field one character at a time, as a keyboard does. */
+function typeInto(field: HTMLInputElement, text: string): void {
+  for (const ch of text) {
+    field.value += ch;
+    field.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: ch, bubbles: true }));
+  }
 }
 
 function key(target: Element | null, k: string, init: KeyboardEventInit = {}): void {
@@ -57,6 +72,7 @@ describe('DatePicker', () => {
   }
 
   const trigger = () => root.querySelector<HTMLButtonElement>('button.trigger')!;
+  const field = () => root.querySelector<HTMLInputElement>('input.text')!;
   const dialog = () => root.querySelector<HTMLElement>('[role="dialog"]');
   const focused = () => document.activeElement as HTMLElement | null;
 
@@ -74,21 +90,59 @@ describe('DatePicker', () => {
 
   afterEach(() => root.remove());
 
-  it('renders a labelled trigger with the placeholder', () => {
-    expect(trigger().textContent).toContain('Kies je geboortedatum');
+  it('renders a labelled text field with a format hint and a calendar button', () => {
+    // The id sits on the text field only (so <label for> works), not on the host as well.
+    expect(document.getElementById('bd')).toBe(field());
+    expect(root.querySelectorAll('#bd').length).toBe(1);
+    expect(field().labels?.[0]?.textContent).toBe('Geboortedatum');
+    expect(field().placeholder).toBe('dd-mm-jjjj');
+    expect(field().getAttribute('inputmode')).toBe('numeric');
+    const [hint, error] = field().getAttribute('aria-describedby')!.split(' ');
+    expect(document.getElementById(hint!)?.textContent).toBe(
+      'Typ dd-mm-jjjj of kies in de kalender',
+    );
+    expect(error).toBe('bd-error');
+    expect(trigger().getAttribute('aria-label')).toBe('Kalender openen');
     expect(trigger().getAttribute('aria-haspopup')).toBe('dialog');
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
-    expect(trigger().getAttribute('aria-describedby')).toBe('bd-error');
-    // The id sits on the button only (so <label for> works), not on the host as well.
-    expect(document.getElementById('bd')).toBe(trigger());
-    expect(root.querySelectorAll('#bd').length).toBe(1);
-    expect(trigger().getAttribute('aria-labelledby')).toMatch(/^bd-label date-picker-\d+-value$/);
   });
 
-  it('shows the value as a long Dutch date', async () => {
+  it('shows the value as dd-mm-jjjj', async () => {
     fixture.componentInstance.value.set('1990-05-12');
     await settle();
-    expect(trigger().textContent?.trim()).toBe('12 mei 1990');
+    expect(field().value).toBe('12-05-1990');
+  });
+
+  it('puts the dashes in while typing digits: 17011987 becomes 17-01-1987', async () => {
+    typeInto(field(), '170');
+    expect(field().value).toBe('17-0');
+    typeInto(field(), '11987');
+    await settle();
+    expect(field().value).toBe('17-01-1987');
+    expect(fixture.componentInstance.value()).toBe('1987-01-17');
+  });
+
+  it('accepts / . and spaces and writes the date as 17-01-1987 when the field is left', async () => {
+    for (const typed of ['17/01/1987', '17.01.1987', '17 1 1987', '17/1/1987']) {
+      field().value = '';
+      field().dispatchEvent(new InputEvent('input', { inputType: 'deleteContent' }));
+      field().focus();
+      typeInto(field(), typed);
+      root.querySelector<HTMLButtonElement>('#outside')!.focus();
+      await settle();
+      expect(field().value).toBe('17-01-1987');
+      expect(fixture.componentInstance.value()).toBe('1987-01-17');
+    }
+  });
+
+  it('keeps a date that does not exist as typed, so the form can report it', async () => {
+    field().focus();
+    typeInto(field(), '31021990');
+    root.querySelector<HTMLButtonElement>('#outside')!.focus();
+    await settle();
+    expect(field().value).toBe('31-02-1990');
+    expect(fixture.componentInstance.value()).toBe('31-02-1990');
+    expect(fixture.componentInstance.touches()).toBeGreaterThan(0);
   });
 
   it('opens on the years around 1990 when empty and focuses a year', async () => {
@@ -125,7 +179,8 @@ describe('DatePicker', () => {
     expect(fixture.componentInstance.touches()).toBeGreaterThan(0);
     expect(dialog()).toBeNull();
     expect(focused()).toBe(trigger());
-    expect(trigger().textContent?.trim()).toBe('9 mei 1991');
+    // The pick fills the text field.
+    expect(field().value).toBe('09-05-1991');
   });
 
   it('opens on the month of the value with that day selected and focused', async () => {
@@ -234,26 +289,55 @@ describe('DatePicker', () => {
 });
 
 describe('DatePicker with Signal Forms', () => {
-  it('writes the field, mirrors invalid + touched and focuses the trigger', async () => {
-    const fixture = TestBed.createComponent(FormHost);
-    const root = fixture.nativeElement as HTMLElement;
+  let fixture: ComponentFixture<FormHost>;
+  let root: HTMLElement;
+  let field: HTMLInputElement;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(FormHost);
+    root = fixture.nativeElement as HTMLElement;
     document.body.appendChild(root);
     await fixture.whenStable();
-    const trigger = root.querySelector<HTMLButtonElement>('button.trigger')!;
+    field = root.querySelector<HTMLInputElement>('input.text')!;
+  });
+
+  afterEach(() => root.remove());
+
+  it('writes the field, mirrors invalid + touched and focuses the text field', async () => {
     const host = fixture.componentInstance;
 
-    expect(trigger.hasAttribute('aria-invalid')).toBe(false);
+    expect(field.hasAttribute('aria-invalid')).toBe(false);
     host.fields.birthDate().markAsTouched();
     await fixture.whenStable();
-    expect(trigger.getAttribute('aria-invalid')).toBe('true');
+    expect(field.getAttribute('aria-invalid')).toBe('true');
 
     host.fields.birthDate().focusBoundControl();
-    expect(document.activeElement).toBe(trigger);
+    expect(document.activeElement).toBe(field);
 
     host.model.set({ birthDate: '1984-02-29' });
     await fixture.whenStable();
-    expect(trigger.textContent?.trim()).toBe('29 februari 1984');
-    expect(trigger.hasAttribute('aria-invalid')).toBe(false);
-    root.remove();
+    expect(field.value).toBe('29-02-1984');
+    expect(field.hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('reports a date that does not exist only after the field is left', async () => {
+    field.focus();
+    typeInto(field, '31021990');
+    await fixture.whenStable();
+    expect(field.hasAttribute('aria-invalid')).toBe(false);
+
+    root.querySelector<HTMLButtonElement>('#elsewhere')!.focus();
+    await fixture.whenStable();
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(fixture.componentInstance.fields.birthDate().errors()[0]?.message).toBe(
+      'Dit is geen bestaande datum.',
+    );
+  });
+
+  it('gives the form the ISO date once a real date is typed', async () => {
+    field.focus();
+    typeInto(field, '29021984');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.model().birthDate).toBe('1984-02-29');
   });
 });

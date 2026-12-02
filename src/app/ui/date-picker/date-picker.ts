@@ -6,6 +6,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -108,6 +109,56 @@ function toIso({ y, m, d }: Ymd): string {
   return `${String(y).padStart(4, '0')}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
+/** Day, month and year as typed (not checked yet): "17011987", "17-01-1987", "17/1/1987",
+ * "17.01.1987" or "17 1 1987". Null when the text has another shape. */
+function parseTyped(text: string): Ymd | null {
+  const s = text.trim();
+  const iso = parseIso(s);
+  if (iso) return iso;
+  const match =
+    /^(\d{2})(\d{2})(\d{4})$/.exec(s) ?? /^(\d{1,2})[\s./-]+(\d{1,2})[\s./-]+(\d{4})$/.exec(s);
+  return match ? { d: Number(match[1]), m: Number(match[2]) - 1, y: Number(match[3]) } : null;
+}
+
+/** The text as dd-mm-jjjj once it has the shape of a date, else as typed (trimmed). */
+function normalizeTyped(text: string): string {
+  const day = parseTyped(text);
+  if (!day) return text.trim();
+  return `${String(day.d).padStart(2, '0')}-${String(day.m + 1).padStart(2, '0')}-${String(day.y).padStart(4, '0')}`;
+}
+
+/**
+ * The value for the form: YYYY-MM-DD for a real date, '' for an empty field, else the text as
+ * typed (spaces kept, so "17 1 1987" can be typed), so the form's own check reports it ("Dit
+ * is geen bestaande datum").
+ */
+function typedToValue(text: string): string {
+  if (!text.trim()) return '';
+  const day = parseTyped(text);
+  if (day) {
+    const iso = toIso(day);
+    if (parseIso(iso)) return iso;
+  }
+  return text;
+}
+
+/** What the field shows for a value: dd-mm-jjjj for a date, anything else as it is. */
+function valueToText(value: string): string {
+  const day = parseIso(value);
+  return day ? normalizeTyped(`${day.d}-${day.m + 1}-${day.y}`) : value;
+}
+
+/**
+ * While typing digits at the end, the dashes come by themselves: "170" becomes "17-0" and
+ * "17011987" becomes "17-01-1987". Null when the text is typed in another way (with / . or
+ * spaces, or dashes elsewhere): then it stays as it is until the field is left.
+ */
+function autoDash(text: string): string | null {
+  if (!/^(\d{2}-\d{2}-\d*|\d{2}-\d*|\d*)$/.test(text)) return null;
+  const digits = text.replace(/-/g, '').slice(0, 8);
+  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('-');
+}
+
 function daysInMonth(y: number, m: number): number {
   return new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 }
@@ -159,11 +210,14 @@ function isActivation(event: KeyboardEvent): boolean {
 let nextId = 0;
 
 /**
- * A date picker for birth dates: a button that shows the chosen day and opens a small calendar
- * (non-modal dialog) with a day, month and year view. It follows the WAI-ARIA APG "Date Picker
- * Dialog" keyboard pattern and is a Signal Forms control:
+ * A date field for birth dates: type the date as dd-mm-jjjj (the dashes come by themselves;
+ * 17/01/1987, 17.01.1987 and 17 1 1987 work too and become 17-01-1987 when the field is left),
+ * or pick it in a small calendar (non-modal dialog, day, month and year view) behind the button
+ * in the field. The calendar follows the WAI-ARIA APG "Date Picker Dialog" keyboard pattern. It
+ * is a Signal Forms control:
  * `<app-date-picker id="birthDate" [minDate]="..." [maxDate]="..." [formField]="fields.birthDate" />`.
- * The value is YYYY-MM-DD, or '' when nothing is chosen.
+ * The value is YYYY-MM-DD for a real date, '' when empty, and the typed text otherwise (so the
+ * form's check reports it).
  */
 @Component({
   selector: 'app-date-picker',
@@ -171,7 +225,7 @@ let nextId = 0;
   templateUrl: './date-picker.html',
   styleUrl: './date-picker.css',
   host: {
-    // The id belongs on the trigger button (so <label for> works), not twice in the page.
+    // The id belongs on the text field (so <label for> works), not twice in the page.
     '[attr.id]': 'null',
     '(document:pointerdown)': 'onDocumentPointerDown($event)',
     '(focusout)': 'onFocusOut($event)',
@@ -200,13 +254,13 @@ export class DatePicker implements FormValueControl<string> {
    */
   readonly minDate = input<string | undefined>(undefined);
   readonly maxDate = input<string | undefined>(undefined);
-  /** Id for the trigger button, so a `<label for>` points at it. */
+  /** Id for the text field, so a `<label for>` points at it. */
   readonly id = input<string | undefined>(undefined);
   /** Id(s) of the element(s) that describe the field, such as the error message. */
   readonly describedBy = input<string | undefined>(undefined);
-  /** Id of the visible label: the trigger is then named "label + chosen date". */
+  /** Id of the visible label, which then names the text field. */
   readonly labelledBy = input<string | undefined>(undefined);
-  readonly placeholder = input('Kies je geboortedatum');
+  readonly placeholder = input('dd-mm-jjjj');
   readonly dialogLabel = input('Kies je geboortedatum');
 
   protected readonly faCalendarDays = faCalendarDays;
@@ -217,10 +271,21 @@ export class DatePicker implements FormValueControl<string> {
 
   private readonly uid = `date-picker-${nextId++}`;
   protected readonly panelId = `${this.uid}-panel`;
-  protected readonly valueId = `${this.uid}-value`;
   protected readonly headingId = `${this.uid}-heading`;
+  protected readonly hintId = `${this.uid}-hint`;
 
+  /** The calendar button. */
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  /** The text field. */
+  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
+
+  /** What the text field shows: the value as dd-mm-jjjj, or the text as it is being typed. */
+  protected readonly text = linkedSignal(() => valueToText(this.value()));
+
+  /** The format hint first, then the error message of the form (if any). */
+  protected readonly describedIds = computed(() =>
+    [this.hintId, this.describedBy()].filter(Boolean).join(' '),
+  );
 
   protected readonly open = signal(false);
   protected readonly view = signal<View>('days');
@@ -236,16 +301,6 @@ export class DatePicker implements FormValueControl<string> {
   private readonly maxIso = computed(() => {
     const max = this.maxDate() ?? this.max();
     return parseIso(max) ? max! : '9999-12-31';
-  });
-
-  protected readonly display = computed(() => {
-    const day = this.selected();
-    return day ? longDate(day) : this.value();
-  });
-
-  protected readonly labelIds = computed(() => {
-    const label = this.labelledBy();
-    return label ? `${label} ${this.valueId}` : null;
   });
 
   protected readonly showInvalid = computed(() => this.invalid() && this.touched());
@@ -362,14 +417,46 @@ export class DatePicker implements FormValueControl<string> {
     return chunk(cells, GRID_COLUMNS);
   });
 
-  /** Focus the trigger button (Signal Forms calls this from focusBoundControl()). */
+  /** Focus the text field (Signal Forms calls this from focusBoundControl()). */
   focus(options?: FocusOptions): void {
-    this.trigger().nativeElement.focus(options);
+    this.field()?.nativeElement.focus(options);
   }
 
   protected toggle(): void {
     if (this.open()) this.close(true);
     else this.openPanel();
+  }
+
+  // Typing
+  protected onInput(event: Event): void {
+    const el = event.target as HTMLInputElement;
+    const inserting = (event as InputEvent).inputType?.startsWith('insert') ?? false;
+    const atEnd = el.selectionStart === el.value.length;
+    const dashed = inserting && atEnd ? autoDash(el.value) : null;
+    if (dashed !== null && dashed !== el.value) el.value = dashed;
+    this.setText(el.value);
+  }
+
+  /** Leaving the text field: "17/1/1987" becomes "17-01-1987". */
+  protected onTextBlur(): void {
+    const normal = normalizeTyped(this.text());
+    if (normal !== this.text()) this.setText(normal);
+  }
+
+  /** Alt + ArrowDown in the text field opens the calendar (as in a combo box). */
+  protected onTextKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' && event.altKey && !this.open()) {
+      event.preventDefault();
+      this.openPanel();
+    }
+  }
+
+  private setText(text: string): void {
+    this.text.set(text);
+    this.value.set(typedToValue(text));
+    // The value may turn the text into dd-mm-jjjj (a full date): show that at once.
+    const el = this.field()?.nativeElement;
+    if (el && el.value !== this.text()) el.value = this.text();
   }
 
   protected onTriggerKeydown(event: KeyboardEvent): void {
@@ -396,7 +483,8 @@ export class DatePicker implements FormValueControl<string> {
   private close(returnFocus: boolean): void {
     if (!this.open()) return;
     this.open.set(false);
-    if (returnFocus) this.focus();
+    // Back to the calendar button that opened it.
+    if (returnFocus) this.trigger().nativeElement.focus();
   }
 
   // Header

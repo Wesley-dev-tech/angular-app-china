@@ -1,23 +1,39 @@
-<button
-  #trigger
-  type="button"
-  class="input trigger"
-  [attr.id]="id() ?? null"
-  [attr.aria-labelledby]="labelIds()"
-  [attr.aria-describedby]="describedBy() ?? null"
-  [attr.aria-invalid]="showInvalid() ? 'true' : null"
-  aria-haspopup="dialog"
-  [attr.aria-expanded]="open()"
-  [attr.aria-controls]="open() ? panelId : null"
-  [disabled]="disabled()"
-  (click)="toggle()"
-  (keydown)="onTriggerKeydown($event)"
->
-  <span [id]="valueId" class="trigger-text" [class.is-placeholder]="!display()">
-    {{ display() || placeholder() }}
-  </span>
-  <fa-icon class="trigger-icon" [icon]="faCalendarDays" />
-</button>
+<!-- Type the date (dd-mm-jjjj) or pick it in the calendar behind the button on the right. -->
+<div class="box" [class.is-open]="open()">
+  <input
+    #field
+    class="input text"
+    type="text"
+    inputmode="numeric"
+    autocomplete="bday"
+    maxlength="10"
+    [attr.id]="id() ?? null"
+    [attr.aria-labelledby]="labelledBy() ?? null"
+    [attr.aria-describedby]="describedIds()"
+    [attr.aria-invalid]="showInvalid() ? 'true' : null"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [value]="text()"
+    (input)="onInput($event)"
+    (blur)="onTextBlur()"
+    (keydown)="onTextKeydown($event)"
+  />
+  <button
+    #trigger
+    type="button"
+    class="trigger"
+    aria-label="Kalender openen"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? panelId : null"
+    [disabled]="disabled()"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    <fa-icon [icon]="faCalendarDays" />
+  </button>
+  <span [id]="hintId" class="sr-only">Typ dd-mm-jjjj of kies in de kalender</span>
+</div>
 
 @if (open()) {
   <div

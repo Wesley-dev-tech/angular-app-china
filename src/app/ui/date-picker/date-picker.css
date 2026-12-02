@@ -4,40 +4,58 @@
   min-width: 0;
 }
 
-/* Trigger: looks like .input (the global class), but it is a button */
+/* The field: a real text input (the global .input, 40px) with the calendar button inside it,
+   on the right. The text keeps clear of the button. */
+.box {
+  position: relative;
+}
+
+.text {
+  padding-right: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+.text:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.box.is-open .text {
+  border-color: var(--focus);
+}
+
+/* 40 by 40, over the right end of the field. The fill stays inside the field's border. */
 .trigger {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-align: left;
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  background-clip: padding-box;
+  color: var(--primary-ink);
+  font-size: 1rem;
   cursor: pointer;
+  transition: background-color 0.15s var(--ease);
+}
+
+.trigger:hover:not(:disabled),
+.trigger[aria-expanded='true'] {
+  background-color: var(--primary-soft);
+}
+
+.trigger:focus-visible {
+  outline-offset: -4px;
 }
 
 .trigger:disabled {
   cursor: not-allowed;
   opacity: 0.7;
-}
-
-.trigger[aria-expanded='true'] {
-  border-color: var(--focus);
-}
-
-.trigger-text {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.trigger-text.is-placeholder {
-  color: var(--text-2);
-}
-
-.trigger-icon {
-  flex: none;
-  color: var(--primary-ink);
-  font-size: 1.0625rem;
 }
 
 /* The calendar panel */
