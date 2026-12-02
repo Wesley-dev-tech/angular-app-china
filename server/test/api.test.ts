@@ -51,6 +51,32 @@ const call = async (path: string) => {
 };
 
 // ── tests ────────────────────────────────────────────────────────
+describe('index', () => {
+  test('lists every route, with and without a trailing slash', async () => {
+    for (const path of ['', '/']) {
+      const res = await call(path);
+      assert.equal(res.status, 200);
+      assert.equal(res.body.name, 'FuXin API');
+      assert.equal(res.body.status, 'ok');
+      assert.deepEqual(
+        res.body.endpoints.map((e: { path: string }) => e.path),
+        [
+          '/api/health',
+          '/api/weather?city=',
+          '/api/zodiac',
+          '/api/zodiac/:animal',
+          '/api/zodiac/:animal/saying',
+          '/api/horoscope?birthDate=',
+        ],
+      );
+      for (const endpoint of res.body.endpoints) {
+        assert.equal(endpoint.method, 'GET');
+        assert.ok(endpoint.description.length > 0);
+      }
+    }
+  });
+});
+
 describe('health', () => {
   test('answers ok', async () => {
     const res = await call('/health');

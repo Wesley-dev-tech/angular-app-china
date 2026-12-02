@@ -125,3 +125,19 @@ export interface Weather {
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
 }
+
+/** One route in the overview of GET /api. */
+export interface ApiEndpoint {
+  method: 'GET';
+  /** The path with its parameters, e.g. "/api/zodiac/:animal". */
+  path: string;
+  /** What the route does, in Dutch. */
+  description: string;
+}
+
+/** What GET /api returns: a short overview of the API. */
+export interface ApiIndex {
+  name: string;
+  status: 'ok';
+  endpoints: ApiEndpoint[];
+}

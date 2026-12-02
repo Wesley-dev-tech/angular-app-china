@@ -2,7 +2,7 @@ import express, { type ErrorRequestHandler, type Request, type Response } from '
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { HttpError } from './errors.ts';
-import type { ApiErrorBody } from './types.ts';
+import type { ApiErrorBody, ApiIndex } from './types.ts';
 import * as v from './validate.ts';
 import type { WeatherSource } from './weather.ts';
 import { ANIMALS } from './zodiac-data.ts';
@@ -25,6 +25,36 @@ export interface AppDeps {
   staticDir?: string;
 }
 
+/** What GET /api answers: every route, so /api in a browser shows more than a 404. */
+const API_INDEX: ApiIndex = {
+  name: 'FuXin API',
+  status: 'ok',
+  endpoints: [
+    { method: 'GET', path: '/api/health', description: 'Controleert of de API draait.' },
+    { method: 'GET', path: '/api/weather?city=', description: 'Het huidige weer in een stad.' },
+    {
+      method: 'GET',
+      path: '/api/zodiac',
+      description: 'De twaalf dieren van de Chinese dierenriem.',
+    },
+    {
+      method: 'GET',
+      path: '/api/zodiac/:animal',
+      description: 'Eén dier van de dierenriem, bv. /api/zodiac/dragon.',
+    },
+    {
+      method: 'GET',
+      path: '/api/zodiac/:animal/saying',
+      description: 'Een willekeurig gezegde of kenmerk van een dier.',
+    },
+    {
+      method: 'GET',
+      path: '/api/horoscope?birthDate=',
+      description: 'Dier, element en kracht van een geboortedatum (JJJJ-MM-DD).',
+    },
+  ],
+};
+
 /** A date as YYYY-MM-DD (UTC). */
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -41,6 +71,11 @@ export function createApp({
 
   const api = express.Router();
   const today = () => isoDay(now());
+
+  // The router is not strict, so '/' answers both /api and /api/.
+  api.get('/', (_req, res) => {
+    res.json(API_INDEX);
+  });
 
   api.get('/health', (_req, res) => {
     res.json({ status: 'ok' });

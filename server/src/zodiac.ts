@@ -35,7 +35,8 @@ export function chineseYearOf(date: string): number {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number];
   // Noon UTC: the same calendar day everywhere, whatever the time zone of the server.
   const parts = chineseCalendar.formatToParts(new Date(Date.UTC(y, m - 1, d, 12)));
-  const related = Number(parts.find((p) => p.type === 'relatedYear')?.value);
+  // 'relatedYear' is missing from the ES2024 lib types, but ICU does return it.
+  const related = Number(parts.find((p) => (p.type as string) === 'relatedYear')?.value);
   if (Number.isInteger(related)) return related;
   // A Node without the Chinese calendar: New Year falls around 5 February on average.
   return date.slice(5) < '02-05' ? y - 1 : y;
