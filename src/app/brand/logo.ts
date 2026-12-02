@@ -1,25 +1,32 @@
-import { NgOptimizedImage } from '@angular/common';
 import { Component, input } from '@angular/core';
+import { BRAND } from './brand';
 
 /**
- * The FuXin logo: the seal with the lucky coin (public/brand/fuxin-mark.svg) and the
- * wordmark 福信 FuXin. The image is decorative; the wordmark carries the name.
+ * The logo: a seal with a lucky coin (round with a square hole) and the wordmark. The mark is
+ * inline SVG, not an image file, so it takes the colours of the chosen theme: the seal in
+ * --primary, the coin in --accent. The static files in public/ (favicon, brand/fuxin-mark.svg)
+ * keep the original colours for places outside the app.
  */
 @Component({
   selector: 'app-logo',
-  imports: [NgOptimizedImage],
   template: `
-    <img
-      ngSrc="brand/fuxin-mark.svg"
-      [width]="size()"
-      [height]="size()"
-      alt=""
-      [priority]="priority()"
-    />
+    <svg
+      class="mark"
+      viewBox="0 0 64 64"
+      [attr.width]="size()"
+      [attr.height]="size()"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect class="seal" x="2" y="2" width="60" height="60" rx="16" />
+      <circle class="coin" cx="32" cy="32" r="18" />
+      <circle class="ring" cx="32" cy="32" r="14" />
+      <rect class="seal" x="25.5" y="25.5" width="13" height="13" rx="2" />
+    </svg>
     @if (wordmark()) {
       <span class="wordmark">
-        <span class="hanzi" lang="zh-Hans">福信</span>
-        <span class="latin">FuXin</span>
+        <span class="hanzi" lang="zh-Hans">{{ brand.hanzi }}</span>
+        <span class="latin">{{ brand.latin }}</span>
       </span>
     }
   `,
@@ -29,9 +36,21 @@ import { Component, input } from '@angular/core';
       align-items: center;
       gap: 10px;
     }
-    img {
+    .mark {
       display: block;
       flex: none;
+    }
+    .seal {
+      fill: var(--primary);
+    }
+    .coin {
+      fill: var(--accent);
+    }
+    .ring {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 1.5;
+      opacity: 0.35;
     }
     .wordmark {
       display: inline-flex;
@@ -42,21 +61,20 @@ import { Component, input } from '@angular/core';
     .hanzi {
       font-family: var(--font-brush);
       font-size: 1.5em;
-      color: var(--red);
+      color: var(--primary-ink);
     }
     .latin {
       font-family: var(--font-display);
       font-weight: 900;
       font-size: 1.125em;
       letter-spacing: 0.02em;
-      color: var(--ink);
+      color: var(--text);
     }
   `,
 })
 export class Logo {
+  protected readonly brand = BRAND;
   /** Width and height of the mark in px. */
   readonly size = input(36);
   readonly wordmark = input(true);
-  /** Above the fold (the navbar): load the mark eagerly. */
-  readonly priority = input(false);
 }

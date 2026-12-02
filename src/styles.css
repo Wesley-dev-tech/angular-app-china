@@ -1,87 +1,95 @@
 /*
- * 福信 FuXin: eigen huisstijl ("Lak & Goud").
- * Volledige uitleg, logo-gebruik en kleurcontrasten: docs/huisstijl.md.
+ * FuXin global styles: design tokens, layout and shared parts.
+ * House style guide: docs/huisstijl.md.
  *
- * Palet (coolors.co): https://coolors.co/1c1917-a4161a-e0a526-1f6f5c-fbf6ee
- *   Inkt #1C1917 · Lakrood #A4161A · Keizersgoud #E0A526 · Jade #1F6F5C · Rijstpapier #FBF6EE
+ * COLOURS ARE ROLES. Components only use role tokens (--bg, --surface, --text, --primary,
+ * --on-primary, --primary-ink, --accent, ...). A theme (src/app/theme/themes.ts, a palette from
+ * coolors.co) sets all of them on <html> at once, so the whole app follows the chosen palette.
+ * The values below are the default theme, "Fiery Ocean", used until the app has started.
  *
- * Contrast (WCAG AA, gemeten):
- *   inkt op papier 16.3:1 · inkt-2 op papier 7.1:1 · wit op lakrood 7.8:1
- *   lakrood op papier 7.2:1 · wit op jade 6.0:1 · inkt op goud 8.0:1
- *   Goud draagt nooit tekst op wit: het is een vulkleur (logo, accenten, iconen).
+ *   --x        a fill colour (backgrounds of buttons, badges, seals)
+ *   --on-x     text and icons ON that fill (at least 4.5:1)
+ *   --x-soft   a pale tint for quiet backgrounds
+ *   --x-ink    the colour as TEXT on --bg, --surface, --surface-2 and --x-soft (at least 4.5:1)
  *
- * Lettertypes (Google Fonts, zelf meegeleverd via @fontsource, zie angular.json):
- *   Plus Jakarta Sans: tekst en interface · Noto Serif SC: titels en hanzi
- *   Ma Shan Zheng: penseelkalligrafie voor grote decoratieve hanzi
+ * Fonts: self-hosted @fontsource (angular.json, bundle "fonts.css"), no request to Google.
  */
 :root {
   color-scheme: light;
 
-  /* ── merk ── */
-  --ink: #1c1917;
-  --ink-2: #57534e;
-  --paper: #fbf6ee;
+  /* ── theme roles (default: Fiery Ocean, https://coolors.co/780000-c1121f-fdf0d5-003049-669bbc) ── */
+  --bg: #fef8ec;
   --surface: #ffffff;
-  --surface-2: #f6f0e6;
-  --line: #ebe3d6;
-  --line-strong: #d9cdb9;
-  /* Rand van invoervelden: 3.6:1 op wit, 3.4:1 op papier (WCAG 1.4.11, minimaal 3:1). */
-  --field-border: #8f8578;
+  --surface-2: #f5f6f7;
+  --text: #00213a;
+  --text-2: #596f7f;
+  --line: #e0e4e7;
+  --field-border: #828f9a;
 
-  --red: #a4161a;
-  --red-deep: #7f1013;
-  --red-soft: #fbe9e7;
-  --gold: #e0a526;
-  --gold-ink: #8a5a00;
-  --gold-soft: #fcf1d8;
-  --jade: #1f6f5c;
-  --jade-soft: #e3f1ec;
+  --primary: #c1121f;
+  --on-primary: #ffffff;
+  --primary-hover: #a40f1a;
+  --primary-soft: #f9e7e9;
+  --primary-ink: #c1121f;
 
-  /* De vijf elementen (wu xing): elk draagt witte tekst met minstens 4.5:1. */
+  --accent: #669bbc;
+  --on-accent: #00213a;
+  --accent-soft: #e8f0f5;
+  --accent-ink: #4a7088;
+
+  --secondary: #003049;
+  --on-secondary: #ffffff;
+  --secondary-soft: #e0e6e9;
+  --secondary-ink: #003049;
+
+  /* Errors and invalid fields. */
+  --danger: #c62828;
+  --danger-soft: #faeeee;
+
+  --focus: #c1121f;
+  --shadow-colour: 15 23 42;
+
+  /* The five elements (wu xing): fixed in every theme, each carries white text at 4.5:1+. */
   --el-wood: #2f6b3a;
   --el-fire: #a4161a;
   --el-earth: #7a5600;
   --el-metal: #4a5560;
   --el-water: #1d4f91;
 
-  /* ── rollen ── */
-  --bg: var(--paper);
-  --text: var(--ink);
-  --text-2: var(--ink-2);
-  --primary: var(--red);
-  --primary-hover: var(--red-deep);
-  --primary-soft: var(--red-soft);
-  --focus: var(--red);
-
-  /* Oude namen (WeChat-stijl), zodat bestaande componenten de nieuwe huisstijl volgen. */
-  --green: var(--gold);
-  --green-ink: var(--primary);
-  --green-ink-hover: var(--primary-hover);
-  --green-soft: var(--primary-soft);
-  --bubble-mine: var(--gold-soft);
-  --seal: var(--red);
-  --cell: var(--surface);
-  --cell-active: var(--surface-2);
-
-  /* ── vorm ── */
+  /* ── shape ── */
+  --radius-lg: 24px;
   --radius: 16px;
   --radius-sm: 10px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgb(28 25 23 / 0.06);
-  --shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 8px 24px -12px rgb(28 25 23 / 0.18);
-  --tabbar-h: 64px;
-  --navbar-h: 60px;
-  --page-w: 720px;
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-colour) / 0.06);
+  --shadow:
+    0 1px 2px rgb(var(--shadow-colour) / 0.05), 0 10px 30px -12px rgb(var(--shadow-colour) / 0.18);
+  --shadow-lg:
+    0 2px 4px rgb(var(--shadow-colour) / 0.04), 0 24px 48px -20px rgb(var(--shadow-colour) / 0.3);
+
+  /* ── layout ── */
+  --container: 1200px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 68px;
+  /* The bottom tab bar exists on small screens only (below 768px); 0 on wider screens. */
+  --tabbar-h: 0px;
 
   /* ── type ── */
   --font:
-    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-display: 'Noto Serif SC', Georgia, 'Songti SC', serif;
   --font-hanzi: 'Noto Serif SC', 'Songti SC', 'PingFang SC', 'Microsoft YaHei', serif;
   --font-brush: 'Ma Shan Zheng', 'Noto Serif SC', 'KaiTi', serif;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --tabbar-h: 68px;
+    --header-h: 60px;
+  }
 }
 
 *,
@@ -93,9 +101,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Focus Not Obscured (WCAG 2.4.11): keep focused items clear of the sticky top bar and
-     the fixed tab bar when the browser scrolls them into view. */
-  scroll-padding-top: calc(var(--navbar-h) + 16px);
+  /* Focus Not Obscured (WCAG 2.4.11): keep focused items clear of the sticky header and the
+     fixed tab bar when the browser scrolls them into view. */
+  scroll-padding-top: calc(var(--header-h) + 16px);
   scroll-padding-bottom: calc(var(--tabbar-h) + 16px);
 }
 
@@ -105,10 +113,13 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 1rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease);
 }
 
 h1,
@@ -123,17 +134,17 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
 }
 
 h2 {
-  font-size: 1.25rem;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
 }
 
 h3 {
@@ -149,23 +160,19 @@ textarea {
 }
 
 a {
-  color: var(--primary);
+  color: var(--primary-ink);
   text-underline-offset: 3px;
 }
 
-a:hover {
-  color: var(--primary-hover);
-}
-
 ::selection {
-  background: var(--gold-soft);
-  color: var(--ink);
+  background: var(--accent-soft);
+  color: var(--text);
 }
 
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 [lang|='zh'] {
@@ -184,24 +191,48 @@ a:hover {
   border: 0;
 }
 
-/* ── paginakolom ────────────────────────────────────────────── */
+/* ── layout ─────────────────────────────────────────────────── */
+/* A page: centred, as wide as the container, with a responsive gutter. */
 .page {
   width: 100%;
-  max-width: var(--page-w);
+  max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 24px 20px 32px;
+  padding: clamp(24px, 4vw, 48px) var(--gutter) clamp(32px, 5vw, 64px);
   display: grid;
-  gap: 20px;
+  gap: clamp(20px, 3vw, 32px);
 }
 
-/* Grid items may shrink below their content, so nothing pushes the page wider than the screen. */
+/* Grid items may shrink below their content, so nothing pushes the page wider than the screen
+   (down to 280px). */
 .page > * {
   min-width: 0;
 }
 
-/* Kleine kop boven een groep: hoofdletters, gespatieerd. */
+/* Page header: an eyebrow, the h1 and an intro, left-aligned. */
+.page-head {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-ink);
+}
+
+.lead {
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  color: var(--text-2);
+}
+
+/* A small heading above a group: capitals, spaced. */
 .section-title {
-  padding: 0 4px;
   font-family: var(--font);
   font-size: 0.75rem;
   font-weight: 700;
@@ -210,21 +241,22 @@ a:hover {
   color: var(--text-2);
 }
 
-/* ── lijsten en kaarten ─────────────────────────────────────── */
-.cells,
-.card {
+/* ── cards ──────────────────────────────────────────────────── */
+.card,
+.cells {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.card {
+  padding: clamp(20px, 2.5vw, 28px);
 }
 
 .cells {
   overflow: hidden;
-}
-
-.card {
-  padding: 20px;
 }
 
 .cell {
@@ -255,7 +287,7 @@ a:hover {
   font-size: 0.875rem;
 }
 
-/* ── knoppen ────────────────────────────────────────────────── */
+/* ── buttons ────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -272,6 +304,7 @@ a:hover {
   transition:
     background-color 0.18s var(--ease),
     border-color 0.18s var(--ease),
+    color 0.18s var(--ease),
     transform 0.18s var(--ease),
     box-shadow 0.18s var(--ease);
 }
@@ -282,25 +315,34 @@ a:hover {
 
 .btn-primary {
   background: var(--primary);
-  color: #fff;
-  box-shadow: 0 6px 16px -8px rgb(164 22 26 / 0.6);
+  color: var(--on-primary);
+  box-shadow: 0 8px 20px -10px var(--primary);
 }
 
 .btn-primary:hover {
   background: var(--primary-hover);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .btn-secondary {
   background: var(--surface);
-  color: var(--primary);
-  border-color: var(--line-strong);
+  color: var(--primary-ink);
+  border-color: var(--field-border);
 }
 
 .btn-secondary:hover {
   background: var(--primary-soft);
-  border-color: var(--primary);
-  color: var(--primary-hover);
+  border-color: var(--primary-ink);
+  color: var(--primary-ink);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-2);
 }
 
 .btn:disabled {
@@ -310,89 +352,78 @@ a:hover {
 
 .btn-block {
   width: 100%;
-  min-height: 52px;
+  min-height: 54px;
   font-size: 1.0625rem;
 }
 
-/* ── gesprek (wijsheden als berichten) ──────────────────────── */
-.chat {
+/* ── form fields ────────────────────────────────────────────── */
+.field {
   display: grid;
-  gap: 16px;
+  gap: 8px;
 }
 
-.time-pill {
-  justify-self: center;
-  padding: 2px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.msg {
+.field-label {
   display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.msg.mine {
-  flex-direction: row-reverse;
-}
-
-.avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--primary);
-  color: #fff;
-  font-family: var(--font-brush);
-  font-size: 24px;
-  line-height: 1;
-  box-shadow: inset 0 0 0 2px rgb(224 165 38 / 0.85);
-}
-
-.avatar.me {
-  background: var(--jade);
-  font-family: var(--font);
-  font-size: 18px;
+  align-items: center;
+  gap: 8px;
   font-weight: 700;
-  box-shadow: none;
+  font-size: 0.9375rem;
 }
 
-.bubble {
-  position: relative;
-  min-width: 0;
-  max-width: min(82%, 520px);
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 4px 16px 16px 16px;
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
-  overflow-wrap: anywhere;
+  color: var(--text);
+  transition:
+    border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
 }
 
-.mine .bubble {
-  border-color: #f1dfb4;
-  border-radius: 16px 4px 16px 16px;
-  background: var(--bubble-mine);
+.input::placeholder {
+  color: var(--text-2);
+  opacity: 1;
 }
 
-/* ── kleine onderdelen ──────────────────────────────────────── */
+.input:hover {
+  border-color: var(--text-2);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--focus);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* ── small parts ────────────────────────────────────────────── */
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 10px;
+  padding: 3px 12px;
   border-radius: var(--radius-pill);
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--primary-ink);
   font-size: 0.8125rem;
   font-weight: 700;
+}
+
+.tag-accent {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.tag-secondary {
+  background: var(--secondary-soft);
+  color: var(--secondary-ink);
 }
 
 .hanzi {
@@ -411,14 +442,20 @@ a:hover {
 }
 
 .error {
-  color: var(--red);
+  color: var(--danger);
   font-size: 0.875rem;
   font-weight: 600;
 }
 
 .skeleton {
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, #f3ede3 25%, #e9e1d3 50%, #f3ede3 75%) 0 0 / 200% 100%;
+  background: linear-gradient(
+      90deg,
+      var(--surface-2) 25%,
+      var(--line) 50%,
+      var(--surface-2) 75%
+    )
+    0 0 / 200% 100%;
   animation: shimmer 1.2s linear infinite;
 }
 

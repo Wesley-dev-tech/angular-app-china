@@ -4,6 +4,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faDragon, faHouse, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
 import { Logo } from './brand/logo';
 import { ProfileStore } from './profile/profile.store';
+import { ThemeStore } from './theme/theme.store';
 
 @Component({
   selector: 'app-root',
@@ -13,6 +14,8 @@ import { ProfileStore } from './profile/profile.store';
 })
 export class App {
   private readonly profiles = inject(ProfileStore);
+  /** Created at start-up, so the chosen colour theme applies on every page. */
+  protected readonly themes = inject(ThemeStore);
 
   /** Tab bar icons (decorative: Font Awesome renders them with aria-hidden="true"). */
   protected readonly faHouse = faHouse;
