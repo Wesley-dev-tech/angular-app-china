@@ -11,7 +11,10 @@ built with **Angular 22** using **signals only** (no RxJS in the app code) and t
 
 _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 
-> Screenshots will be added here (Start, Mijn lot, Dierenriem).
+> Screenshots will be added here (Start, Mijn geluk, Dierenriem).
+
+**Live app:** _link follows after the first deploy_<br>
+**Repository:** _link follows after publishing_
 
 ## User story
 
@@ -21,42 +24,55 @@ _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 ## Features
 
 The layout is responsive and built on a 1200 px container. From 768 px wide (tablet and desktop)
-the menu sits in a sticky header; on phones it becomes a tab bar at the bottom.
+the menu sits in a sticky header; on phones it becomes a floating glass tab bar at the bottom, and
+you can swipe sideways to the next or previous tab (not on fields, the calendar or the suggestion
+list, and without motion when "reduce motion" is on).
 
-- **Start** (`/`): a short intro next to a form card on desktop, stacked on phones. Three fields
-  (name, birth date, city) and a GO button. Signal Forms with Dutch error messages; after a failed
-  GO the focus moves to the first field to fix. Your last details are filled in again when you
-  come back. The birth date uses our own **date picker** (`<app-date-picker>`): pick a year, a
-  month, then a day, fully usable with the keyboard (WAI-ARIA date picker pattern). Next to the
-  form, a **live preview of your result** (`<app-result-preview>`): the weather now in your city
-  (it follows the city as you type, asked once you pause for half a second), your animal with
-  the element of your birth year (e.g. Vuur-Tijger, Chinese year 1986, 火虎年), and your
-  element and force. It uses the same API
-  answers as Mijn lot, so the preview and the result always agree. Below, the **twelve
-  animals** of the current cycle in order (e.g. 2020 to 2031), each a link to its page. The page
-  always fills the screen up to the footer: no empty bands.
-- **Mijn lot** (`/horoscoop`), your result as a dashboard of cards:
-  - "Welkom &lt;name&gt;" with your age, and your **Chinese animal** with its picture, character
-    and pinyin, the name of your year (e.g. 金马年), its traits and lucky numbers. Born in January
-    or February before Chinese New Year? Then you get the animal of the year before;
-  - the **current weather**: temperature, feels like, humidity, wind, dew point, wind force
-    (Beaufort), and our own **animated
-    weather icon** (sun, clear night, partly cloudy by day and night, cloudy, rain, snow, fog,
-    wind, storm) that stands still when "reduce motion" is on. With it a **live clock** in the
-    time zone of the city, with the date in the Chinese calendar (农历, e.g. 丙午年十月廿四);
-  - a random **quote or characteristic** of your animal, with a button for a new one;
+- **Start** (`/`): a short intro next to a form card on desktop; on phones and tablets the
+  heading first, then your details, then the preview. Three fields (name, birth date, city) and a
+  GO button. Signal Forms with Dutch error messages; after a failed GO the focus moves to the first
+  field to fix. Your last details are filled in again when you come back, and **"Wissen"** (clear)
+  empties the form and forgets the saved profile.
+  - **Birth date**: type it (`dd-mm-jjjj`; the dashes are put in while you type, and `17/01/1987`
+    or `17.01.1987` work too) or pick it in our own **calendar** (`<app-date-picker>`): a year, a
+    month, then a day, fully usable with the keyboard (WAI-ARIA date picker pattern).
+  - **City**: suggestions while you type (`<app-city-field>`, from `/api/places`), with the Dutch
+    names of the Taalunie and always the country (`Aken, Duitsland`); a city that is not
+    suggested can still be typed freely.
+  - Next to the form, a **live preview of your result** (`<app-result-preview>`): the weather now
+    in your city, your animal with the element of your birth year (e.g. Vuur-Tijger, Chinese year
+    1986), and your element and force. It uses the same API answers as Mijn geluk, so the preview
+    and the result always agree.
+
+  Below, the **twelve animals** of the current cycle in order (e.g. 2020 to 2031), each a link to
+  its page. The page always fills the screen up to the footer: no empty bands.
+- **Mijn geluk** (`/horoscoop`), your result as a dashboard of cards:
+  - "Welkom &lt;name&gt;" with your age, and your **Chinese animal** with its seal, its character
+    before the pinyin, the element and animal of your birth year (e.g. Vuur-Tijger), its place in
+    the cycle, the next year of your animal, its fixed element and force, its years and traits.
+    Born in January or February before Chinese New Year? Then you get the animal of the year
+    before;
+  - the **current weather**: temperature, feels like, the low and high of today, humidity, dew
+    point, wind and wind force (Beaufort), and our own **animated weather icon** (sun, clear night,
+    partly cloudy by day and night, cloudy, rain, snow, fog, wind, storm) that stands still when
+    "reduce motion" is on. With it a **live clock** and the date in the time zone of the city;
+  - a random **quote** and a random **characteristic** of your animal, each in its own box with a
+    button for a new one;
   - the **element** (wood, fire, earth, metal, water) of your birth year, with its place in the
     cycle of the five elements, and its **force** (yin or yang), each with the rule behind it;
-  - a **share** card, and an **"Opnieuw"** (again) button back to the start.
+  - **"Delen"** (share) at the top and a **share** card, and **"Opnieuw"** (again), which forgets
+    the saved profile and goes back to an empty start.
 - **Shareable link**: everything is in the URL
   (`/horoscoop?name=...&birthDate=YYYY-MM-DD&city=...`), so a link opens the same result. Share it
   with the phone's own share sheet (Web Share API), copy it, or send it straight to WhatsApp,
-  Facebook or X.
-- **Dierenriem** (`/dierenriem`): a grid of the twelve animals, each card with its year in the
-  current cycle and the element and force of that year (Rat 2020: Metal, Yang). Pick one to see
-  its fixed element, force, traits, lucky numbers, years and a saying (there right away), in a
-  sticky panel next to the grid on desktop or below it on phones. The chosen animal is in the
-  URL (`?dier=snake`).
+  Facebook or LinkedIn.
+- **Dierenriem** (`/dierenriem`): a grid of the twelve animals, each tile with its year in the
+  current cycle and the element and force of that year (Rat 2020: Metal, Yang). Pointing at a
+  tile turns its seal over to show the animal. Pick one to see its fixed element, force, traits,
+  lucky numbers, years, a quote and a characteristic, in a card right below the grid. The chosen
+  animal is in the URL (`?dier=snake`).
+- **Footer** on every page: the logo, what the name means and the copyright; on phones a card
+  with its content centred.
 - **Own house style** on the coolors.co palette
   [Sunny Beach Day](https://coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51), all five colours in
   use: a seal with the character 吉 ("luck") as logo and favicon, the zodiac animals as seals with
@@ -136,12 +152,16 @@ remove them, so both are empty again.
     api/                     # API client and models (same shapes as the server)
     brand/                   # app name (BRAND), logo, animated weather icon, animal picture
     profile/                 # profile, validation and ProfileStore (localStorage)
-    start/                   # Start: intro and form
-    fortune/                 # Mijn lot: animal, weather and clock, saying, element and force
+    start/                   # Start: intro, form and preview
+    fortune/                 # Mijn geluk: animal, weather and clock, wisdom, element and force
+    pwa/                     # automatic updates of the installed app
     share/                   # share panel and share links
     zodiac/                  # Dierenriem: the twelve animals and the detail panel
     theme/                   # house style: colour roles from the palette, contrast
-    ui/date-picker/          # the accessible date picker
+    ui/date-picker/          # the birth date field: type it or pick it in the calendar
+    ui/city-field/           # the city field with suggestions (combobox)
+    ui/saying-box/           # a box with a quote or a characteristic
+    ui/swipe-tabs/           # swipe between the tabs on phones
   public/brand/              # jiri-mark.svg, jiri-icon-512.png
   server/
     src/
@@ -205,13 +225,13 @@ serves both the API and the built app (with an SPA fallback) on one port.
 ## Tests
 
 ```bash
-npm test          # Angular unit tests (Vitest): 78 tests in 12 files
-npm run test:api  # API tests (node:test) against a fake weather service: 39 tests
+npm test          # Angular unit tests (Vitest): 224 tests in 25 files
+npm run test:api  # API tests (node:test) against a fake weather service and geocoder: 96 tests
 ```
 
 The Angular tests include a check of every colour pair of the house style (`themes.spec.ts`),
-so a colour change cannot break the contrast. The API tests never call the real Visual Crossing, so they
-need no key.
+so a colour change cannot break the contrast. The API tests never call the real Visual Crossing
+or Open-Meteo, so they need no key and no network.
 
 ## REST API
 
@@ -255,6 +275,8 @@ Built to pass the AXE checks and WCAG 2.2 AA:
 - every page has its own `<h1>` and page title;
 - Chinese characters have `lang="zh-Hans"`; decorative characters and icons are `aria-hidden`;
 - form errors are linked to their field (`aria-describedby`, `aria-invalid`) and announced;
+- the city field follows the WAI-ARIA combobox pattern: arrow keys through the suggestions, Enter
+  to choose, Escape to close, and the number of suggestions is announced;
 - the date picker follows the WAI-ARIA date picker dialog pattern: arrow keys, Page Up/Down,
   Home/End, Enter and Escape, with focus back on the button when it closes;
 - colour contrast is at least AA. Colours that carry text are adjusted
@@ -308,10 +330,13 @@ a static site, the API as one Vercel Function under `/api`.
 
 1. Import the repository in Vercel (_Add New_, then _Project_), or run `vercel` in this folder. Leave
    the framework preset on **Other**; `vercel.json` does the rest.
-2. Add the environment variable **`VISUAL_CROSSING_API_KEY`** (_Settings_, then _Environment
-   Variables_) for Production and Preview. Without it, everything but the weather works.
-3. Deploy (`vercel --prod`, or from the dashboard). When the project is connected to the GitHub
-   repository, every push to `main` gives a new production deploy.
+2. The owner sets the environment variable **`VISUAL_CROSSING_API_KEY`** in the Vercel dashboard
+   (_Project Settings_, then _Environment Variables_), for Production and Preview, with their own
+   key from Visual Crossing. The key never goes into the repository or into `vercel.json`.
+   Without it, everything but the weather works.
+3. Redeploy (_Deployments_, then _Redeploy_ on the latest deploy, or `vercel --prod`): a new or
+   changed environment variable only counts for deploys made after it was set. When the project
+   is connected to the GitHub repository, every push to `main` gives a new production deploy.
 
 **What the build does** (`npm run build:vercel`, see
 [`scripts/vercel-build.mjs`](scripts/vercel-build.mjs))

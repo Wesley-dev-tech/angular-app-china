@@ -6,39 +6,56 @@ JiRi (吉日, _jí rì_, "geluksdag") is een kleine webapp: je vult je naam, geb
 en krijgt het huidige weer in je stad, je Chinese dierenriemteken, het element en yin of yang van
 je geboortejaar en een spreuk over je dier.
 
+**Live app:** _link volgt na de eerste deploy_<br>
+**Repository:** _link volgt na publicatie_
+
 De app is responsive en gebouwd op een container van 1200 px. Vanaf 768 px (tablet en desktop)
-staat het menu in een vaste header bovenaan, op een telefoon wordt het een tabbalk onderaan. Er
-zijn vier pagina's:
+staat het menu in een vaste header bovenaan, op een telefoon wordt het een zwevende glazen
+tabbalk onderaan. Daar kun je ook zijwaarts vegen naar de volgende of vorige tab (niet op velden,
+de kalender of de suggestielijst, en zonder beweging als "minder beweging" aanstaat). Er zijn
+drie pagina's:
 
 | Pagina     | Route         | Wat                                                                                     |
 | ---------- | ------------- | --------------------------------------------------------------------------------------- |
-| Start      | `/`           | Korte intro en een formulier met naam, geboortedatum en stad                            |
-| Mijn lot   | `/horoscoop`  | Je resultaat als dashboard: dier, weer met klok, spreuk, element en kracht, delen       |
-| Dierenriem | `/dierenriem` | De twaalf dieren in een raster, met een detailpaneel                                    |
+| Start      | `/`           | Korte intro, een formulier met naam, geboortedatum en stad, en een live voorbeeld       |
+| Mijn geluk | `/horoscoop`  | Je resultaat als dashboard: dier, weer met klok, wijsheid, element en kracht, delen     |
+| Dierenriem | `/dierenriem` | De twaalf dieren in een raster, met het gekozen dier in een kaart eronder               |
 
-- **Start:** op desktop staan de intro en de formulierkaart naast elkaar. De geboortedatum kies je
-  met een eigen datumkiezer (`<app-date-picker>`, in `src/app/ui/date-picker/`): eerst het jaar,
-  dan de maand, dan de dag. Hij werkt volledig met het toetsenbord volgens het WAI-ARIA-patroon
-  voor een datumkiezer en is een Signal Forms-`FormValueControl`, dus `[formField]` werkt erop.
-  Naast het formulier staat een **live voorbeeld van je resultaat** (`<app-result-preview>`): het
-  weer van nu in je stad (het volgt de stad terwijl je typt, opgevraagd zodra je een halve
-  seconde pauzeert), je dier met het element van je geboortejaar (bv. Vuur-Tijger, Chinees jaar
-  1986, 火虎年), en je element en kracht. Het
-  gebruikt dezelfde API-antwoorden als Mijn lot, dus voorbeeld en resultaat kloppen altijd met
-  elkaar. Eronder de **twaalf dieren** van de huidige cyclus op volgorde (bv. 2020 tot 2031),
-  elk met een link naar zijn pagina. De pagina vult altijd het scherm tot aan de footer: geen
-  lege banden.
-- **Mijn lot:** een dashboard van kaarten: je dier met afbeelding, jaarnaam (bv. 金马年),
-  eigenschappen en geluksgetallen; het weer (ook dauwpunt en windkracht in Beaufort) met eigen
-  geanimeerde SVG-weericonen en een live klok in de tijdzone van de stad, met de datum in de
-  Chinese kalender (农历); een spreuk met een knop voor een nieuwe; het element van je
-  geboortejaar met zijn plaats in de cyclus van de vijf elementen, en je kracht (yin of yang),
-  telkens met de regel erachter; en een kaart om te delen.
-- **Dierenriem:** elk kaartje in het raster toont zijn jaar in de huidige cyclus met het element
-  en de kracht van dat jaar (Rat 2020: Metaal, Yang). Kies een dier voor zijn vaste element,
-  kracht, eigenschappen, jaren en meteen een spreuk. Op desktop verschijnt de uitleg in een
-  paneel dat naast het raster blijft staan, op een telefoon eronder. Het gekozen dier staat in
-  de URL (`?dier=snake`).
+- **Start:** op desktop staan de intro en de formulierkaart naast elkaar; op gsm en tablet eerst
+  de kop, dan je gegevens, dan het voorbeeld. **"Wissen"** maakt het formulier leeg en vergeet
+  het bewaarde profiel.
+  - **Geboortedatum:** typ hem (`dd-mm-jjjj`; de streepjes komen er vanzelf bij, en ook
+    `17/01/1987` of `17.01.1987` werkt) of kies hem in de eigen **kalender**
+    (`<app-date-picker>`, in `src/app/ui/date-picker/`): eerst het jaar, dan de maand, dan de dag.
+    Hij werkt volledig met het toetsenbord volgens het WAI-ARIA-patroon voor een datumkiezer en is
+    een Signal Forms-`FormValueControl`, dus `[formField]` werkt erop.
+  - **Stad:** suggesties terwijl je typt (`<app-city-field>`, uit `/api/places`), met de
+    Nederlandse namen van de Taalunie en altijd het land erbij (`Aken, Duitsland`); een stad die
+    niet voorgesteld wordt, kun je gewoon zelf typen.
+  - Naast het formulier staat een **live voorbeeld van je resultaat** (`<app-result-preview>`):
+    het weer van nu in je stad, je dier met het element van je geboortejaar (bv. Vuur-Tijger,
+    Chinees jaar 1986), en je element en kracht. Het gebruikt dezelfde API-antwoorden als Mijn
+    geluk, dus voorbeeld en resultaat kloppen altijd met elkaar.
+
+  Eronder de **twaalf dieren** van de huidige cyclus op volgorde (bv. 2020 tot 2031), elk met een
+  link naar zijn pagina. De pagina vult altijd het scherm tot aan de footer: geen lege banden.
+- **Mijn geluk:** een dashboard van kaarten: je dier met zijn zegel, het teken voor de pinyin,
+  het element en dier van je geboortejaar (bv. Vuur-Tijger), zijn plaats in de cyclus, het
+  volgende jaar van je dier, zijn vaste element en kracht, jaren en eigenschappen; het weer (ook
+  de minimum en maximum van vandaag, dauwpunt en windkracht in Beaufort) met eigen geanimeerde
+  SVG-weericonen en een live klok met de datum in de tijdzone van de stad; een spreuk en een
+  eigenschap, elk in een eigen vak met een knop voor een nieuwe; het element van je geboortejaar
+  met zijn plaats in de cyclus van de vijf elementen, en je kracht (yin of yang), telkens met de
+  regel erachter; **"Delen"** bovenaan en een kaart om te delen (deelmenu van de telefoon, link
+  kopiëren, WhatsApp, Facebook of LinkedIn); en **"Opnieuw"**, dat het bewaarde profiel vergeet en
+  terugkeert naar een lege start.
+- **Dierenriem:** elk tegeltje in het raster toont zijn jaar in de huidige cyclus met het element
+  en de kracht van dat jaar (Rat 2020: Metaal, Yang); wijs je een tegel aan, dan draait het zegel
+  om naar het dier. Kies een dier voor zijn vaste element, kracht, eigenschappen,
+  geluksgetallen, jaren, een spreuk en een eigenschap, in een kaart vlak onder het raster. Het
+  gekozen dier staat in de URL (`?dier=snake`).
+- **Footer** op elke pagina: het logo, wat de naam betekent en het copyright; op een gsm als
+  kaart met de inhoud gecentreerd.
 
 Het resultaat staat volledig in de URL (`/horoscoop?name=...&birthDate=JJJJ-MM-DD&city=...`), dus je
 kunt een link gewoon delen. In `localStorage` (alleen op dit toestel) bewaart de app je laatste
@@ -84,12 +101,16 @@ op de start en "Opnieuw" op Mijn geluk verwijderen dat profiel, zodat beide weer
     api/                     # API-client en modellen (zelfde vormen als de server)
     brand/                   # appnaam (BRAND), logo, weericonen, dierenafbeeldingen
     profile/                 # profiel, validatie en ProfileStore (localStorage)
-    start/                   # Start: intro en formulier
-    fortune/                 # Mijn lot
+    start/                   # Start: intro, formulier en voorbeeld
+    fortune/                 # Mijn geluk
+    pwa/                     # automatische updates van de geïnstalleerde app
     share/                   # deelpaneel en deellinks
     zodiac/                  # Dierenriem
     theme/                   # huisstijl: kleurrollen uit het palet, contrast
-    ui/date-picker/          # de toegankelijke datumkiezer
+    ui/date-picker/          # het datumveld: typen of kiezen in de kalender
+    ui/city-field/           # het stadveld met suggesties (combobox)
+    ui/saying-box/           # een vak met een spreuk of een eigenschap
+    ui/swipe-tabs/           # vegen tussen de tabs op een gsm
   public/brand/              # jiri-mark.svg, jiri-icon-512.png
   server/
     src/
@@ -138,9 +159,13 @@ met een fallback naar `index.html` voor alle niet-API-routes.
 | ------------------ | --------------------------------------------------------------- |
 | `npm start`        | Angular-ontwikkelserver op poort 4200 (met API-proxy)           |
 | `npm run build`    | Productiebuild naar `dist/china-app/`                           |
-| `npm test`         | Unit tests van de Angular-app (Vitest): 78 tests in 12 bestanden |
+| `npm test`         | Unit tests van de Angular-app (Vitest): 224 tests in 25 bestanden |
 | `npm run api`      | Express-API in watch-modus, leest `server/.env`                 |
-| `npm run test:api` | Tests van de API (`node --test`): 39 tests                      |
+| `npm run test:api` | Tests van de API (`node --test`): 96 tests                      |
+| `npm run build:vercel` | Build voor Vercel in `.vercel/output` (zie onder)           |
+
+De API-tests roepen nooit de echte Visual Crossing of Open-Meteo aan, dus ze hebben geen sleutel
+en geen netwerk nodig.
 
 ## REST-API
 
@@ -195,6 +220,8 @@ De app moet slagen voor alle AXE-controles en voldoet aan WCAG 2.2 AA:
 - Chinese tekens hebben `lang="zh-Hans"`; decoratieve tekens en iconen zijn `aria-hidden`;
 - formulierfouten zijn gekoppeld aan hun veld en worden voorgelezen, en de focus is altijd
   zichtbaar;
+- het stadveld volgt het WAI-ARIA-patroon voor een combobox: pijltjes door de suggesties, Enter
+  om te kiezen, Escape om te sluiten, en het aantal suggesties wordt voorgelezen;
 - de datumkiezer volgt het WAI-ARIA-patroon: pijltjes, Page Up/Down, Home/End, Enter en Escape,
   en bij het sluiten gaat de focus terug naar de knop;
 - kleurcontrast haalt minstens AA (elk kleurpaar is gemeten en getest, zie de
@@ -247,8 +274,8 @@ De app (Angular) en de API (Express) draaien samen op één Vercel-project: de A
 **Eenmalig instellen**
 
 1. Importeer de repository in Vercel (_Add New_ en dan _Project_). Laat _Framework Preset_ op **Other** staan; `vercel.json` regelt de rest.
-2. Voeg bij _Settings_ onder _Environment Variables_ de variabele **`VISUAL_CROSSING_API_KEY`** toe (je sleutel van Visual Crossing), voor Production én Preview. Zonder sleutel werkt alles behalve het weer.
-3. Deploy. Elke push naar `main` geeft daarna een nieuwe productie-deploy, elke andere branch een preview.
+2. De eigenaar zet zelf in het Vercel-dashboard, bij _Project Settings_ onder _Environment Variables_, de variabele **`VISUAL_CROSSING_API_KEY`** (de eigen sleutel van Visual Crossing), voor Production én Preview. De sleutel komt nooit in de repository of in `vercel.json`. Zonder sleutel werkt alles behalve het weer.
+3. Deploy daarna opnieuw (_Deployments_, dan _Redeploy_ bij de laatste deploy, of `vercel --prod`): een nieuwe of gewijzigde omgevingsvariabele geldt pas voor deploys die erna gemaakt worden. Elke push naar `main` geeft daarna een nieuwe productie-deploy, elke andere branch een preview.
 
 **Wat de build doet** (`npm run build:vercel`, zie `scripts/vercel-build.mjs`)
 
