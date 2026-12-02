@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ChinaApi, errorMessage } from '../api/china-api';
 import { ageOn, isoDay, profileFromParams } from '../profile/profile';
 import { ProfileStore } from '../profile/profile.store';
+import { SharePanel } from '../share/share-panel';
 import { AnimalCard } from './animal-card';
 import { ElementForce } from './element-force';
 import { SayingBubble } from './saying-bubble';
@@ -16,7 +17,7 @@ const longDate = new Intl.DateTimeFormat('nl-BE', { dateStyle: 'long', timeZone:
  */
 @Component({
   selector: 'app-fortune-page',
-  imports: [RouterLink, WeatherCard, AnimalCard, SayingBubble, ElementForce],
+  imports: [RouterLink, WeatherCard, AnimalCard, SayingBubble, ElementForce, SharePanel],
   templateUrl: './fortune-page.html',
   styleUrl: './fortune-page.css',
 })
@@ -63,6 +64,13 @@ export class FortunePage {
   });
   protected readonly initial = computed(() => this.profile()?.name.charAt(0).toUpperCase() ?? '');
 
+  /** The first line of a shared message. */
+  protected readonly headline = computed(() => {
+    const p = this.profile();
+    const h = this.current();
+    if (!p || !h) return undefined;
+    return `${p.name} is een ${h.animal.name} ${h.animal.emoji} (${h.animal.hanzi})`;
+  });
 
   constructor() {
     // A good link (also one that was shared with you) becomes "Mijn lot" and fills the form.
