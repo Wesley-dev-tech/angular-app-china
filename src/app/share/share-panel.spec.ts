@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PAGE_LOADER } from '../pwa/app-updates';
 import { FACEBOOK_APP_ID } from './share-links';
-import { SharePanel } from './share-panel';
+import { APP_WAIT_MS, SharePanel } from './share-panel';
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
@@ -47,8 +47,10 @@ describe('SharePanel', () => {
   afterEach(() => {
     Reflect.deleteProperty(navigator, 'clipboard');
     Reflect.deleteProperty(navigator, 'userAgent');
+    delete (document as { visibilityState?: unknown }).visibilityState;
     pages.load.mockClear();
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it('puts all buttons in one row, the networks last', () => {
@@ -144,24 +146,14 @@ describe('SharePanel', () => {
     expect(root.querySelector('.manual')).toBeNull();
   });
 
-  it('Messenger on a phone: shows the link to copy by hand when copying is not allowed', async () => {
-    stub('userAgent', IPHONE);
-    stub('clipboard', { writeText: vi.fn().mockRejectedValue(new Error('denied')) });
-    const fixture = create();
-    const root = fixture.nativeElement as HTMLElement;
+  /** The page goes to the background, as it does when another app opens over it. */
+  function toBackground(): void {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
 
-    messengerButton(root).click();
-    await settle(fixture);
-
-    expect(pages.load).toHaveBeenCalledTimes(1);
-    expect(root.querySelector('.status')?.textContent).toContain('Messenger opent');
-    expect(root.querySelector('.status')?.classList.contains('failed')).toBe(false);
-    expect(root.querySelector<HTMLInputElement>('.manual')?.value).toContain(
-      '/horoscoop?name=Wesley',
-    );
-  });
-
-  it('Messenger on a phone: opens the app with the link and keeps a way out', async () => {
+  it('Messenger on a phone: opens the app with the link and says nothing when it opens', async () => {
+    vi.useFakeTimers();
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     stub('userAgent', IPHONE);
     stub('clipboard', { writeText: vi.fn().mockResolvedValue(undefined) });
@@ -176,7 +168,78 @@ describe('SharePanel', () => {
     expect(address).toMatch(/^fb-messenger:\/\/share\/\?link=/);
     expect(decodeURIComponent(address)).toContain('/horoscoop?name=Wesley');
     expect(open).not.toHaveBeenCalled();
-    expect(root.querySelector('.status')?.textContent).toContain('Messenger opent');
+    expect(root.querySelector('.status')?.textContent?.trim()).toBe('');
+
+    // Messenger takes over: this page goes to the background, and stays silent afterwards.
+    toBackground();
+    vi.advanceTimersByTime(APP_WAIT_MS * 2);
+    fixture.detectChanges();
+
+    expect(root.querySelector('.status')?.textContent?.trim()).toBe('');
+    expect(root.querySelector('.manual')).toBeNull();
+  });
+
+  it('Messenger on a phone: tells where the link is when the app does not open', async () => {
+    vi.useFakeTimers();
+    stub('userAgent', IPHONE);
+    stub('clipboard', { writeText: vi.fn().mockResolvedValue(undefined) });
+    const fixture = create();
+    const root = fixture.nativeElement as HTMLElement;
+
+    messengerButton(root).click();
+    await settle(fixture);
+    vi.advanceTimersByTime(APP_WAIT_MS - 1);
+    fixture.detectChanges();
+    expect(root.querySelector('.status')?.textContent?.trim()).toBe('');
+
+    vi.advanceTimersByTime(1);
+    fixture.detectChanges();
+
+    expect(root.querySelector('.status')?.textContent).toContain('Opent Messenger niet?');
+    expect(root.querySelector('.status')?.textContent).toContain('De link is gekopieerd');
     expect(root.querySelector('.status')?.classList.contains('failed')).toBe(false);
+    expect(root.querySelector('.manual')).toBeNull();
+  });
+
+  it('Messenger on a phone: takes the message away when the app opens after all', async () => {
+    vi.useFakeTimers();
+    stub('userAgent', IPHONE);
+    stub('clipboard', { writeText: vi.fn().mockResolvedValue(undefined) });
+    const fixture = create();
+    const root = fixture.nativeElement as HTMLElement;
+
+    messengerButton(root).click();
+    await settle(fixture);
+    vi.advanceTimersByTime(APP_WAIT_MS);
+    fixture.detectChanges();
+    expect(root.querySelector('.status')?.textContent).toContain('Opent Messenger niet?');
+
+    // E.g. the browser asked "Open in Messenger?" and the answer took a while.
+    toBackground();
+    fixture.detectChanges();
+
+    expect(root.querySelector('.status')?.textContent?.trim()).toBe('');
+  });
+
+  it('Messenger on a phone: shows the link to copy by hand when the app does not open and copying is not allowed', async () => {
+    vi.useFakeTimers();
+    stub('userAgent', IPHONE);
+    stub('clipboard', { writeText: vi.fn().mockRejectedValue(new Error('denied')) });
+    const fixture = create();
+    const root = fixture.nativeElement as HTMLElement;
+
+    messengerButton(root).click();
+    await settle(fixture);
+    expect(pages.load).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('.manual')).toBeNull();
+
+    vi.advanceTimersByTime(APP_WAIT_MS);
+    fixture.detectChanges();
+
+    expect(root.querySelector('.status')?.textContent).toContain('Opent Messenger niet?');
+    expect(root.querySelector('.status')?.classList.contains('failed')).toBe(false);
+    expect(root.querySelector<HTMLInputElement>('.manual')?.value).toContain(
+      '/horoscoop?name=Wesley',
+    );
   });
 });

@@ -23,14 +23,21 @@ import { MessengerOutcome, ShareService } from './share.service';
 /**
  * What the line under the buttons says after "Messenger":
  * - `paste`: Facebook opened and the link is on the clipboard, to paste in a chat (computer).
- * - `app`: the Messenger app opens; the link is on the clipboard too, in case it does not.
- * - `app-manual`: the app opens, but copying failed: the field with the link is the way out.
+ * - `app`: the Messenger app did not open; the link is on the clipboard, to paste in a chat.
+ * - `app-manual`: the app did not open and copying failed: the field with the link is the way out.
  * - `failed`: Facebook opened without the link and copying failed: select it in the field.
  */
 type Note = 'idle' | 'paste' | 'app' | 'app-manual' | 'failed';
 
 /** How long a message that needs no action stays (two short sentences to read). */
 const NOTE_MS = 8000;
+
+/**
+ * How long the page waits for the Messenger app on a phone. An app that opens puts this page in
+ * the background well within this time, and then nothing is said: it worked. Only a page that is
+ * still in front after it (no Messenger on the device) tells where the link is.
+ */
+export const APP_WAIT_MS = 2500;
 
 /**
  * Share the result: the details are in the link (query params), so whoever opens it sees the
@@ -40,6 +47,7 @@ const NOTE_MS = 8000;
 @Component({
   selector: 'app-share-panel',
   imports: [FaIconComponent],
+  host: { '(document:visibilitychange)': 'onVisibility()' },
   template: `
     <section #card class="card share" aria-labelledby="share-title" tabindex="-1">
       <div class="intro">
@@ -99,10 +107,10 @@ const NOTE_MS = 8000;
               Link gekopieerd. Plak hem in je gesprek op Messenger.
             }
             @case ('app') {
-              Messenger opent. Lukt dat niet? De link is ook gekopieerd: plak hem in een gesprek.
+              Opent Messenger niet? De link is gekopieerd: plak hem in een gesprek.
             }
             @case ('app-manual') {
-              Messenger opent. Lukt dat niet? Kopieer dan de link hieronder.
+              Opent Messenger niet? Kopieer dan de link hieronder.
             }
             @case ('failed') {
               Kopiëren lukte niet. Selecteer de link hieronder en plak hem in Messenger.
@@ -273,9 +281,16 @@ export class SharePanel {
   });
 
   private resetTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Runs while the page waits to see whether the Messenger app opens (APP_WAIT_MS). */
+  private appTimer: ReturnType<typeof setTimeout> | undefined;
+  /** True once the page went to the background after "Messenger": the app took over. */
+  private leftForApp = false;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.resetTimer));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.resetTimer);
+      clearTimeout(this.appTimer);
+    });
   }
 
   /** Scroll the card into view and move the keyboard focus to it (the "Delen" button above). */
@@ -292,7 +307,28 @@ export class SharePanel {
   }
 
   protected async messenger(): Promise<void> {
+    this.leftForApp = false;
+    clearTimeout(this.appTimer);
     const note = noteFor(await this.sharer.messenger(this.message()));
+    if (note !== 'app' && note !== 'app-manual') return this.show(note);
+    // On a phone: say nothing while Messenger opens. Only when this page is still in front after
+    // a moment (no Messenger here) does it tell where the link is.
+    this.show('idle');
+    if (this.leftForApp) return;
+    this.appTimer = setTimeout(() => {
+      if (!this.leftForApp && this.document.visibilityState !== 'hidden') this.show(note);
+    }, APP_WAIT_MS);
+  }
+
+  /** The page went to the background: Messenger opened, so there is nothing left to say. */
+  protected onVisibility(): void {
+    if (this.document.visibilityState !== 'hidden') return;
+    this.leftForApp = true;
+    clearTimeout(this.appTimer);
+    if (this.note() === 'app' || this.note() === 'app-manual') this.show('idle');
+  }
+
+  private show(note: Note): void {
     this.note.set(note);
     clearTimeout(this.resetTimer);
     // A message with the field under it stays: the link in it is still needed.
