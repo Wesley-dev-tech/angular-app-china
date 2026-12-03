@@ -10,16 +10,32 @@ import {
   viewChild,
 } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faFacebookF, faLinkedinIn, faWhatsapp } from '@fortawesome/free-brands-svg-icons';
-import { faLink, faShareNodes } from '@fortawesome/free-solid-svg-icons';
+import {
+  faFacebookF,
+  faFacebookMessenger,
+  faLinkedinIn,
+  faWhatsapp,
+} from '@fortawesome/free-brands-svg-icons';
+import { faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { Profile } from '../profile/profile';
-import { ShareService } from './share.service';
+import { MessengerOutcome, ShareService } from './share.service';
 
-type CopyState = 'idle' | 'copied' | 'failed';
+/**
+ * What the line under the buttons says after "Messenger":
+ * - `paste`: Facebook opened and the link is on the clipboard, to paste in a chat (computer).
+ * - `app`: the Messenger app opens; the link is on the clipboard too, in case it does not.
+ * - `app-manual`: the app opens, but copying failed: the field with the link is the way out.
+ * - `failed`: Facebook opened without the link and copying failed: select it in the field.
+ */
+type Note = 'idle' | 'paste' | 'app' | 'app-manual' | 'failed';
+
+/** How long a message that needs no action stays (two short sentences to read). */
+const NOTE_MS = 8000;
 
 /**
  * Share the result: the details are in the link (query params), so whoever opens it sees the
- * same screen. The phone's own share sheet when there is one, else copy, WhatsApp, Facebook, LinkedIn.
+ * same screen. The phone's own share sheet when there is one, then Messenger, WhatsApp, Facebook
+ * and LinkedIn.
  */
 @Component({
   selector: 'app-share-panel',
@@ -35,8 +51,8 @@ type CopyState = 'idle' | 'copied' | 'failed';
       </div>
 
       <div class="tools">
-        <!-- One row of equal buttons with icon and text. Where the card is too narrow for
-             "Link kopiëren", all buttons show only their icon; the text stays in their name. -->
+        <!-- One row of equal buttons with icon and text. Where the card is too narrow for the
+             text, all buttons show only their icon; the text stays in their name. -->
         <div class="actions" [class.four]="!canShare">
           @if (canShare) {
             <button type="button" class="btn btn-primary" title="Delen" (click)="share()">
@@ -44,17 +60,22 @@ type CopyState = 'idle' | 'copied' | 'failed';
               <span class="label">Delen</span>
             </button>
           }
-          <!-- Without the share sheet, copying the link is the main action. -->
+          <!-- Messenger has no share address that works everywhere, so it is a button: the app
+               on a phone, Facebook in a new window on a computer. Without the share sheet it is
+               the main action. -->
           <button
             type="button"
             class="btn"
             [class.btn-primary]="!canShare"
             [class.btn-secondary]="canShare"
-            title="Link kopiëren"
-            (click)="copy()"
+            title="Delen via Messenger"
+            [attr.aria-label]="
+              onPhone ? 'Delen via Messenger' : 'Delen via Messenger (opent in een nieuw venster)'
+            "
+            (click)="messenger()"
           >
-            <fa-icon [icon]="faLink" />
-            <span class="label">Link kopiëren</span>
+            <fa-icon [icon]="faFacebookMessenger" />
+            <span class="label">Messenger</span>
           </button>
           @for (net of networks(); track net.name) {
             <!-- The name holds the visible text word for word (WCAG 2.5.3, label in name). -->
@@ -72,17 +93,23 @@ type CopyState = 'idle' | 'copied' | 'failed';
           }
         </div>
 
-        <p class="status" role="status" [class.failed]="copyState() === 'failed'">
-          @switch (copyState()) {
-            @case ('copied') {
-              Gekopieerd! Plak de link waar je wil.
+        <p class="status" role="status" [class.failed]="note() === 'failed'">
+          @switch (note()) {
+            @case ('paste') {
+              Link gekopieerd. Plak hem in je gesprek op Messenger.
+            }
+            @case ('app') {
+              Messenger opent. Lukt dat niet? De link is ook gekopieerd: plak hem in een gesprek.
+            }
+            @case ('app-manual') {
+              Messenger opent. Lukt dat niet? Kopieer dan de link hieronder.
             }
             @case ('failed') {
-              Kopiëren lukte niet. Selecteer de link hieronder.
+              Kopiëren lukte niet. Selecteer de link hieronder en plak hem in Messenger.
             }
           }
         </p>
-        @if (copyState() === 'failed') {
+        @if (note() === 'failed' || note() === 'app-manual') {
           <input
             class="input manual"
             type="text"
@@ -119,7 +146,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
       font-size: 0.9375rem;
       max-width: 60ch;
     }
-    /* The buttons, then the copy message and the manual field, 12px apart. */
+    /* The buttons, then the message about Messenger and the manual field, 12px apart. */
     .tools {
       display: grid;
       gap: 12px;
@@ -158,9 +185,10 @@ type CopyState = 'idle' | 'copied' | 'failed';
         gap: 12px;
       }
     }
-    /* Icon (15px) and text in every button once a column fits the longest text, "Link
-       kopiëren", on one line (about 147px with 12px padding; "WhatsApp" needs about 124px):
-       from 53rem with five columns, from 43rem with four. */
+    /* Icon (15px) and text in every button once a column is about 147px wide: from 53rem with
+       five columns, from 43rem with four. That width was measured for "Link kopiëren", the
+       button "Messenger" took the place of, so every text of today fits on one line with room
+       to spare ("WhatsApp" needs about 124px). */
     @container (min-width: 53rem) {
       .actions .label {
         position: static;
@@ -220,10 +248,12 @@ export class SharePanel {
   private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');
 
   protected readonly faShareNodes = faShareNodes;
-  protected readonly faLink = faLink;
+  protected readonly faFacebookMessenger = faFacebookMessenger;
 
   protected readonly canShare = this.sharer.canShare();
-  protected readonly copyState = signal<CopyState>('idle');
+  /** On a phone Messenger is the app; on a computer it opens a new window (said in its name). */
+  protected readonly onPhone = this.sharer.onPhone();
+  protected readonly note = signal<Note>('idle');
 
   /** Title, text and link of this result (the same as "Delen" in the page head uses). */
   private readonly message = computed(() => this.sharer.message(this.profile(), this.headline()));
@@ -261,11 +291,20 @@ export class SharePanel {
     await this.sharer.share(this.message());
   }
 
-  protected async copy(): Promise<void> {
-    this.copyState.set((await this.sharer.copy(this.url())) ? 'copied' : 'failed');
+  protected async messenger(): Promise<void> {
+    const note = noteFor(await this.sharer.messenger(this.message()));
+    this.note.set(note);
     clearTimeout(this.resetTimer);
-    if (this.copyState() === 'copied') {
-      this.resetTimer = setTimeout(() => this.copyState.set('idle'), 4000);
+    // A message with the field under it stays: the link in it is still needed.
+    if (note === 'paste' || note === 'app') {
+      this.resetTimer = setTimeout(() => this.note.set('idle'), NOTE_MS);
     }
   }
+}
+
+/** Facebook's own dialog holds the link: nothing to say. Else: where the link is now. */
+function noteFor({ kind, copied }: MessengerOutcome): Note {
+  if (kind === 'dialog') return 'idle';
+  if (kind === 'app') return copied ? 'app' : 'app-manual';
+  return copied ? 'paste' : 'failed';
 }
