@@ -428,7 +428,7 @@ main {
 }
 
 /* Footer: one row on the page container: logo, meaning of the name, copyright. Every item is on
-   the same baseline as the wordmark; below 1120px it stacks, left aligned (a card on phones). */
+   the same baseline as the wordmark; below 1240px it stacks, left aligned (a card on phones). */
 .site-footer {
   width: 100%;
   border-top: 1px solid var(--line);
@@ -454,8 +454,9 @@ main {
 }
 
 /*
- * Copyright and credit side by side, a thin divider in the gap between them. If the two do not
- * fit on one line, the credit wraps and its divider falls outside the clipped box.
+ * Copyright, credit and the link to the privacy policy side by side, a thin divider in the gaps
+ * between them. A part that does not fit on the line wraps, and its divider falls outside the
+ * clipped box.
  */
 .copyright {
   display: flex;
@@ -523,8 +524,8 @@ main {
     text-wrap: balance;
   }
 
-  /* Below a line over the whole width of the card: copyright and credit centred on one row, or
-     under each other where they do not fit. */
+  /* Below a line over the whole width of the card: copyright, credit and privacy link centred on
+     one row, or under each other where they do not fit. */
   .copyright {
     align-self: stretch;
     flex-direction: column;
@@ -540,7 +541,8 @@ main {
     content: none;
   }
 
-  /* One row as soon as both fit with 12px between them (measured: 263px of text). */
+  /* A row as soon as copyright and credit fit with 12px between them (measured: 263px of text).
+     The privacy link joins them where there is room, else it wraps to a centred line of its own. */
   @container footer (min-width: 276px) {
     .copyright {
       flex-direction: row;
@@ -549,8 +551,9 @@ main {
   }
 }
 
-/* One row from 1120px: the widest that the three parts need on one line (1103px). */
-@media (min-width: 1120px) {
+/* One row from 1240px. Logo, meaning and copyright needed 1103px on one line; the privacy link
+   added a divider and one short word (about 75px), and the rest is room to spare. */
+@media (min-width: 1240px) {
   .footer-inner {
     flex-direction: row;
     align-items: center;

@@ -189,6 +189,8 @@ There is no account and no login. Your last details (name, birth date and city) 
 
 A link you share holds the name, birth date and city, so whoever gets the link can read them.
 
+The site has the same in its [privacy policy](https://angular-app-china.vercel.app/privacy.html), in Dutch and English. It is a static page (`public/privacy.html`), so it reads without JavaScript.
+
 ## How it was made
 
 I made the decisions and approved every step. The code was written together with Claude (Anthropic) as an AI assistant. Nothing was committed or published without my approval.

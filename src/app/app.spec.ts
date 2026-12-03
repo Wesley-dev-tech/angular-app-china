@@ -124,16 +124,25 @@ describe('App', () => {
 
     expect(footer?.textContent).toContain(`© ${new Date().getFullYear()} ${BRAND.latin}`);
     expect(footer?.textContent).toContain(BRAND.meaning);
-    // Two parts with a CSS divider, no separator character in the text.
+    // Three parts with a CSS divider, no separator character in the text.
     expect(footer?.querySelector('.copyright')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      `© ${new Date().getFullYear()} ${BRAND.latin} Designed by Wesley Bogaerts`,
+      `© ${new Date().getFullYear()} ${BRAND.latin} Designed by Wesley Bogaerts Privacy`,
     );
+  });
+
+  it('links to the privacy policy in the footer, a static page outside the router', async () => {
+    const links = [...(await render()).querySelectorAll<HTMLAnchorElement>('footer a')];
+
+    expect(links).toHaveLength(1);
+    expect(links[0]!.textContent?.trim()).toBe('Privacy');
+    expect(links[0]!.getAttribute('href')).toBe('/privacy.html');
+    expect(links[0]!.closest('.copyright')).not.toBeNull();
   });
 
   it('explains the name in the footer, in one row without links', async () => {
     const footer = (await render()).querySelector('footer');
 
-    expect(footer?.querySelector('a')).toBeNull();
+    expect(footer?.querySelector('.tagline a')).toBeNull();
     expect(footer?.querySelector('.tagline [lang="zh-Hans"]')?.textContent).toBe(BRAND.hanzi);
     const tagline = footer?.querySelector('.tagline')?.textContent?.replace(/\s+/g, ' ');
     expect(tagline).toContain(`${BRAND.pinyin} is Chinees voor "${BRAND.meaning}".`);

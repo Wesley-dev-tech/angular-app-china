@@ -1,0 +1,330 @@
+<!doctype html>
+<!--
+  The privacy policy of JiRi: a static page, not an Angular route, so it is complete without
+  JavaScript (crawlers and reviewers read it as it is) and never falls back to index.html.
+  Its styles are inline, in the house style of src/styles.css (docs/huisstijl.md). Keep the
+  facts in step with the "Privacy" section of the README.
+-->
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <title>Privacybeleid | 吉日 JiRi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Privacybeleid van JiRi: welke gegevens de app gebruikt, waar ze blijven en hoe je ze wist."
+    />
+    <meta name="theme-color" content="#fcf8ed" />
+    <link rel="canonical" href="https://angular-app-china.vercel.app/privacy.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <style>
+      :root {
+        --bg: #fcf8ed;
+        --surface: #ffffff;
+        --text: #264653;
+        --text-2: #61737a;
+        --line: #e5e9ea;
+        --primary-ink: #217a6f;
+        --focus: #2a9d8f;
+        --font:
+          'Nunito Sans Variable', 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
+          sans-serif;
+        --font-display:
+          'Outfit Variable', 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: clamp(16px, 4vw, 40px);
+        padding-bottom: calc(clamp(16px, 4vw, 40px) + env(safe-area-inset-bottom));
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        color: var(--text);
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .brand img {
+        display: block;
+      }
+      .card {
+        margin-top: 16px;
+        padding: clamp(20px, 4vw, 28px);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--surface);
+      }
+      .card + .card {
+        margin-top: 24px;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.015em;
+      }
+      h1 {
+        font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
+      }
+      h2,
+      h3 {
+        margin: 28px 0 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.015em;
+        font-size: 1.25rem;
+      }
+      h2.title {
+        margin-top: 0;
+        font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
+      }
+      p,
+      ul {
+        margin: 12px 0 0;
+      }
+      ul {
+        padding-left: 1.25rem;
+      }
+      li + li {
+        margin-top: 6px;
+      }
+      .meta {
+        color: var(--text-2);
+        font-size: 0.9375rem;
+      }
+      a {
+        color: var(--primary-ink);
+        text-underline-offset: 2px;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+      .back {
+        display: inline-block;
+        margin-top: 24px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="/">
+          <img src="/brand/jiri-mark.svg" alt="" width="32" height="32" />
+          <span><span lang="zh-Hans">吉日</span> JiRi</span>
+        </a>
+      </header>
+
+      <main>
+        <article class="card">
+          <h1>Privacybeleid</h1>
+          <p class="meta">Laatst bijgewerkt op 3 december 2026.</p>
+
+          <p>
+            JiRi toont het weer en je Chinese horoscoop. Hieronder lees je welke gegevens de app
+            daarvoor gebruikt, waar ze blijven en hoe je ze wist.
+          </p>
+
+          <h2>In het kort</h2>
+          <ul>
+            <li>Er is geen account en geen login.</li>
+            <li>Er zijn geen advertenties, geen statistieken en geen volgcookies.</li>
+            <li>
+              Je gegevens worden niet verkocht en niet gebruikt om een profiel van je te maken.
+            </li>
+            <li>JiRi houdt geen bestand of databank met je gegevens bij.</li>
+          </ul>
+
+          <h2>Welke gegevens</h2>
+          <p>
+            Alleen wat je zelf invult: je naam, je geboortedatum en je stad. Met je geboortedatum
+            berekent JiRi je Chinese dier, met je stad haalt JiRi het weer op en je naam staat in de
+            titel van je resultaat.
+          </p>
+
+          <h2>Waar ze blijven</h2>
+          <p>
+            Je laatste gegevens staan in je eigen browser (localStorage), alleen op het toestel
+            waarop je ze invulde. Zo zijn ze er nog bij je volgende bezoek. Om ook zonder verbinding
+            te werken, bewaart de app antwoorden van de API (het weer van je stad, het dier bij je
+            geboortedatum) tot 7 dagen in diezelfde browser. JiRi plaatst zelf geen cookies.
+          </p>
+
+          <h2>Wat je toestel verlaat</h2>
+          <ul>
+            <li>
+              <strong>Je stad</strong>, of wat je al typte in het veld, gaat naar de JiRi API. Die
+              vraagt de plaats op bij Open-Meteo en het weer bij Visual Crossing. De API onthoudt
+              zo'n antwoord even (het weer 10 minuten, een plaats een dag), zonder te weten wie het
+              vroeg.
+            </li>
+            <li>
+              <strong>Je geboortedatum</strong> gaat naar de JiRi API, die zelf je dier berekent.
+            </li>
+            <li><strong>Je naam</strong> wordt niet naar de API gestuurd.</li>
+            <li>
+              De app en de API draaien bij Vercel. Zoals elke webserver ziet Vercel bij een verzoek
+              technische gegevens, zoals je IP-adres en het opgevraagde adres. Open je een resultaat
+              via een link, dan staan je naam, geboortedatum en stad in dat adres.
+            </li>
+            <li>
+              Lettertypes en iconen zitten in de app zelf. Er wordt niets geladen van Google of een
+              andere dienst.
+            </li>
+          </ul>
+
+          <h2>Delen</h2>
+          <p>
+            Een link die je deelt bevat je naam, geboortedatum en stad. Wie de link krijgt, kan ze
+            lezen. Delen gebeurt alleen als je zelf op een deelknop tikt (het deelmenu van je
+            toestel, Messenger, WhatsApp, Facebook of LinkedIn). Vanaf dan gelden de voorwaarden van
+            die dienst. JiRi gebruikt geen Facebook Login en leest niets uit je account bij die
+            diensten.
+          </p>
+
+          <h2 id="verwijderen">Je gegevens wissen</h2>
+          <ul>
+            <li>
+              Kies <strong>Wissen</strong> op de startpagina of <strong>Opnieuw</strong> op de
+              pagina Mijn geluk. Je naam, geboortedatum en stad zijn dan uit de app.
+            </li>
+            <li>
+              Wis de websitegegevens van JiRi in je browser. Dan zijn ook de bewaarde antwoorden van
+              de API weg.
+            </li>
+          </ul>
+          <p>
+            JiRi houdt zelf geen bestand met je gegevens bij, dus er valt bij JiRi niets anders te
+            verwijderen. Een link die je al deelde, blijft staan bij wie hem kreeg. Vraag die
+            persoon om het bericht te verwijderen.
+          </p>
+
+          <h2>Contact</h2>
+          <p>
+            JiRi is gemaakt door Wesley Bogaerts. Heb je een vraag over je gegevens, mail dan naar
+            <a href="mailto:wesleybogaerts@hotmail.com">wesleybogaerts@hotmail.com</a>.
+          </p>
+        </article>
+
+        <article class="card" lang="en">
+          <h2 class="title">Privacy policy (English)</h2>
+          <p class="meta">Last updated on 3 December 2026.</p>
+
+          <p>
+            JiRi shows the weather and your Chinese horoscope. This is what the app uses for that,
+            where it stays and how you erase it.
+          </p>
+
+          <h3>In short</h3>
+          <ul>
+            <li>There is no account and no login.</li>
+            <li>There are no ads, no analytics and no tracking cookies.</li>
+            <li>Your details are not sold and not used to build a profile of you.</li>
+            <li>JiRi keeps no file or database with your details.</li>
+          </ul>
+
+          <h3>What is used</h3>
+          <p>
+            Only what you enter yourself: your name, your birth date and your city. The birth date
+            gives your Chinese animal, the city gives the weather, and your name is shown in the
+            title of your result.
+          </p>
+
+          <h3>Where it stays</h3>
+          <p>
+            Your last details are kept in your own browser (localStorage), on that device only, so
+            they are still there on your next visit. To work without a connection too, the app keeps
+            answers of the API (the weather of your city, the animal of your birth date) in that
+            same browser for up to 7 days. JiRi sets no cookies of its own.
+          </p>
+
+          <h3>What leaves your device</h3>
+          <ul>
+            <li>
+              <strong>Your city</strong>, or what you typed so far, goes to the JiRi API, which
+              looks up the place at Open-Meteo and the weather at Visual Crossing. The API remembers
+              such an answer for a while (the weather 10 minutes, a place one day), without knowing
+              who asked.
+            </li>
+            <li>
+              <strong>Your birth date</strong> goes to the JiRi API, which computes the animal
+              itself.
+            </li>
+            <li><strong>Your name</strong> is not sent to the API.</li>
+            <li>
+              The app and the API are hosted by Vercel. Like any web server, Vercel sees technical
+              data with a request, such as your IP address and the address that was asked for. When
+              you open a result from a link, your name, birth date and city are part of that
+              address.
+            </li>
+            <li>
+              Fonts and icons come with the app. Nothing is loaded from Google or another service.
+            </li>
+          </ul>
+
+          <h3>Sharing</h3>
+          <p>
+            A link you share holds your name, birth date and city, so whoever gets it can read them.
+            Sharing only happens when you press a share button yourself (the share sheet of your
+            device, Messenger, WhatsApp, Facebook or LinkedIn). From then on the terms of that
+            service apply. JiRi does not use Facebook Login and reads nothing from your account with
+            those services.
+          </p>
+
+          <h3 id="delete">Erase your details</h3>
+          <ul>
+            <li>
+              Choose <strong lang="nl">Wissen</strong> on the start page or
+              <strong lang="nl">Opnieuw</strong> on the page <span lang="nl">Mijn geluk</span>. Your
+              name, birth date and city are then gone from the app.
+            </li>
+            <li>
+              Clear the site data of JiRi in your browser. That also removes the stored answers of
+              the API.
+            </li>
+          </ul>
+          <p>
+            JiRi keeps no file with your details, so there is nothing else to delete at JiRi. A link
+            you already shared stays with whoever got it. Ask that person to delete the message.
+          </p>
+
+          <h3>Contact</h3>
+          <p>
+            JiRi is made by Wesley Bogaerts. For a question about your details, mail
+            <a href="mailto:wesleybogaerts@hotmail.com">wesleybogaerts@hotmail.com</a>.
+          </p>
+        </article>
+
+        <a class="back" href="/">Terug naar JiRi</a>
+      </main>
+    </div>
+  </body>
+</html>

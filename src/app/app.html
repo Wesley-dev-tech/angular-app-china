@@ -93,10 +93,12 @@
       }}</span>
       is Chinees voor "{{ brand.meaning }}". Elke dag je weer en je Chinese horoscoop op één plek.
     </p>
-    <!-- Two parts with a thin divider between them (&ngsp; keeps a space for screen readers). -->
+    <!-- Three parts with a thin divider between them (&ngsp; keeps a space for screen readers).
+         The privacy policy is a static page (public/privacy.html), so a plain link, no route. -->
     <p class="copyright">
       <span>© {{ year }} {{ brand.latin }}</span
-      >&ngsp;<span class="credit">Designed by Wesley Bogaerts</span>
+      >&ngsp;<span class="credit">Designed by Wesley Bogaerts</span
+      >&ngsp;<a class="credit" href="/privacy.html">Privacy</a>
     </p>
   </div>
 </footer>
